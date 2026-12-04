@@ -774,6 +774,10 @@ input[aria-invalid=true]{border-color:var(--knop)!important;box-shadow:0 0 0 1px
 .rname:empty{display:none}
 .rhint{font-size:.875rem;color:var(--ink-soft);margin:.4rem 0 0;line-height:1.45}
 .card .sec h3{font:800 1rem 'Nunito','Nunito Fallback'}
+.stinfo p{margin:0 0 .5rem;line-height:1.5}
+.stinfo ul{list-style:none;padding:0;margin:0 0 .5rem}
+.stinfo li{margin:.25rem 0;line-height:1.4}
+.stinfo small{color:var(--ink-soft)}
 .fhint{font-size:.875rem;line-height:1.45}
 label.fhint{display:block;margin:.6rem 0 0}
 .note{font-size:.95rem}
@@ -950,6 +954,8 @@ label.fhint{display:block;margin:.6rem 0 0}
       <p class="rname" id="rname"></p>
       <p class="rhint" id="rhint">Een gezichtje bewaart ook jullie bezoek. Andere ouders zien alleen het gemiddelde.</p>
     </div>
+    <!-- eigen speeltuinpagina (4 dec 2026): functions/speeltuin vult dit blok voor die ene speeltuin (wat er is, speeltuinen in de buurt) -->
+    <div class="sec stinfo" id="stInfo" hidden></div>
     <div class="sec" id="secN" hidden>
       <h3>Oudertips en opmerkingen</h3>
       <div class="notes" id="notes"></div>
@@ -2053,6 +2059,7 @@ function openCard(p){
   document.querySelector('.acts').hidden=false;
   cwTeken(p);
   document.getElementById('cs').textContent=naam(p);
+  {const si=document.getElementById('stInfo');if(si.dataset.id)si.hidden=si.dataset.id!==String(p.id)}   // blok van de eigen speeltuinpagina alleen bij die speeltuin
   // eerst wat we al weten uit het overzicht (foto, leeftijd, oordeel), dan laadt de rest
   cfotoTeken(p,IDX[p.id]?.f?[{t:IDX[p.id].ft,url:`${API}/${SLUG}/${p.id}/foto?t=${IDX[p.id].ft}`}]:[]);
   kenTeken(p,IDX[p.id]?.w||null,null);
