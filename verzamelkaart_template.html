@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verzamelkaart | Speeltuinjacht</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/iconen/favicon.svg?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&display=swap">
+<style>
+/* Verzamelkaart (26 nov 2026, advies Fable spoor C): één A4 per wijk met de speeltuinen als hokjes om af te kruisen.
+   Adres: /scholen/kaart/?p=<plaats>&w=<wijk> (zonder w: de hele plaats; w leeg: speeltuinen zonder wijk). */
+@page{size:A4;margin:12mm}
+:root{--ink:#242E20;--soft:#5C6656;--line:#C9CFC0;--accent:#E4572E}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:600 11pt/1.35 'Nunito','Nunito Fallback',system-ui,sans-serif;color:var(--ink);background:#ECEFE7}
+.balk{max-width:210mm;margin:0 auto;padding:12px 4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.balk a,.balk button{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;font:800 1rem 'Nunito','Nunito Fallback';text-decoration:none;cursor:pointer;border:2px solid #D4D9CC;background:#FBFCF9;color:var(--ink)}
+.balk button{background:#E4572E;border-color:#E4572E;color:#fff}
+.vel{width:210mm;min-height:297mm;margin:0 auto 24px;background:#fff;padding:12mm;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+.kop{display:flex;justify-content:space-between;align-items:flex-start;gap:8mm;border-bottom:2px solid var(--accent);padding-bottom:4mm;margin-bottom:5mm}
+.merk{font:600 13pt 'Fredoka','Fredoka Fallback';color:var(--soft)}.merk em{font-style:normal;color:var(--accent)}
+h1{font:600 24pt/1.1 'Fredoka','Fredoka Fallback';margin:1mm 0 2mm}
+.opdracht{font-size:12pt;color:var(--soft)}
+.naam{margin-top:3mm;font-size:11pt;color:var(--soft)}
+.naam span{display:inline-block;min-width:55mm;border-bottom:1px solid var(--line)}
+.qr{text-align:center;font-size:8pt;color:var(--soft);flex:0 0 auto}
+.qr img{width:30mm;height:30mm;display:block;margin-bottom:1mm}
+.lijst{list-style:none;display:grid;grid-template-columns:repeat(2,1fr);gap:2.2mm 6mm}
+.lijst.drie{grid-template-columns:repeat(3,1fr);font-size:9.5pt;gap:1.6mm 4mm}
+.lijst li{display:flex;gap:2.5mm;align-items:flex-start;break-inside:avoid;padding:1.2mm 0;border-bottom:1px dotted var(--line)}
+.hok{flex:0 0 auto;width:5.5mm;height:5.5mm;border:1.6px solid var(--ink);border-radius:1.2mm;margin-top:.3mm}
+.lijst.drie .hok{width:4.5mm;height:4.5mm}
+.lijst small{display:block;color:var(--soft);font-size:.85em}
+.score{margin-top:6mm;display:flex;justify-content:space-between;align-items:center;font-size:12pt}
+.score b{font:600 15pt 'Fredoka','Fredoka Fallback'}
+.voet{margin-top:5mm;font-size:8pt;color:var(--soft)}
+.fout{max-width:40rem;margin:3rem auto;padding:1rem;text-align:center}
+@media print{body{background:#fff}.balk{display:none}.vel{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}}
+@media screen and (max-width:820px){.vel{width:auto;min-height:0;padding:16px;margin:0 8px 24px}.lijst,.lijst.drie{grid-template-columns:1fr}.kop{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="balk"><a id="terug" href="/scholen/">‹ Terug</a><button type="button" onclick="print()">Afdrukken</button></div>
+<main id="vel" class="vel" aria-live="polite"><p>Even laden…</p></main>
+<script>
+(async function(){
+  const q=new URLSearchParams(location.search), slug=q.get('p')||'', heeftW=q.has('w'), w=q.get('w')||'', jc=(q.get('jacht')||'').toUpperCase();
+  const vel=document.getElementById('vel');
+  const esc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+  const fout=t=>{vel.className='fout';vel.innerHTML=`<p>${t}</p><p><a href="/scholen/">Kies een plaats</a></p>`};
+  if(!/^[a-z0-9-]+$/.test(slug))return fout('Geen plaats gekozen.');
+  document.getElementById('terug').href='/scholen/?p='+slug;
+  let d,pl=[],jacht=null;
+  try{[d,pl,jacht]=await Promise.all([fetch(`/${slug}/data.json`).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('/plaatsen.json').then(r=>r.json()).catch(()=>[]),
+    /^[A-HJ-NP-Z2-9]{6}$/.test(jc)?fetch('/api/jacht/'+jc).then(r=>r.ok?r.json():null).catch(()=>null):null])}
+  catch(e){return fout('Deze plaats kon niet laden.')}
+  const p=pl.find(x=>x.slug===slug)||{naam:d.naam};
+  const zonderWijk=x=>x.w===d.naam||x.w===p.naam||x.w===p.a;
+  let sp=d.speeltuinen.filter(x=>!x.t);
+  if(heeftW)sp=sp.filter(x=>w===''?zonderWijk(x):x.w===w);
+  if(!sp.length)return fout('Geen speeltuinen gevonden voor deze wijk.');
+  const naam=x=>(x.n||x.nm||(x.s!=='Onbekende straat'?x.s:'Speeltuin zonder straatnaam'))+(x.o?` (${x.o})`:'');
+  sp.sort((a,b)=>naam(a).localeCompare(naam(b),'nl'));
+  const titel=heeftW&&w?`${w}, ${d.naam}`:(heeftW?`Overige speeltuinen in ${d.naam}`:d.naam);
+  document.title=`Verzamelkaart ${titel} | Speeltuinjacht`;
+  vel.innerHTML=`
+  <div class="kop"><div>
+    <div class="merk">Speeltuin<em>jacht</em></div>
+    <h1>${esc(titel)}</h1>
+    ${jacht?`<p class="opdracht"><b style="color:var(--ink)">${esc(jacht.naam)}</b>: vind er ${jacht.doel} voor ${new Date(jacht.eind+'T12:00:00').toLocaleDateString('nl-NL',{day:'numeric',month:'long'})}.</p>`:''}
+    <p class="opdracht">${sp.length} speeltuinen. Hoeveel vind jij? Kruis aan waar je gespeeld hebt.</p>
+    <p class="naam">Naam: <span>&nbsp;</span></p>
+  </div>
+  <div class="qr">${jacht?`<div style="font:600 12pt 'Fredoka','Fredoka Fallback';color:var(--ink);margin-bottom:1mm">Doe mee op</div><div style="font:600 13pt 'Fredoka','Fredoka Fallback';color:var(--accent)">speeltuinjacht.nl/j/${jc}</div>`:`<img src="/scholen/qr/${slug}.svg" alt="QR-code naar de kaart van ${esc(d.naam)}">speeltuinjacht.nl/${esc(slug)}`}</div></div>
+  <ul class="lijst${sp.length>36?' drie':''}">${sp.map(x=>{const nm=naam(x);return `<li><span class="hok"></span><span>${esc(nm)}${x.s&&x.s!=='Onbekende straat'&&!nm.includes(x.s)?`<small>${esc(x.s)}</small>`:''}</span></li>`}).join('')}</ul>
+  <div class="score"><span>Gevonden: <b>____ van ${sp.length}</b></span><span>${jacht?'Vink ze ook af op de kaart, dan tellen ze mee voor de groep.':'Scan de code en vink ze ook af op de kaart.'}</span></div>
+  <p class="voet">Speeltuinen uit OpenStreetMap, aangevuld door ouders. Mist er een of is er een weg? Meld het op speeltuinjacht.nl.</p>`;
+})();
+</script>
+</body>
+</html>

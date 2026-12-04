@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Speeltuinjacht Dashboard</title>
+<link rel="icon" type="image/svg+xml" href="/iconen/favicon.svg?v=2"><link rel="icon" type="image/png" href="/iconen/icon-192.png?v=2">
+<link rel="apple-touch-icon" href="/iconen/icon-180.png?v=2">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&display=swap">
+<style>
+:root{
+  --bg:#ECEFE7; --surface:#FBFCF9; --ink:#242E20; --ink-soft:#5C6656;
+  --line:#D4D9CC; --accent:#E4572E; --done:#3F9467; --track:#E3E7DC;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:50rem;margin:0 auto;padding:2rem 1.2rem 3rem}
+h1{font:600 1.7rem 'Fredoka';margin-bottom:.2rem}
+.sub{color:var(--ink-soft);font-size:.9rem;margin-bottom:1.6rem}
+h2{font:600 1.2rem 'Fredoka';margin:2rem 0 .7rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.7rem}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:.9rem;padding:.8rem .9rem}
+.tile b{display:block;font:600 1.7rem 'Fredoka';font-variant-numeric:tabular-nums}
+.tab{width:100%;border-collapse:collapse;font-size:.9rem}
+.tab th{text-align:right;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);padding:.3rem .4rem;font-weight:800}
+.tab th:first-child,.tab td:first-child{text-align:left}
+.tab td{text-align:right;padding:.4rem .4rem;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.tab i{font-style:normal;font-weight:800}
+.up{color:var(--done)}.down{color:var(--accent)}.vlak{color:var(--ink-soft)}
+.vosm{font-weight:800;color:var(--accent);margin-right:.4rem}
+.vok{background:var(--done);color:#fff;border:0;border-radius:.4rem;padding:.2rem .6rem;font:800 .75rem 'Nunito';cursor:pointer}
+.uitleg{font-size:.78rem;color:var(--ink-soft);margin-top:.6rem}
+.rij .naam small{display:block;font-weight:600;font-size:.72rem;color:var(--ink-soft)}
+.tile b small{font-size:.9rem;color:var(--ink-soft);font-weight:700}
+.tile span{font-size:.74rem;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:1rem 1.1rem;margin-top:.8rem}
+.card h3{font:600 1rem 'Fredoka';margin-bottom:.6rem}
+.grafieken{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.8rem}
+.cchart{width:100%;height:auto;display:block;margin-top:.3rem}
+.cchart .lijn{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.cchart .vlak{fill:var(--accent);opacity:.08}
+.cchart .hit{fill:transparent}
+.cchart .dot{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.cchart .mk{fill:var(--accent)} .cchart .mk.leeg{fill:var(--track)}
+.cchart .grid{stroke:var(--line);stroke-width:1;opacity:.7}
+.cchart .ylab{font:700 9px 'Nunito',sans-serif;fill:var(--ink-soft)}
+.cchart .endlab{font:800 11px 'Nunito',sans-serif;fill:var(--ink)}
+.tot{font:800 .74rem 'Nunito';color:var(--ink-soft);margin-left:.35rem;white-space:nowrap}
+.kop{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap;margin:2rem 0 .7rem}
+.kop h2{margin:0}
+.mode{display:flex;gap:.3rem;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:.2rem}
+.mode button{border:0;background:none;color:var(--ink-soft);font:800 .74rem 'Nunito';padding:.3rem .75rem;border-radius:99px;cursor:pointer}
+.mode button.on{background:var(--accent);color:#FFF6F2}
+.xas{display:flex;justify-content:space-between;font-size:.66rem;color:var(--ink-soft);margin-top:.3rem;font-variant-numeric:tabular-nums}
+.rij{display:grid;grid-template-columns:minmax(7rem,14rem) 1fr 3.2rem;gap:.6rem;align-items:center;
+  padding:.24rem 0;font-size:.88rem}
+.rij .naam{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rij .naam .em{font-size:1.1rem;margin-right:.3rem}
+.baan{height:14px;background:var(--track);border-radius:99px;overflow:hidden}
+.baan i{display:block;height:100%;background:var(--accent);border-radius:99px;min-width:4px}
+.rij .val{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.leeg{color:var(--ink-soft);font-size:.88rem;font-style:italic}
+.fout{background:var(--surface);border:1px solid var(--accent);border-radius:1rem;padding:1rem 1.2rem;margin-top:1.5rem}
+.fotogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.7rem}
+.fotoitem{background:var(--bg);border:1px solid var(--line);border-radius:.7rem;overflow:hidden}
+.fotoitem img{width:100%;aspect-ratio:1;object-fit:cover;display:block;cursor:pointer}
+.fotoitem .meta{padding:.4rem .5rem;font-size:.7rem;color:var(--ink-soft)}
+.hoofd{font:800 .72rem 'Nunito';border:1px solid var(--line);background:var(--surface);border-radius:.5rem;padding:.2rem .5rem;cursor:pointer;margin-left:.3rem}
+.hoofd.aan{background:#FFF3C4;border-color:#E0A030}
+.wis{border:0;background:none;color:var(--accent);font:800 .72rem 'Nunito';cursor:pointer;padding:.1rem 0}
+.noot{background:var(--bg);border-radius:.6rem;padding:.45rem .6rem;font-size:.85rem;margin-bottom:.4rem;
+  display:flex;justify-content:space-between;gap:.8rem;align-items:baseline}
+.noot small{color:var(--ink-soft);white-space:nowrap}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;cursor:zoom-out;z-index:50}
+.lb img{max-width:94%;max-height:94%;border-radius:.6rem}
+footer{margin-top:2.2rem;font-size:.72rem;color:var(--ink-soft)}
+footer a{color:inherit}
+
+.kern .tile b{font-size:1.9rem}
+.kern .tile em{display:block;font-style:normal;font-size:.76rem;font-weight:800;margin-top:.2rem}
+.kern .tile em small{font-weight:600;color:var(--ink-soft)}
+.sec{margin-top:1.4rem;border:1px solid var(--line);border-radius:1rem;background:var(--surface)}
+.sec>summary{cursor:pointer;list-style:none;padding:.8rem 1.1rem;font-size:.95rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary .pijl{margin-left:auto;color:var(--ink-soft);transition:transform .15s}
+.sec[open]>summary .pijl{transform:rotate(180deg)}
+.sec>.card,.sec>.grafieken{border:0;border-top:1px solid var(--line);border-radius:0 0 1rem 1rem;margin:0;padding:1rem 1.1rem}
+.sec>.grafieken{display:grid;gap:.8rem;padding:1rem 1.1rem}
+.strip{margin-top:.9rem}
+.strip .dot{display:inline-block;width:.7rem;height:.7rem;border-radius:99px}
+.badges{display:flex;gap:.5rem;flex-wrap:wrap}
+.badge{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:.45rem .9rem;font:700 .85rem 'Nunito';color:var(--ink);cursor:pointer}
+.badge b{color:var(--accent);font-weight:800;margin-right:.2rem}
+.badge:hover{border-color:var(--accent)}
+.modes{display:flex;gap:.4rem;flex-wrap:wrap}
+.scroll{overflow-x:auto}
+.ptab th.sorteer{cursor:pointer;user-select:none;white-space:nowrap}
+.ptab th.sorteer:hover{color:var(--ink)}
+.ptab th.sorteer.on{color:var(--accent)}
+.ptab th.sorteer::after{content:attr(data-pijl);font-size:.7em;margin-left:.25em}
+.ptab tr.prij{cursor:pointer}
+.ptab tr.prij:hover td{background:var(--bg)}
+.ptab tr.prij.on td{background:var(--bg);font-weight:800}
+.ptab .spark{width:90px;height:22px;display:block;margin-left:auto}
+.ptab .spark polyline{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round}
+.pd{padding:.4rem 0 .8rem}
+.pd .tiles{margin-bottom:.6rem}
+.pd .tile b{font-size:1.3rem}
+.twee{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:.8rem}
+.twee .card{margin:0}
+.pd .card{margin-top:.6rem}
+h2 .tot{font-size:.74rem;text-transform:none;letter-spacing:0}
+.mrk{width:1.3em;height:1.3em;vertical-align:-.3em;margin-right:.18em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><a href="/" style="color:inherit;text-decoration:none"><svg class="mrk" viewBox="41 85 430 430" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M130.000 232.000a126.000 126.000 0 1 1 252.000 0c0 37.800 -21.420 75.600 -65.520 128.520L256.000 490.300l-60.480 -129.780C151.420 307.600 130.000 269.800 130.000 232.000z" fill="#E4572E" stroke="#FBFCF9" stroke-width="25.20" stroke-linejoin="round"/><circle cx="215.17" cy="197.00" r="15.75" fill="#FBFCF9"/><circle cx="296.83" cy="197.00" r="15.75" fill="#FBFCF9"/><path d="M202.33 258.83C217.50 283.33 236.17 293.83 256.00 293.83S294.50 283.33 309.67 258.83" fill="none" stroke="#FBFCF9" stroke-width="26.83" stroke-linecap="round"/></svg>Speeltuinjacht</a> dashboard</h1>
+  <p class="sub">Anonieme tellers · alleen zichtbaar met de geheime link</p>
+  <div id="inhoud"><p class="leeg">Laden…</p></div>
+  <footer>Bezoekcijfers per dag (bezoekers, herkomst, apparaten) staan in
+  <a href="https://dash.cloudflare.com/?to=/:account/web-analytics">Cloudflare Web Analytics</a>.
+  · <a href="/">naar de site</a></footer>
+</div>
+<script>
+const NAMEN={meppel:'Meppel',hoogeveen:'Hoogeveen',zwolle:'Zwolle',nieuwleusen:'Nieuwleusen',deventer:'Deventer','zutphen':'Zutphen','echten':'Echten','veeningen':'Veeningen','staphorst':'Staphorst','gorinchem':'Gorinchem','biddinghuizen':'Biddinghuizen','houten':'Houten','vinkeveen':'Vinkeveen','heerde':'Heerde','aalsmeer':'Aalsmeer','den-ham':'Den Ham','kampen':'Kampen','wapenveld':'Wapenveld'};
+const AANTAL=__AANTAL__;
+const el=document.getElementById('inhoud');
+function pct(a,b){return b?Math.round(100*a/b)+'%':'–'}
+function delta(nu,vorig){
+  if(!vorig)return nu?'<i class="up">nieuw</i>':'<i class="vlak">0</i>';
+  const d=Math.round(100*(nu-vorig)/vorig);
+  return d>0?`<i class="up">+${d}%</i>`:d<0?`<i class="down">${d}%</i>`:'<i class="vlak">0%</i>';
+}
+const key=new URLSearchParams(location.search).get('key')||'';
+function n(x){return (x||0).toLocaleString('nl-NL')}
+function balk(label,val,max,em){
+  const b=Math.max(2,Math.round(100*(val||0)/Math.max(1,max)));
+  return `<div class="rij"><span class="naam">${em?'<span class="em">'+em+'</span>':''}${label}</span>`+
+    `<span class="baan"><i style="width:${b}%"></i></span><span class="val">${n(val)}</span></div>`;
+}
+function fdag(iso){const[,m,d]=iso.split('-');return `${+d}/${+m}`}
+// grafiekmodus: 'lijn' (per dag), 'balk' (per dag) of 'cum' (opgeteld, laat groei zien)
+let chartMode='lijn';
+try{chartMode=localStorage.getItem('sj-chartmode')||'lijn'}catch(e){}
+function grafiek(titel,dagen,serieDag){
+  const tot=serieDag.reduce((a,b)=>a+b,0);
+  let serie=serieDag;
+  if(chartMode==='cum'){let s=0;serie=serieDag.map(v=>s+=v)}
+  const max=Math.max(1,...serie);
+  const W=320,H=120,P={t:14,r:34,b:6,l:6};
+  const iw=W-P.l-P.r, ih=H-P.t-P.b, N=serie.length;
+  const x=i=>P.l+iw*(N===1?0.5:i/(N-1));
+  const y=v=>P.t+ih*(1-v/max);
+  let marks='';
+  if(chartMode==='balk'){
+    const slot=iw/N, bw=Math.max(2,slot-2);
+    marks=serie.map((v,i)=>{
+      const bh=Math.max(2,ih*v/max), bx=P.l+slot*i+1;
+      return `<rect x="${bx.toFixed(1)}" y="${(P.t+ih-bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" class="mk${v?'':' leeg'}"><title>${fdag(dagen[i])}: ${n(v)}</title></rect>`;
+    }).join('');
+  }else{
+    const pts=serie.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    const vlak=`M${x(0).toFixed(1)},${(P.t+ih).toFixed(1)} L${pts.split(' ').join(' L')} L${x(N-1).toFixed(1)},${(P.t+ih).toFixed(1)}Z`;
+    marks=`<path d="${vlak}" class="vlak"/><polyline points="${pts}" class="lijn"/>`+
+      serie.map((v,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="8" class="hit"><title>${fdag(dagen[i])}: ${n(v)}${chartMode==='cum'?' totaal':''}</title></circle>`).join('')+
+      `<circle cx="${x(N-1).toFixed(1)}" cy="${y(serie[N-1]).toFixed(1)}" r="4" class="dot"/>`;
+  }
+  const grid=`<line x1="${P.l}" y1="${P.t}" x2="${W-P.r}" y2="${P.t}" class="grid" stroke-dasharray="3 3"/>`+
+    `<line x1="${P.l}" y1="${P.t+ih}" x2="${W-P.r}" y2="${P.t+ih}" class="grid"/>`;
+  const ylab=`<text x="${W-P.r+5}" y="${P.t+3}" class="ylab">${n(max)}</text><text x="${W-P.r+5}" y="${P.t+ih+3}" class="ylab">0</text>`;
+  const last=serie[N-1];
+  const endlab=chartMode==='balk'?'':`<text x="${(x(N-1)-8).toFixed(1)}" y="${Math.max(P.t+9,y(last)-9).toFixed(1)}" class="endlab" text-anchor="end">${n(last)}</text>`;
+  const sub=chartMode==='cum'?`${n(tot)} totaal`:`${n(tot)} totaal · vandaag ${n(serieDag[N-1])}`;
+  return `<div><h3>${titel}<span class="tot">${sub}</span></h3>
+  <svg viewBox="0 0 ${W} ${H}" class="cchart" role="img" aria-label="${titel} per dag">${grid}${marks}${ylab}${endlab}</svg>
+  <div class="xas"><span>${fdag(dagen[0])}</span><span>${fdag(dagen[N-1])}</span></div></div>`;
+}
+async function verwijder(soort,plaats,id,t,knop){
+  if(!confirm('Weet je zeker dat je dit wilt verwijderen? Dit kan niet ongedaan worden gemaakt.'))return;
+  knop.disabled=true;
+  const r=await fetch(`/api/stats/verwijder?key=${encodeURIComponent(key)}`,{
+    method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({soort,plaats,id,t})});
+  if(r.ok){knop.closest('.fotoitem,.noot').remove()}
+  else{knop.disabled=false;alert('Verwijderen lukte niet, probeer opnieuw.')}
+}
+function lightbox(src){
+  const o=document.createElement('div');o.className='lb';
+  const im=document.createElement('img');im.src=src;
+  o.appendChild(im);o.onclick=()=>o.remove();document.body.appendChild(o);
+}
+(async()=>{
+  const k=encodeURIComponent(key);
+  let d,sys=null,gemeenten=[],gemvragen=[],voorstellen=[],wegmeldingen=[];
+  try{
+    const r1=await fetch('/api/stats/data?key='+k);
+    if(r1.status===403){el.innerHTML='<div class="fout"><b>Geen toegang.</b> Deze pagina werkt alleen met de geheime link (met ?key=…).</div>';return}
+    if(!r1.ok)throw 0; d=await r1.json();
+    [sys,gemeenten,gemvragen,voorstellen,wegmeldingen]=await Promise.all([
+      fetch('/api/stats/systeem?key='+k).then(r=>r.ok?r.json():null).catch(()=>null),
+      fetch('/api/stats/gemeenten?key='+k).then(r=>r.ok?r.json():[]).catch(()=>[]),
+      fetch('/api/stats/gemeentevragen?key='+k).then(r=>r.ok?r.json():[]).catch(()=>[]),
+      fetch('/api/stats/voorstellen?key='+k).then(r=>r.ok?r.json():[]).catch(()=>[]),
+      fetch('/api/stats/wegmeldingen?key='+k).then(r=>r.ok?r.json():[]).catch(()=>[])]);
+  }catch(e){el.innerHTML='<div class="fout">Laden lukte niet, probeer het later opnieuw.</div>';return}
+  const extra=d._extra||{fams:0,wie:{},aanvragen:[]}; delete d._extra;
+  let PL=[]; try{PL=await fetch('/plaatsen.json').then(r=>r.json()); for(const p of PL) if(!NAMEN[p.slug]) NAMEN[p.slug]=p.naam+(p.live?'':' (zelf geopend)');}catch(e){}
+  for(const p of Object.keys(d)) if(!NAMEN[p]) NAMEN[p]=p;
+  const esc=s=>String(s==null?'':s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+  const dagN=k=>new Date(Date.now()-k*86400000).toISOString().slice(0,10);
+  const som=(veld,van,tot,plaats)=>{let s=0;const pls=plaats?[plaats]:Object.keys(d);for(let i=van;i<tot;i++){const dag=dagN(i);for(const p of pls)s+=(d[p]?.d?.[dag]?.[veld]||0)}return s};
+  const bijdr=(van,tot,p)=>som('notes',van,tot,p)+som('photos',van,tot,p)+som('wie',van,tot,p);
+  const uniek=(van,tot)=>{const ids=new Set();for(const p in d)for(const [dag,per] of Object.entries(d[p].pgd||{}))if(dag>=dagN(tot-1)&&dag<=dagN(van))for(const id in per)ids.add(p+':'+id);return ids.size};
+  const nu=Date.now();
+  const nieuwePl=(van,tot)=>extra.aanvragen.filter(a=>a.t&&a.t<=nu-van*86400000&&a.t>nu-tot*86400000).length;
+  const tot={view:0,checkin:0,notes:0,photos:0,wie:0,s1:0,s2:0,s3:0,q1:0,q2:0,q3:0,q4:0,q5:0,share:0,deep:0,steun:0,steunkaart:0,wil:0,qr:0,fav:0,uitleg:0,app:0,school:0};
+  for(const p in d)for(const f in tot)tot[f]+=(d[p][f]||0);
+  const totaalSp=Object.values(AANTAL).reduce((a,b)=>a+b,0);
+  const uniekOoit=Object.values(d).reduce((a,s)=>a+Object.keys(s.pg||{}).length,0);
+
+  // 1. kerncijfers (laatste 7 dagen, vergeleken met de 7 dagen ervoor)
+  const tegel=(lab,a,b,sub)=>`<div class="tile"><b>${n(a)}</b><span>${lab}</span><em>${delta(a,b)}${sub?' <small>'+sub+'</small>':''}</em></div>`;
+  let html=`<div class="tiles kern">`+
+    tegel('kaart geopend',som('view',0,7),som('view',7,14))+
+    tegel('check-ins',som('checkin',0,7),som('checkin',7,14))+
+    tegel('bijdragen',bijdr(0,7),bijdr(7,14),`${n(som('photos',0,7))} foto's · ${n(som('notes',0,7))} opm. · ${n(som('wie',0,7))} tips`)+
+    tegel('op het lijstje',som('wil',0,7),som('wil',7,14),`hier wil ik heen · ${n(som('fav',0,7))} favoriet`)+
+    tegel('door naar de volgende',som('volgende',0,7),som('volgende',7,14),'tik op Volgende na het afvinken')+
+    tegel("eerste foto's",som('foto1',0,7),som('foto1',7,14),`terugblik ${n(som('fvraag',0,7))}× getoond, ${n(som('fvraag_ja',0,7))}× ja`)+
+    tegel('keer gedeeld',som('share',0,7),som('share',7,14))+
+    tegel('nieuwe plaatsen',nieuwePl(0,7),nieuwePl(7,14),'via het zoekveld')+
+    tegel('speeltuinen bezocht',uniek(0,7),uniek(7,14),`${n(uniekOoit)} van ${n(totaalSp)} ooit`)+
+    `</div><p class="uitleg" style="margin-top:.4rem">Laatste 7 dagen tegenover de 7 dagen ervoor. Totaal ooit: ${n(tot.view)} keer geopend, ${n(tot.checkin)} check-ins, ${n(extra.fams)} gezinscodes${tot.qr?`, ${n(tot.qr)} keer via de QR-code (${n(som('qr',0,7))} deze week)`:''}${tot.app?`, ${n(tot.app)} keer gestart vanaf het beginscherm of de app (${n(som('app',0,7))} deze week)`:''}${tot.school?`, ${n(tot.school)} keer via een school of buurtsportcoach (${n(som('school',0,7))} deze week)`:''}.</p>`;
+
+  // 1c. herkomst (26 nov 2026, advies Fable spoor D): per grove herkomst kaart geopend, check-ins en terugkomers, laatste 7 dagen.
+  // De kaartpagina stuurt één woord mee (zoek, deel, qr, app, school, sociaal, site, direct); geen verwijzend adres, geen toestelcode.
+  {
+    const HB=[['zoek','zoekmachine'],['deel','deellink'],['sociaal','sociale media'],['school','school of coach'],['qr','QR-code'],['app','app of beginscherm'],['site','andere site'],['direct','direct of onbekend']];
+    const rij=HB.map(([k,l])=>({k,l,v:som('hv_'+k,0,7),c:som('hc_'+k,0,7),d:som('hd_'+k,0,7),t:som('ht_'+k,0,7),vv:som('hv_'+k,7,14)})).filter(r=>r.v||r.c||r.vv);
+    const totV=rij.reduce((a,r)=>a+r.v,0), top=rij.slice().sort((a,b)=>b.v-a.v)[0];
+    html+=`<details class="sec" id="sec-herkomst"><summary><b>Waar komen ze vandaan?</b> · ${totV&&top?`deze week het meest via ${top.l} (${pct(top.v,totV)})`:'meting loopt sinds 26 november 2026'} <span class="pijl">▾</span></summary><div class="card">`+
+      (rij.length?'<div class="scroll"><table class="tab"><tr><th class="l">herkomst</th><th>kaart geopend</th><th>week ervoor</th><th>check-ins</th><th>check-ins per opening</th><th>terugkomers</th></tr>'+
+        rij.sort((a,b)=>b.v-a.v).map(r=>`<tr><td class="l">${r.l}</td><td>${n(r.v)}</td><td>${n(r.vv)}</td><td>${n(r.c)}</td><td>${r.v?pct(r.c,r.v):'·'}</td><td>${r.d?pct(r.t,r.d):'·'}</td></tr>`).join('')+'</table></div>':'<p class="leeg">Nog geen metingen.</p>')+
+      `<p class="uitleg">Laatste 7 dagen. De herkomst wordt op het toestel bepaald uit het adres (QR, deellink, school) of de soort verwijzende site, en blijft binnen één bezoek gelijk. Check-ins tellen bij de herkomst van het bezoek waarin ze gebeurden. Terugkomers: aandeel bezoekdagen dat niet de eerste dag van dat toestel was. Een link uit WhatsApp zonder ?bron=deel telt als direct.</p></div></details>`;
+  }
+
+  // 1b. terugkomen (meting sinds 19 sep 2026). Elk toestel telt hooguit één keer per dag mee, met hoe lang na zijn eerste
+  // bezoek dat was. Dus: bezoekdagen, geen unieke personen. 'oud' = toestel had al gegevens van voor de meting.
+  {
+    const TB=[['dag0','eerste bezoek'],['dag1-6','1 tot 6 dagen later'],['dag7-29','7 tot 29 dagen later'],['dag30+','30 dagen of later'],['oud','al van voor 19 sep']];
+    const week=(van,tot)=>TB.map(([k])=>som(k,van,tot));
+    const w=week(0,7), wv=week(7,14), totW=w.reduce((a,b)=>a+b,0), totV=wv.reduce((a,b)=>a+b,0);
+    const terugW=totW-w[0], terugV=totV-wv[0];
+    const dagen=[];
+    for(let i=0;i<14;i++){const c=TB.map(([k])=>som(k,i,i+1)); if(c.some(x=>x))dagen.push([dagN(i),c])}
+    html+=`<details class="sec" id="sec-terug"><summary><b>Komen ze terug?</b> · ${totW?`${pct(terugW,totW)} van ${n(totW)} bezoekdagen deze week was een terugkomer`:'meting loopt sinds 19 september 2026'} <span class="pijl">▾</span></summary><div class="card">`+
+      (totW?TB.map(([k,l],i)=>balk(l,w[i],Math.max(...w))).join('')+`<p class="uitleg">Laatste 7 dagen. Terugkomers ${n(terugW)} (${pct(terugW,totW)}), de 7 dagen ervoor ${n(terugV)} van ${n(totV)} (${pct(terugV,totV)}).</p>`:'<p class="leeg">Nog geen metingen.</p>')+
+      (dagen.length?'<div class="scroll"><table class="tab"><tr><th class="l">dag</th>'+TB.map(([,l])=>`<th>${l}</th>`).join('')+'</tr>'+dagen.map(([dag,c])=>`<tr><td class="l">${fdag(dag)}</td>${c.map(x=>`<td>${n(x)}</td>`).join('')}</tr>`).join('')+'</table></div>':'')+
+      `<p class="uitleg">Elk toestel telt hooguit één keer per dag mee, op het moment dat het een plaatskaart opent, met hoe lang geleden het eerste bezoek was. Tellingen van bezoekdagen, geen unieke personen en geen toestelcode. De meting loopt sinds 19 september 2026; voor het meetmoment in oktober is dan ruim vier weken beschikbaar.</p></div></details>`;
+  }
+
+  // 2. systeem: één strook, uitklapbaar
+  if(sys){
+    const g=sys.dagen[sys.dagen.length-2], kv=sys.kv[g]||{}, kvNu=sys.kv[sys.dagen[sys.dagen.length-1]]||{};
+    const items=[['Schrijfacties',kv.write||0,sys.limiet.write,`vandaag tot nu ${n(kvNu.write||0)}`],['Lijstacties',kv.list||0,sys.limiet.list,'vooral dit dashboard en de gemeentepagina\'s'],['Leesacties',kv.read||0,sys.limiet.read,''],['API-verzoeken',sys.functions[g]||0,sys.limiet.functions,''],['Opslag (schatting)',sys.opslag.geschatMB,sys.limiet.opslagMB,`${n(sys.opslag.fotos)} foto's · ${n(sys.opslag.sleutels)} sleutels`]];
+    const p=(a,b)=>Math.min(100,Math.round(100*a/b));
+    const ergst=items.reduce((m,it)=>Math.max(m,p(it[1],it[2])),0);
+    const kleur=x=>x>=85?'var(--accent)':x>=60?'#D9902E':'var(--done)';
+    const status=sys.bron!=='cloudflare'?`verbruik onbekend (${esc(sys.bron)})`:ergst>=85?'let op, een limiet komt in zicht':ergst>=60?'oranje, in de gaten houden':'alles ruim binnen de gratis limieten';
+    html+=`<details class="sec strip" id="sec-systeem"><summary><span class="dot" style="background:${sys.bron!=='cloudflare'?'#999':kleur(ergst)}"></span><b>Systeem</b> · ${status} · hoogste ${ergst}% <span class="pijl">▾</span></summary><div class="card">`+
+      items.map(([l,a,b,x])=>`<div class="rij"><span class="naam">${l}<small style="display:block;font-weight:600;font-size:.7rem;color:var(--ink-soft)">${n(a)} van ${n(b)}${x?' · '+x:''}</small></span><span class="baan"><i style="width:${Math.max(2,p(a,b))}%;background:${kleur(p(a,b))}"></i></span><span class="val">${p(a,b)}%</span></div>`).join('')+
+      `<p class="uitleg">Cijfers van gisteren op de gratis Cloudflare-laag. Twee dagen boven 70% bij schrijf- of lijstacties: Workers Paid aanzetten (5 dollar per maand). Elke ochtend om 7 uur komt dit ook per mail.</p></div></details>`;
+  }
+
+  // 3. te doen
+  const wacht=voorstellen.filter(v=>v.st!=='ok');
+  const nieuweG=gemvragen.filter(v=>v.code==='nieuwegemeenten'), rapp=gemvragen.filter(v=>v.code!=='nieuwegemeenten');
+  const geopend7=extra.aanvragen.filter(a=>a.t&&a.t>nu-7*86400000);
+  const mod7=som('photos',0,7)+som('notes',0,7);
+  const badges=[['sec-voorstellen','Voorstellen wachten',wacht.length],['sec-gemeenten','Gemeenten willen het overzicht',nieuweG.length],['sec-gemeenten','Rapportage-aanvragen',rapp.length],['sec-plaatsen-zelf','Zelf geopende plaatsen (7 dagen)',geopend7.length],['sec-moderatie',"Nieuwe foto's en opmerkingen (7 dagen)",mod7]].filter(b=>b[2]>0);
+  html+=`<h2>Te doen</h2><div class="badges">`+(badges.length?badges.map(([id,l,c])=>`<button class="badge" data-open="${id}"><b>${n(c)}</b> ${l}</button>`).join(''):'<span class="leeg">Niets te doen. Alles is bijgewerkt.</span>')+`</div>`;
+
+  // 4. groei: één grafiek met keuze van reeks en periode
+  html+=`<div class="kop"><h2>Groei</h2><div class="modes"><div class="mode" id="reeks"><button data-r="view">Kaart geopend</button><button data-r="checkin">Check-ins</button><button data-r="bijdragen">Bijdragen</button></div><div class="mode" id="periode"><button data-p="21">3 weken</button><button data-p="90">3 maanden</button></div><div class="mode" id="mode"><button data-m="lijn">Per dag</button><button data-m="balk">Balken</button><button data-m="cum">Opgeteld</button></div></div></div><div class="card"><div id="grafiek"></div></div>`;
+
+  // 5. plaatsen: één regel per plaats, klik voor details
+  const spark=(serie)=>{const max=Math.max(1,...serie);const W=90,H=22;const pts=serie.map((v,i)=>`${(i/(serie.length-1)*W).toFixed(1)},${(H-2-(H-4)*v/max).toFixed(1)}`).join(' ');return `<svg viewBox="0 0 ${W} ${H}" class="spark"><polyline points="${pts}"/></svg>`};
+  const rijen=Object.keys(d).filter(p=>d[p].view||d[p].checkin).map(p=>({p,v7:som('view',0,7,p),c7:som('checkin',0,7,p),w7:som('wil',0,7,p),w:d[p].wil||0,v:d[p].view||0,c:d[p].checkin||0,dek:Object.keys(d[p].pg||{}).length,aantal:AANTAL[p]||(PL.find(x=>x.slug===p)||{}).n||0,serie:Array.from({length:21},(_,i)=>d[p].d?.[dagN(20-i)]?.checkin||0)}));
+  html+=`<h2>Plaatsen <span class="tot">${rijen.length} met gebruik · klik voor details</span></h2><div class="card"><div class="scroll"><table class="tab ptab"><thead><tr>
+    <th class="sorteer l" data-s="naam">plaats</th><th class="sorteer" data-s="v7">geopend 7d</th><th class="sorteer" data-s="c7">check-ins 7d</th><th class="sorteer" data-s="w7">lijstje 7d</th><th class="sorteer" data-s="dekpct">dekking</th><th class="sorteer" data-s="v">ooit</th><th>trend check-ins</th></tr></thead><tbody id="plijst"></tbody></table></div><p class="uitleg">Klik op een kolomkop om te sorteren. Ooit = keer geopend · check-ins sinds de start. Lijstje = keer "Hier wil ik heen" aangetikt. Dekking = speeltuinen minstens één keer afgevinkt.</p></div>`;
+
+  // 6. te-doen secties (ingeklapt)
+  // voorstellen
+  html+=`<details class="sec" id="sec-voorstellen"><summary><b>Voorgestelde speeltuinen</b> · ${wacht.length} wachten, ${voorstellen.length-wacht.length} goedgekeurd <span class="pijl">▾</span></summary><div class="card">`;
+  html+='<p class="uitleg" style="margin:0 0 .6rem">Twee voorwaarden voordat iets naar OpenStreetMap gaat: een foto van de indiener en minstens één bevestiging door een andere ouder. Goedgekeurd? De knop opent de OSM-editor op de plek en kopieert de tags; plaats een punt, plak, sla op onder je eigen account.</p>';
+  if(!voorstellen.length)html+='<p class="leeg">Nog geen voorstellen van ouders.</p>';
+  else html+=voorstellen.map(v=>`<div class="noot" data-vid="${v.id}"><span><b>${esc(v.s||'Nieuwe speeltuin')}</b> · ${NAMEN[v.plaats]||v.plaats} · <a href="https://www.google.com/maps?q=${v.lat},${v.lon}" target="_blank" rel="noopener">${v.lat}, ${v.lon}</a> · <a href="https://www.google.com/maps/@${v.lat},${v.lon},19z/data=!3m1!1e3" target="_blank" rel="noopener">satelliet</a> · <a href="https://app.pdok.nl/viewer/#x=${v.lon}&y=${v.lat}&z=19&layers=Actueel_orthoHR" target="_blank" rel="noopener">luchtfoto</a>${v.st!=='ok'?` · bevestigd: ${v.ja||0} ja, ${v.nee||0} nee`:''}${v.st==='ok'?' · <i class="up">goedgekeurd (#'+v.nr+')</i>':''}</span>`+
+    (v.img?`<img src="${v.img}" style="max-width:160px;border-radius:.5rem;display:block;margin:.3rem 0">`:'')+
+    `<small>${new Date(v.t).toLocaleDateString('nl-NL')} `+(v.st==='ok'?(v.osm?`<i class="up">op OpenStreetMap gezet ${new Date(v.osm).toLocaleDateString('nl-NL')}</i> `:(!v.img?`<i class="vlak">geen foto, niet naar OSM</i> `:!(v.ja>0)?`<i class="vlak">wacht op bevestiging (${v.ja||0} ja, ${v.nee||0} nee)</i> `:'')+`<a class="vosm"${(v.img&&v.ja>0)?'':' hidden'} href="https://www.openstreetmap.org/edit?editor=id#map=19/${v.lat}/${v.lon}" target="_blank" rel="noopener" data-plaats="${v.plaats}" data-id="${v.id}" data-naam="${esc(v.s||'')}">Zet op OpenStreetMap ↗</a> `)+`<button class="wis vweg" data-plaats="${v.plaats}" data-id="${v.id}">Verwijderen</button>`:`<button class="vok" data-plaats="${v.plaats}" data-id="${v.id}">Goedkeuren</button> <button class="wis vweg" data-plaats="${v.plaats}" data-id="${v.id}">Weigeren</button>`)+`</small></div>`).join('');
+  html+='</div></details>';
+  // weg-meldingen (20 sep 2026): ouders melden dat een plek er niet meer is; twee ouders halen hem uit de telling
+  const wegWacht=wegmeldingen.filter(w=>w.st!=='ok');
+  html+=`<details class="sec" id="sec-weg"><summary><b>Gemeld als weg</b> · ${wegWacht.length} wachten, ${wegmeldingen.length-wegWacht.length} bevestigd <span class="pijl">\u25be</span></summary><div class="card">`;
+  html+='<p class="uitleg" style="margin:0 0 .6rem">Een ouder meldt dat een speelplek er niet meer is. Pas als een tweede ouder het bevestigt, gaat de plek grijs op de kaart en telt hij niet meer mee voor de wijk. Terugdraaien zet hem gewoon weer terug.</p>';
+  if(!wegmeldingen.length)html+='<p class="leeg">Nog geen meldingen.</p>';
+  else html+=wegmeldingen.map(w=>`<div class="noot" data-wid="${w.id}"><span><b>${esc(w.s||('nummer '+w.id))}</b> \u00b7 ${NAMEN[w.plaats]||w.plaats} \u00b7 <a href="/${w.plaats}/#p=${w.id}" target="_blank" rel="noopener">op de kaart</a> \u00b7 ${w.ja||0} ja, ${w.nee||0} nee${w.st==='ok'?' \u00b7 <i class="vlak">staat als weg</i>':''}</span><small>${w.t?new Date(w.t).toLocaleDateString('nl-NL'):''} ${w.st!=='ok'?`<button class="vok wgok" data-plaats="${w.plaats}" data-id="${w.id}">Nu al als weg zetten</button> `:''}<button class="wis wgterug" data-plaats="${w.plaats}" data-id="${w.id}">Terugdraaien</button></small></div>`).join('');
+  html+='</div></details>';
+  // gemeenten
+  const allePlaatsen=[...new Set([...Object.keys(AANTAL),...Object.keys(d).filter(p=>d[p].view||d[p].checkin)])].sort((a,b)=>(NAMEN[a]||a).localeCompare(NAMEN[b]||b));
+  html+=`<details class="sec" id="sec-gemeenten"><summary><b>Gemeente-omgevingen</b> · ${gemeenten.length} actief${nieuweG.length?`, <i class="up">${nieuweG.length} nieuw geïnteresseerd</i>`:''}${rapp.length?`, <i class="up">${rapp.length} rapportage-aanvragen</i>`:''} <span class="pijl">▾</span></summary><div class="card" id="gemBlok">
+    <p class="uitleg" style="margin:0 0 .6rem">Elke gemeente krijgt een eigen geheime link naar <code>/gemeente/?code=…</code>. Nieuwe omgevingen beginnen als gratis algemeen beeld; na de afspraak over de bijdrage zet je de omgeving op volledig. Deel de link alleen met de gemeente zelf.</p>`;
+  if(gemeenten.length)html+=gemeenten.map(g=>{const vr=rapp.filter(v=>v.code===g.code);return `<div class="noot" data-code="${g.code}"><span><b>${esc(g.naam)}</b> · ${g.plaatsen.map(p=>NAMEN[p]||p).join(', ')} · <i class="${g.niveau==='volledig'?'up':'vlak'}">${g.niveau==='volledig'?'volledige rapportage':'algemeen beeld (gratis)'}</i><br><a href="/gemeente/?code=${g.code}" target="_blank" rel="noopener">${location.origin}/gemeente/?code=${g.code}</a>${vr.map(v=>`<br><span style="font-size:.8rem">📩 ${new Date(v.t).toLocaleDateString('nl-NL')} · <a href="mailto:${v.email}">${v.email}</a> · ${v.wens}${v.tekst?' · '+esc(v.tekst):''} <button class="wis gvweg" data-code="${g.code}" data-t="${v.t}">afgehandeld</button></span>`).join('')}</span><small>${g.t?new Date(g.t).toLocaleDateString('nl-NL'):''} <button class="wis gniveau" data-code="${g.code}" data-naam="${esc(g.naam)}" data-plaatsen="${g.plaatsen.join(',')}" data-niveau="${g.niveau==='volledig'?'basis':'volledig'}">${g.niveau==='volledig'?'Terug naar algemeen beeld':'Zet op volledig'}</button> <button class="wis gkopie" data-code="${g.code}">Link kopiëren</button> <button class="wis gweg" data-code="${g.code}">Verwijderen</button></small></div>`}).join('');
+  if(nieuweG.length)html+=`<h3 style="margin-top:1rem">Gemeenten die het overzicht willen (${nieuweG.length})</h3>`+nieuweG.map(v=>`<div class="noot"><span>${esc(v.tekst)} · <a href="mailto:${v.email}">${v.email}</a></span><small>${new Date(v.t).toLocaleDateString('nl-NL')} <button class="wis gvweg" data-code="nieuwegemeenten" data-t="${v.t}">afgehandeld</button></small></div>`).join('');
+  html+=`<form id="gemForm" style="margin-top:.8rem;display:grid;gap:.5rem">
+    <input id="gemNaam" placeholder="Naam van de gemeente (bijv. Gemeente Meppel)" maxlength="60" required style="font:700 .95rem 'Nunito';padding:.55rem .7rem;border:2px solid var(--line);border-radius:.6rem;background:var(--bg);color:var(--ink)">
+    <div style="display:flex;flex-wrap:wrap;gap:.3rem .8rem;font-size:.85rem">${allePlaatsen.map(p=>`<label><input type="checkbox" name="pl" value="${p}"> ${NAMEN[p]}</label>`).join('')}</div>
+    <div><button type="submit" class="vok" style="font-size:.85rem;padding:.45rem .9rem">Omgeving aanmaken</button> <span id="gemUit" class="uitleg" style="display:inline"></span></div></form></div></details>`;
+  // zelf geopende plaatsen
+  html+=`<details class="sec" id="sec-plaatsen-zelf"><summary><b>Zelf geopende plaatsen</b> · ${extra.aanvragen.length} totaal, ${geopend7.length} deze week <span class="pijl">▾</span></summary><div class="card">`;
+  if(!extra.aanvragen.length)html+='<p class="leeg">Nog niemand heeft via het zoekveld een nieuwe plaats geopend.</p>';
+  else html+='<div class="scroll"><table class="tab"><tr><th></th><th>geopend</th><th>laatst</th><th>startpagina</th></tr>'+extra.aanvragen.slice(0,60).map(a=>`<tr><td><a href="/${a.slug}/">${esc(a.naam||a.slug)}</a></td><td>${n(a.n)}×</td><td>${a.t?new Date(a.t).toLocaleDateString('nl-NL'):''}</td><td><button class="wis atoggle" data-slug="${a.slug}" data-actie="${a.verborgen?'toon':'verberg'}">${a.verborgen?'verborgen · tonen':'zichtbaar · verbergen'}</button></td></tr>`).join('')+'</table></div><p class="uitleg">Zelf geopende plaatsen staan automatisch oranje op de startpagina en worden bij de volgende sitebouw volwaardig. Verbergen haalt ze van de startpagina en uit de volgende bouw.</p>';
+  html+='</div></details>';
+  // moderatie (laadt pas bij openklappen)
+  html+=`<details class="sec" id="sec-moderatie"><summary><b>Moderatie</b> · foto's en opmerkingen · ${mod7} nieuw deze week <span class="pijl">▾</span></summary><div class="card" id="modBlok"><p class="leeg">Klap open om te laden…</p></div></details>`;
+
+  // 7. meer inzichten
+  const Q={1:tot.q1,2:tot.q2+tot.s1,3:tot.q3+tot.s2,4:tot.q4,5:tot.q5+tot.s3};
+  const smileys=Q[1]+Q[2]+Q[3]+Q[4]+Q[5], bijdragen=tot.notes+tot.photos+tot.wie;
+  const uren={}; for(const p in d)for(const u in (d[p].h||{}))uren[u]=(uren[u]||0)+d[p].h[u];
+  const uurLijst=Object.entries(uren).sort((a,b)=>a[0].localeCompare(b[0]));
+  const wt={a0:0,a2:0,a6:0,bs:0,n:0,sp:0}; for(const p in extra.wie)for(const f in wt)wt[f]+=(extra.wie[p][f]||0);
+  const smax=Math.max(Q[1],Q[2],Q[3],Q[4],Q[5]), qgem=smileys?((Q[1]+2*Q[2]+3*Q[3]+4*Q[4]+5*Q[5])/smileys):0;
+  /*PUSH*/
+  // pushmeldingen (proef): aanmeldingen, en per soort verstuurd, aangetikt en check-in binnen 3 uur, met de lat uit de opzet
+  {
+    const rij=x=>({v:som('pv_'+x,0,28),k:som('pk_'+x,0,28),c:som('pc_'+x,0,28)});
+    const rs={weer:rij('weer'),nieuw:rij('nieuw'),hulp:rij('hulp')};
+    const aan=som('push_aan',0,28),af=som('push_uit',0,28);
+    const vT=rs.weer.v+rs.nieuw.v+rs.hulp.v,kT=rs.weer.k+rs.nieuw.k+rs.hulp.k,cT=rs.weer.c+rs.nieuw.c+rs.hulp.c;
+    const ab=Object.values(extra.push||{}).reduce((a,b)=>a+b,0);
+    const lat=(ok,t)=>`<span style="color:${ok?'var(--done)':'var(--ink-soft)'}">${ok?'✓':'○'} ${t}</span>`;
+    const testP=extra.pushTestP||[];
+    html+=`<details class="sec" id="sec-push"><summary><b>Pushmeldingen (proef)</b> · ${n(ab)} aangemeld${extra.pushTest?` (+${n(extra.pushTest)} test)`:''} · ${n(vT)} verstuurd in 28 dagen <span class="pijl">▾</span></summary><div class="card">
+      <div class="scroll"><table class="tab"><thead><tr><th class="l">soort</th><th>verstuurd</th><th>aangetikt</th><th>check-in binnen 3 uur</th></tr></thead><tbody>`+
+      [['weer','Speelweer'],['nieuw','Nieuw in jouw plaats'],['hulp','Hulp gevraagd']].map(([x,l])=>`<tr><td class="l">${l}</td><td>${n(rs[x].v)}</td><td>${n(rs[x].k)} <small>${pct(rs[x].k,rs[x].v)}</small></td><td>${n(rs[x].c)} <small>${pct(rs[x].c,rs[x].k)}</small></td></tr>`).join('')+
+      `</tbody></table></div>
+      <p class="uitleg">Laatste 28 dagen: ${n(aan)} aangemeld, ${n(af)} afgemeld. Nu per plaats: ${Object.entries(extra.push||{}).map(([p,c])=>esc(NAMEN[p]||p)+' '+c).join(', ')||'nog niemand'}.</p>
+      <p class="uitleg">De lat, beoordelen na vier weekenden of 30 aanmeldingen: ${lat(aan>0&&af/aan<0.25,'minder dan een kwart zet uit')} · ${lat(vT>0&&kT/vT>=0.12,'1 op 8 meldingen aangetikt')} · ${lat(kT>0&&cT/kT>=0.33,'1 op 3 keer aantikken wordt een check-in')}</p>
+      <p class="uitleg" style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center">Testmelding naar testtoestellen (kaart geopend met ?test=1):
+        ${testP.length?`<select id="pushP">${testP.map(p=>`<option value="${esc(p)}">${esc(NAMEN[p]||p)}</option>`).join('')}</select><select id="pushS"><option value="weer">speelweer</option><option value="nieuw">nieuwe speeltuin</option><option value="hulp">hulp gevraagd</option></select><button class="vok" id="pushTest" style="font-size:.8rem;padding:.35rem .7rem">Stuur</button> <span id="pushUit"></span>`:'<span>nog geen testtoestel aangemeld</span>'}</p>
+    </div></details>`;
+    document.addEventListener('click',async ev=>{
+      if(!ev.target||ev.target.id!=='pushTest')return;
+      const b=ev.target,uit=document.getElementById('pushUit');
+      b.disabled=true;uit.textContent='versturen…';
+      try{
+        const j=await fetch(`/api/stats/push?key=${k}&force=1&p=${encodeURIComponent(document.getElementById('pushP').value)}&soort=${document.getElementById('pushS').value}`,{method:'POST'}).then(r=>r.json());
+        uit.textContent=j.ok?`${j.verstuurd} verstuurd${j.weg?`, ${j.weg} verlopen opgeruimd`:''}${j.fout?`, ${j.fout} mislukt`:''}`:'mislukt: '+(j.error||'onbekend');
+      }catch(x){uit.textContent='mislukt'}
+      b.disabled=false;
+    });
+  }
+  /*/PUSH*/
+  html+=`<details class="sec" id="sec-meer"><summary><b>Meer inzichten</b> · funnel, uren, leeftijden, oordelen <span class="pijl">▾</span></summary><div class="grafieken" style="margin-top:.8rem">
+    <div class="card" style="margin:0"><h3>Van kijken naar meedoen</h3>`+balk('Kaart geopend',tot.view,tot.view)+balk(`Check-in <small>${pct(tot.checkin,tot.view)}</small>`,tot.checkin,tot.view)+balk(`Uitleg geopend <small>${pct(tot.uitleg,tot.view)}</small>`,tot.uitleg,tot.view)+balk(`Op het lijstje gezet <small>${pct(tot.wil,tot.view)}</small>`,tot.wil,tot.view)+balk(`Favoriet gemaakt <small>${pct(tot.fav,tot.checkin)} van de check-ins</small>`,tot.fav,tot.view)+balk(`Oordeel gegeven <small>${pct(smileys,tot.checkin)} van de check-ins</small>`,smileys,tot.view)+balk(`Iets bijgedragen <small>${pct(bijdragen,tot.view)}</small>`,bijdragen,tot.view)+balk(`Gedeeld <small>${pct(tot.share,tot.view)}</small>`,tot.share,tot.view)+balk(`Steunlink geklikt <small>${n(tot.steunkaart)} keer kaartje getoond</small>`,tot.steun,tot.view)+`<p class="uitleg">Tellingen, geen unieke personen. Steunlink = klik op 'zo help je mee' op de startpagina of in het kaartje in de app.</p></div>
+    <div class="card" style="margin:0"><h3>Wanneer wordt er afgevinkt?</h3>`+(uurLijst.length?uurLijst.map(([u,v])=>balk(`${u}:00 tot ${String((+u+1)%24).padStart(2,'0')}:00`,v,Math.max(...uurLijst.map(x=>x[1])))).join(''):'<p class="leeg">Nog geen check-ins met tijdstip.</p>')+`</div>
+    <div class="card" style="margin:0"><h3>Voor welke leeftijd</h3>`+(wt.n?balk('0 tot 2',wt.a0,Math.max(wt.a0,wt.a2,wt.a6,wt.bs),'👶')+balk('2 tot 5',wt.a2,Math.max(wt.a0,wt.a2,wt.a6,wt.bs),'🧒')+balk('6 plus',wt.a6,Math.max(wt.a0,wt.a2,wt.a6,wt.bs),'🧑')+balk('Babyschommel',wt.bs,Math.max(wt.a0,wt.a2,wt.a6,wt.bs))+`<p class="uitleg">${n(wt.n)} stemmen over ${n(wt.sp)} speeltuinen.</p>`:'<p class="leeg">Nog geen leeftijdstips.</p>')+`</div>
+    <div class="card" style="margin:0"><h3>Oordeel van kinderen</h3>`+(smax?`<p class="uitleg" style="margin:0 0 .5rem">Gemiddeld <b>${qgem.toFixed(2).replace('.',',')}</b> van 5 over ${n(smileys)} oordelen</p>`+balk('Super',Q[5],smax,'😍')+balk('Heel leuk',Q[4],smax,'😃')+balk('Leuk',Q[3],smax,'🙂')+balk('Ging wel',Q[2],smax,'😐')+balk('Niet leuk',Q[1],smax,'😕'):'<p class="leeg">Nog geen oordelen.</p>')+`</div>
+  </div></details>`;
+
+  el.innerHTML=html;
+
+  // groei-grafiek
+  let reeks='checkin', periode=21;
+  try{reeks=localStorage.getItem('sj-reeks')||'checkin';periode=+localStorage.getItem('sj-periode')||21}catch(e){}
+  const LAB={view:'Kaart geopend',checkin:'Check-ins',bijdragen:'Bijdragen'};
+  function renderGroei(){
+    const dagen=[];for(let i=periode-1;i>=0;i--)dagen.push(dagN(i));
+    const serie=dagen.map(dag=>{let s=0;for(const p in d){const dd=d[p].d?.[dag]||{};s+=reeks==='bijdragen'?(dd.notes||0)+(dd.photos||0)+(dd.wie||0):(dd[reeks]||0)}return s});
+    document.getElementById('grafiek').innerHTML=grafiek(LAB[reeks],dagen,serie);
+    document.querySelectorAll('#reeks button').forEach(b=>b.classList.toggle('on',b.dataset.r===reeks));
+    document.querySelectorAll('#periode button').forEach(b=>b.classList.toggle('on',+b.dataset.p===periode));
+    document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===chartMode));
+  }
+  renderGroei();
+  document.querySelector('.modes').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b)return;
+    if(b.dataset.r){reeks=b.dataset.r;try{localStorage.setItem('sj-reeks',reeks)}catch(x){}}
+    if(b.dataset.p){periode=+b.dataset.p;try{localStorage.setItem('sj-periode',periode)}catch(x){}}
+    if(b.dataset.m){chartMode=b.dataset.m;try{localStorage.setItem('sj-chartmode',chartMode)}catch(x){}}
+    renderGroei();
+  });
+
+  // badges openen de bijbehorende sectie
+  document.querySelector('.badges').addEventListener('click',e=>{
+    const b=e.target.closest('.badge'); if(!b)return;
+    const sec=document.getElementById(b.dataset.open); if(!sec)return;
+    sec.open=true; sec.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+
+  // detailpaneel per plaats
+  const lijsten={};
+  async function detail(p,box){
+    const s=d[p]||{};
+    let L=null; try{if(!lijsten[p])lijsten[p]=await fetch(`/${p}/data.json`).then(r=>r.ok?r.json():null);L=lijsten[p]}catch(e){}
+    const sp=(L&&L.speeltuinen||[]).filter(e=>!e.t), aantal=sp.length||AANTAL[p]||0;
+    const gezien=Object.keys(s.pg||{}).filter(id=>!sp.length||sp.some(e=>String(e.id)===id)).length;
+    let h=`<div class="tiles"><div class="tile"><b>${n(s.view)}</b><span>kaart geopend</span></div><div class="tile"><b>${n(s.checkin)}</b><span>check-ins</span></div><div class="tile"><b>${n(s.notes)}</b><span>opmerkingen</span></div><div class="tile"><b>${n(s.photos)}</b><span>foto's</span></div><div class="tile"><b>${n(s.wie||0)}</b><span>leeftijdstips</span></div><div class="tile"><b>${n(s.share||0)}</b><span>gedeeld</span></div></div>`;
+    h+=`<div class="twee"><div class="card"><h3>Dekking</h3>`+balk(`${n(gezien)} van ${n(aantal)} speeltuinen afgevinkt <small>${pct(gezien,aantal)}</small>`,gezien,aantal);
+    if(sp.length){const wijken={};for(const e of sp){const w=wijken[e.w]=wijken[e.w]||{n:0,b:0};w.n++;if(s.pg?.[e.id])w.b++}
+      h+='<div class="scroll" style="margin-top:.5rem"><table class="tab"><tr><th>wijk</th><th>speeltuinen</th><th>bezocht</th><th>dekking</th></tr>'+Object.entries(wijken).sort((a,b)=>b[1].b-a[1].b||b[1].n-a[1].n).map(([w,v])=>`<tr><td>${esc(w)}</td><td>${n(v.n)}</td><td>${n(v.b)}</td><td>${pct(v.b,v.n)}</td></tr>`).join('')+'</table></div>'}
+    h+='</div>';
+    const w1={},w2={};
+    for(const [dag,per] of Object.entries(s.pgd||{})){const doel=dag>=dagN(6)?w1:(dag>=dagN(13)?w2:null);if(!doel)continue;for(const [id,c] of Object.entries(per))doel[id]=(doel[id]||0)+c}
+    const top5=Object.entries(w1).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    h+='<div class="card"><h3>Populair deze week</h3>';
+    if(!top5.length)h+='<p class="leeg">Nog geen check-ins deze week.</p>';
+    else h+='<div class="scroll"><table class="tab"><tr><th></th><th>deze week</th><th>vorige</th><th></th></tr>'+top5.map(([id,c])=>`<tr><td><a href="/${p}/#s=${id}" target="_blank" rel="noopener">${esc((s.pg&&s.pg[id]&&s.pg[id].n)||('Speeltuin #'+id))}</a>${c>=5?' 🔥':''}</td><td>${n(c)}</td><td>${n(w2[id]||0)}</td><td>${delta(c,w2[id]||0)}</td></tr>`).join('')+'</table></div>';
+    h+='</div></div>';
+    const pg=s.pg?Object.entries(s.pg).sort((a,b)=>b[1].c-a[1].c).slice(0,10):[];
+    h+='<div class="card"><h3>Populairste speeltuinen ooit</h3>'+(pg.length?pg.map(([id,x])=>balk(`<a href="/${p}/#s=${id}" target="_blank" rel="noopener">${esc(x.n||('Speeltuin #'+id))}</a>`,x.c,pg[0][1].c)).join(''):'<p class="leeg">Nog geen check-ins hier.</p>')+'</div>';
+    const fv=s.fv?Object.entries(s.fv).sort((a,b)=>b[1].c-a[1].c).slice(0,10):[];
+    h+='<div class="card"><h3>Favorieten</h3>'+(fv.length?`<p class="uitleg" style="margin:0 0 .5rem">${n(s.fav||0)} keer favoriet gemaakt na een bezoek</p>`+fv.map(([id,x])=>balk(`<a href="/${p}/#s=${id}" target="_blank" rel="noopener">${esc(x.n||('Speeltuin #'+id))}</a>`,x.c,fv[0][1].c)).join(''):'<p class="leeg">Nog geen favorieten hier.</p>')+'</div>';
+    const wl=s.wl?Object.entries(s.wl).sort((a,b)=>b[1].c-a[1].c).slice(0,10):[];
+    h+='<div class="card"><h3>Meest op het lijstje</h3>'+(wl.length?`<p class="uitleg" style="margin:0 0 .5rem">${n(s.wil||0)} keer "Hier wil ik heen" aangetikt${s.wil&&s.checkin?`, tegenover ${n(s.checkin)} check-ins`:''}</p>`+wl.map(([id,x])=>balk(`<a href="/${p}/#s=${id}" target="_blank" rel="noopener">${esc(x.n||('Speeltuin #'+id))}</a>`,x.c,wl[0][1].c)).join(''):'<p class="leeg">Nog niemand heeft hier iets op het lijstje gezet.</p>')+'</div>';
+    const gem=gemeenten.filter(g=>g.plaatsen.includes(p));
+    h+=`<p class="uitleg"><a href="/${p}/" target="_blank" rel="noopener">Open de kaart ↗</a>${gem.map(g=>` · gemeente-omgeving: <a href="/gemeente/?code=${g.code}" target="_blank" rel="noopener">${esc(g.naam)}</a> (${g.niveau==='volledig'?'volledig':'basis'})`).join('')}</p>`;
+    box.innerHTML=h;
+  }
+  // plaatsentabel: standaard alfabetisch, kolomkoppen sorteren (klik nog eens voor omgekeerd)
+  let sortKey='naam', sortOmlaag=false;
+  try{const b=JSON.parse(localStorage.getItem('sj-psort')||'null'); if(b){sortKey=b.k;sortOmlaag=b.o}}catch(e){}
+  for(const r of rijen){r.naam=NAMEN[r.p]||r.p; r.dekpct=r.aantal?r.dek/r.aantal:-1}
+  function renderPlaatsen(){
+    const lijst=[...rijen].sort((a,b)=>{
+      if(sortKey==='naam')return sortOmlaag?b.naam.localeCompare(a.naam,'nl'):a.naam.localeCompare(b.naam,'nl');
+      return (sortOmlaag?b[sortKey]-a[sortKey]:a[sortKey]-b[sortKey])||a.naam.localeCompare(b.naam,'nl');
+    });
+    document.getElementById('plijst').innerHTML=lijst.map(r=>`<tr class="prij" data-p="${r.p}"><td class="l">${esc(r.naam)}</td><td>${n(r.v7)}</td><td>${n(r.c7)}</td><td>${r.w7?n(r.w7):'–'}</td><td>${r.aantal?pct(r.dek,r.aantal):'–'}</td><td>${n(r.v)} · ${n(r.c)}</td><td>${spark(r.serie)}</td></tr><tr class="pdetail" data-p="${r.p}" hidden><td colspan="7"><div class="pd"></div></td></tr>`).join('');
+    document.querySelectorAll('.ptab th.sorteer').forEach(th=>{
+      const aan=th.dataset.s===sortKey;
+      th.classList.toggle('on',aan);
+      th.dataset.pijl=aan?(sortOmlaag?'▼':'▲'):'';
+    });
+  }
+  renderPlaatsen();
+  document.querySelector('.ptab thead').addEventListener('click',e=>{
+    const th=e.target.closest('th.sorteer'); if(!th)return;
+    const k=th.dataset.s;
+    if(k===sortKey)sortOmlaag=!sortOmlaag;
+    else{sortKey=k; sortOmlaag=k!=='naam'}   // getallen beginnen hoog naar laag, namen A tot Z
+    try{localStorage.setItem('sj-psort',JSON.stringify({k:sortKey,o:sortOmlaag}))}catch(x){}
+    renderPlaatsen();
+  });
+  document.querySelector('.ptab').addEventListener('click',e=>{
+    const tr=e.target.closest('tr.prij'); if(!tr)return;
+    const det=tr.nextElementSibling; const open=!det.hidden;
+    document.querySelectorAll('tr.pdetail').forEach(x=>x.hidden=true); document.querySelectorAll('tr.prij').forEach(x=>x.classList.remove('on'));
+    if(open)return;
+    det.hidden=false; tr.classList.add('on');
+    const box=det.querySelector('.pd'); if(!box.dataset.klaar){box.innerHTML='<p class="leeg">Laden…</p>';detail(tr.dataset.p,box);box.dataset.klaar='1'}
+  });
+
+  // moderatie pas laden bij openklappen
+  document.getElementById('sec-moderatie').addEventListener('toggle',async e=>{
+    const sec=e.target; if(!sec.open||sec.dataset.klaar)return; sec.dataset.klaar='1';
+    const box=document.getElementById('modBlok');
+    let c; try{c=await fetch('/api/stats/content?key='+k).then(r=>r.json())}catch(x){box.innerHTML='<p class="leeg">Laden lukte niet.</p>';return}
+    let h=`<h3>Foto's (${c.photos.length})</h3>`;
+    h+=c.photos.length?'<div class="fotogrid">'+c.photos.map(f=>`<div class="fotoitem"><img src="${f.url||f.img}" loading="lazy"><div class="meta">${NAMEN[f.plaats]||f.plaats} · <a href="/${f.plaats}/#s=${f.id}" target="_blank" rel="noopener">speeltuin #${f.id} ↗</a> · ${new Date(f.t).toLocaleDateString('nl-NL')}<br><button class="wis" data-soort="photo" data-plaats="${f.plaats}" data-id="${f.id}" data-t="${f.t}">Verwijderen</button>${f.n>1?` <button class="hoofd${f.h?' aan':''}" data-plaats="${f.plaats}" data-id="${f.id}" data-t="${f.t}" title="Deze foto voorop in lijst en detail">${f.h?'★ Hoofdfoto':'☆ Maak hoofdfoto'}</button>`:''}</div></div>`).join('')+'</div>':'<p class="leeg">Nog geen foto\'s.</p>';
+    h+=`<h3 style="margin-top:1rem">Opmerkingen (${c.notes.length})</h3>`;
+    h+=c.notes.length?c.notes.map(x=>`<div class="noot"><span>${esc(x.text)}</span><small>${NAMEN[x.plaats]||x.plaats} · <a href="/${x.plaats}/#s=${x.id}" target="_blank" rel="noopener">#${x.id} ↗</a> · ${new Date(x.t).toLocaleDateString('nl-NL')} <button class="wis" data-soort="note" data-plaats="${x.plaats}" data-id="${x.id}" data-t="${x.t}">Verwijderen</button></small></div>`).join(''):'<p class="leeg">Nog geen opmerkingen.</p>';
+    box.innerHTML=h;
+  });
+
+  // gemeente aanmaken
+  document.getElementById('gemForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const naam=document.getElementById('gemNaam').value.trim();
+    const plaatsen=[...document.querySelectorAll('#gemForm input[name=pl]:checked')].map(x=>x.value);
+    const uit=document.getElementById('gemUit');
+    if(!naam||!plaatsen.length){uit.textContent='Vul een naam in en kies minstens één plaats.';return}
+    uit.textContent='Bezig…';
+    const r=await fetch(`/api/stats/gemeente?key=${k}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({naam,plaatsen})});
+    if(!r.ok){uit.textContent='Aanmaken lukte niet.';return}
+    const {code}=await r.json();
+    uit.innerHTML=`Klaar: <a href="/gemeente/?code=${code}" target="_blank" rel="noopener">${location.origin}/gemeente/?code=${code}</a> (herlaad voor de lijst)`;
+  });
+
+  // knoppen in de secties
+  el.addEventListener('click',async e=>{
+    const osm=e.target.closest('.vosm');
+    if(osm){
+      const tags='leisure=playground'+(osm.dataset.naam&&!/^nieuwe speeltuin$/i.test(osm.dataset.naam)?'\nname='+osm.dataset.naam:'')+'\nsource=Speeltuinjacht;photo\nnote=Gemeld door een ouder via speeltuinjacht.nl, bevestigd met foto en door een tweede ouder';
+      try{await navigator.clipboard.writeText(tags)}catch(x){}
+      fetch(`/api/stats/voorstel?key=${k}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({plaats:osm.dataset.plaats,id:osm.dataset.id,actie:'osm'})}).catch(()=>{});
+      osm.textContent='editor geopend, tags gekopieerd'; return;
+    }
+    const vb=e.target.closest('.vok,.vweg');
+    if(vb&&vb.dataset.plaats){
+      const actie=vb.classList.contains('vok')?'ok':'weg';
+      if(actie==='weg'&&!confirm('Dit voorstel verwijderen?'))return;
+      vb.disabled=true;
+      const r=await fetch(`/api/stats/voorstel?key=${k}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({plaats:vb.dataset.plaats,id:vb.dataset.id,actie})});
+      if(r.ok){const rij=vb.closest('.noot'); if(actie==='weg')rij.remove(); else rij.querySelector('small').innerHTML='<i class="up">goedgekeurd, staat op de kaart</i>';}
+      else{vb.disabled=false;alert('Lukte niet.')}
+      return;
+    }
+    const wg=e.target.closest('.wgok,.wgterug');
+    if(wg&&wg.dataset.plaats){
+      const actie=wg.classList.contains('wgok')?'ok':'terug';
+      if(actie==='terug'&&!confirm('Deze melding terugdraaien? De plek telt daarna weer gewoon mee.'))return;
+      wg.disabled=true;
+      const r=await fetch(`/api/stats/wegmelding?key=${k}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({plaats:wg.dataset.plaats,id:wg.dataset.id,actie})});
+      if(r.ok){const rij=wg.closest('.noot'); if(actie==='terug')rij.remove(); else rij.querySelector('small').innerHTML='<i class="vlak">staat als weg</i>';}
+      else{wg.disabled=false;alert('Lukte niet.')}
+      return;
+    }
+    const at=e.target.closest('.atoggle');
+    if(at){at.disabled=true;const r=await fetch(`/api/stats/aanvraag?key=${k}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slug:at.dataset.slug,actie:at.dataset.actie})});if(r.ok){const v=at.dataset.actie==='verberg';at.dataset.actie=v?'toon':'verberg';at.textContent=v?'verborgen · tonen':'zichtbaar · verbergen'}at.disabled=false;return}
+    const gv=e.target.closest('.gvweg');
+    if(gv){const r=await fetch(`/api/stats/gemeente?key=${k}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:gv.dataset.code,actie:'vraagweg',t:+gv.dataset.t})});if(r.ok)gv.parentElement.remove();return}
+    const gn=e.target.closest('.gniveau');
+    if(gn){gn.disabled=true;const r=await fetch(`/api/stats/gemeente?key=${k}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:gn.dataset.code,naam:gn.dataset.naam,plaatsen:gn.dataset.plaatsen.split(','),niveau:gn.dataset.niveau})});if(r.ok)location.reload();else{gn.disabled=false;alert('Lukte niet.')}return}
+    const gk=e.target.closest('.gkopie');
+    if(gk){try{await navigator.clipboard.writeText(location.origin+'/gemeente/?code='+gk.dataset.code);gk.textContent='gekopieerd'}catch(x){}return}
+    const gw=e.target.closest('.gweg');
+    if(gw){if(!confirm('Deze gemeente-omgeving verwijderen? De link werkt dan niet meer.'))return;const r=await fetch(`/api/stats/gemeente?key=${k}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:gw.dataset.code,actie:'weg'})});if(r.ok)gw.closest('.noot').remove();else alert('Lukte niet.');return}
+    const hf=e.target.closest('.hoofd[data-t]');
+    if(hf){hf.disabled=true;const r=await fetch(`/api/stats/hoofdfoto?key=${k}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({plaats:hf.dataset.plaats,id:hf.dataset.id,t:+hf.dataset.t})});
+      hf.disabled=false;if(!r.ok){alert('Lukte niet.');return}const d=await r.json();
+      document.querySelectorAll(`.hoofd[data-plaats="${hf.dataset.plaats}"][data-id="${hf.dataset.id}"]`).forEach(b=>{const aan=d.hoofd===+b.dataset.t;b.classList.toggle('aan',aan);b.textContent=aan?'★ Hoofdfoto':'☆ Maak hoofdfoto'});return}
+    const w=e.target.closest('.wis[data-soort]');
+    if(w){verwijder(w.dataset.soort,w.dataset.plaats,w.dataset.id,+w.dataset.t,w);return}
+    const im=e.target.closest('.fotoitem img');
+    if(im)lightbox(im.src);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<style>
+/* banner (10 okt 2026), op /over/ en /steun/ (plek in de template: BANNER tussen dubbele lage streepjes): de LinkedIn-banner (Publiciteit/LinkedIn/bron/banner.html) als blok in plaats van een plaatje,
+   zodat de tekst scherp blijft. Plattegrond links, tekst rechts; op smalle schermen de plattegrond als strook erboven. */
+.banner{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:1.25rem;margin:var(--s3,12px) 0 0;padding:1.6rem 1.4rem 1.6rem 44%;min-height:12.5rem;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.banner svg.plattegrond{position:absolute;left:0;top:0;width:50%;height:100%;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent);mask-image:linear-gradient(90deg,#000 55%,transparent)}
+.banner>*:not(svg){position:relative}
+.banner .wm{display:inline-flex;align-items:center;font:600 1.6rem 'Fredoka','Fredoka Fallback';color:var(--ink)}.banner .wm em{font-style:normal;color:var(--accent)}
+.banner .mrk{width:1.3em;height:1.3em;margin-right:.18em}
+.banner .vraag{font:600 clamp(1.3rem,1rem + 1.4vw,1.65rem)/1.15 'Fredoka','Fredoka Fallback';color:var(--ink);margin:.5rem 0 1rem;text-wrap:balance}
+@media (max-width:560px){
+  .banner{padding:7.25rem 1.1rem 1.3rem;min-height:0}
+  .banner svg.plattegrond{width:100%;height:8rem;-webkit-mask-image:linear-gradient(180deg,#000 50%,transparent);mask-image:linear-gradient(180deg,#000 50%,transparent)}
+}
+</style>
+<div class="banner">
+ <svg class="plattegrond" viewBox="0 0 620 396" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <symbol id="bpin" viewBox="41 85 430 430"><path d="M130.000 232.000a126.000 126.000 0 1 1 252.000 0c0 37.800 -21.420 75.600 -65.520 128.520L256.000 490.300l-60.480 -129.780C151.420 307.600 130.000 269.800 130.000 232.000z" fill="#E4572E"/><circle cx="215.17" cy="197.00" r="15.75" fill="#FFF"/><circle cx="296.83" cy="197.00" r="15.75" fill="#FFF"/><path d="M202.33 258.83C217.50 283.33 236.17 293.83 256.00 293.83S294.50 283.33 309.67 258.83" fill="none" stroke="#FFF" stroke-width="26.83" stroke-linecap="round"/></symbol>
+  <g stroke="#13304A" stroke-opacity=".07" stroke-width="14" fill="none" stroke-linecap="round">
+   <path d="M-20 70 C160 90 300 40 520 80 S760 60 820 70"/><path d="M-20 250 C120 230 260 300 420 270 S640 250 760 280"/>
+   <path d="M140 -20 C160 120 110 260 170 420"/><path d="M380 -20 C360 140 420 260 390 420"/>
+  </g>
+  <g fill="#E4572E" fill-opacity=".08"><rect x="200" y="110" width="150" height="110" rx="22"/><rect x="440" y="130" width="120" height="100" rx="22"/><circle cx="60" cy="160" r="46"/></g>
+  <path d="M30 360 C120 300 170 200 270 170 S430 220 500 150 S570 60 600 70" fill="none" stroke="#E4572E" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round" stroke-opacity=".55"/>
+  <use href="#bpin" x="247" y="118" width="46" height="46"/><use href="#bpin" x="476" y="92" width="56" height="56"/>
+ </svg>
+ <div class="wm"><svg class="mrk" viewBox="41 85 430 430" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#bpin"/></svg>Speeltuin<em>jacht</em></div>
+ <p class="vraag">Welke speeltuin ontdekken jullie vandaag?</p>
+ <a class="knop p" href="/">Kies je woonplaats</a>
+</div>

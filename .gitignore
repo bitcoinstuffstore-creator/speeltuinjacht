@@ -1,0 +1,25 @@
+# Geheimen: nooit in git, ook niet in de backup
+.dev.vars
+.stats_key.txt
+*.env
+!*.env.voorbeeld
+
+# Gegenereerde site: opnieuw te bouwen met gen_site.py
+site
+site/
+site_v2
+site_v2/
+
+# Caches
+voorstellen_cache.json
+__pycache__/
+*.pyc
+node_modules/
+*.lock
+
+# macOS
+.DS_Store
+
+# Wrangler build-cache
+.wrangler/
+bouw.log

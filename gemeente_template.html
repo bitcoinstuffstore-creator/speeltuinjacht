@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voor gemeenten: wat ouders en kinderen over speelplekken delen | Speeltuinjacht</title>
+<meta name="description" content="Speeltuinjacht voor gemeenten: ouders en kinderen delen hun ervaringen met speelplekken. U kunt een rapport aanvragen over de speelplekken in uw gemeente.">
+<link rel="canonical" href="__BASE__/gemeente/">
+<link rel="icon" type="image/svg+xml" href="/iconen/favicon.svg?v=2"><link rel="icon" type="image/png" href="/iconen/icon-192.png?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&display=swap">
+<style>
+.vbtab{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:.5rem}.vbtab th{text-align:left;font-weight:800;color:var(--ink-soft);font-size:.8rem;padding:.3rem .4rem;border-bottom:1px solid var(--line)}.vbtab td{padding:.35rem .4rem;border-bottom:1px solid var(--track);white-space:nowrap}.vbtab td:first-child{white-space:normal}.vbbar{display:inline-block;width:4.5rem;height:.5rem;border-radius:9px;background:var(--track);overflow:hidden;vertical-align:middle}.vbbar i{display:block;height:100%;background:var(--done)}
+:root{
+  --bg:#ECEFE7; --surface:#FBFCF9; --ink:#242E20; --ink-soft:#5C6656;
+  --line:#D4D9CC; --accent:#E4572E; --done:#3F9467; --track:#E3E7DC; --blauw:#1E6FA8;
+}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:'Nunito','Nunito Fallback',system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:60rem;margin:0 auto;padding:1.6rem 1.2rem 3rem}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.logo{font:600 1.45rem 'Fredoka','Fredoka Fallback';color:inherit;text-decoration:none}
+.logo em{font-style:normal;color:var(--accent)}
+h1{font:600 1.8rem 'Fredoka','Fredoka Fallback';line-height:1.15;margin-top:.2rem}
+.sub{color:var(--ink-soft);font-size:1rem;max-width:65ch}
+h2{font:600 1.3rem 'Fredoka','Fredoka Fallback';margin:2.2rem 0 .7rem}
+h2.deel{font-size:1.55rem;border-top:2px solid var(--line);padding-top:1.2rem}
+h3{font:600 1rem 'Fredoka','Fredoka Fallback';margin-bottom:.5rem}
+.knoppen{display:flex;gap:.5rem;flex-wrap:wrap}
+/* 8 okt 2026: knoppen in het logo-oranje met grote vette tekst (zie huisstijl.html), 48px hoog zoals op de rest van de site */
+.knop{display:inline-flex;align-items:center;justify-content:center;min-height:var(--knop-h,48px);font:800 var(--knop-tekst,1.1875rem) 'Nunito','Nunito Fallback';padding:0 1rem;border:0;border-radius:var(--r-knop,12px);background:var(--knop,#E4572E);color:var(--knop-ink,#FFF);cursor:pointer;text-decoration:none;white-space:nowrap}
+.knop.licht{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.knop:hover{background:var(--knop-hover,#EE6538)}
+.knop.licht:hover{background:var(--surface);border-color:var(--ink-soft)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.7rem}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:.9rem;padding:.8rem .9rem}
+.tile b{display:block;font:600 1.6rem 'Fredoka','Fredoka Fallback';font-variant-numeric:tabular-nums;line-height:1.1}
+.tile b small{font-size:.85rem;color:var(--ink-soft);font-weight:700}
+.tile span{font-size:.72rem;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em}
+.tile em{display:block;font-style:normal;font-size:.74rem;color:var(--done);font-weight:800;margin-top:.15rem}
+.card p{max-width:65ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-paneel,16px);padding:1rem 1.1rem;margin-top:.8rem}
+.twee{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:.8rem}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tab{width:100%;border-collapse:collapse;font-size:.86rem}
+.tab th{text-align:right;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);padding:.3rem .4rem;font-weight:800;cursor:pointer;white-space:nowrap}
+.tab th:first-child,.tab td:first-child,.tab th.l,.tab td.l{text-align:left}
+.tab td{text-align:right;padding:.35rem .4rem;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:top}
+.tab td.l small{display:block;color:var(--ink-soft);font-size:.72rem;font-weight:700}
+.tab tr.meer{display:none}
+.tab.alles tr.meer{display:table-row}
+.chip{display:inline-block;font-size:.68rem;font-weight:800;background:var(--track);border-radius:99px;padding:.05rem .45rem;margin:.05rem .1rem 0 0;white-space:nowrap}
+.st{font-weight:800;font-size:.78rem}
+.st.wacht{color:var(--ink-soft)}.st.ok{color:var(--done)}.st.osm{color:var(--blauw)}
+.rij{display:grid;grid-template-columns:minmax(7rem,14rem) 1fr 4rem;gap:.6rem;align-items:center;padding:.22rem 0;font-size:.86rem}
+.rij .naam{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.baan{height:12px;background:var(--track);border-radius:99px;overflow:hidden}
+.baan i{display:block;height:100%;background:var(--accent);border-radius:99px;min-width:3px}
+.baan i.groen{background:var(--done)}
+.rij .val{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;font-size:.8rem}
+.uitleg{font-size:.875rem;color:var(--ink-soft);margin-top:.5rem}
+.leeg{color:var(--ink-soft);font-size:.86rem;font-style:italic}
+.cchart{width:100%;height:auto;display:block}
+.cchart .mk{fill:var(--accent)} .cchart .mk.leeg{fill:var(--track)} .cchart .mk2{fill:var(--blauw);opacity:.55}
+.cchart .grid{stroke:var(--line);stroke-width:1}
+.cchart .ylab{font:700 9px 'Nunito','Nunito Fallback',sans-serif;fill:var(--ink-soft)}
+.cchart .xlab{font:700 8px 'Nunito','Nunito Fallback',sans-serif;fill:var(--ink-soft)}
+.legenda{display:flex;gap:1rem;font-size:.74rem;font-weight:800;color:var(--ink-soft);margin-top:.3rem}
+.legenda i{display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.3rem;vertical-align:-1px;background:var(--accent)}
+.legenda i.b{background:var(--blauw);opacity:.55}
+.toon{border:0;background:none;color:var(--accent-tekst,#13304A);font:800 .875rem 'Nunito','Nunito Fallback';cursor:pointer;min-height:var(--tik,44px);padding:0}
+.login{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:1.4rem;max-width:30rem;margin:3rem auto}
+.login input{width:100%;font:700 1rem 'Nunito','Nunito Fallback';padding:.7rem .9rem;border:2px solid var(--line);border-radius:.8rem;background:var(--bg);color:var(--ink);margin:.6rem 0}
+.login input:focus{outline:none;border-color:var(--accent)}
+.fout{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--knop,#E4572E);border-radius:1rem;padding:1rem 1.2rem;margin-top:1.5rem}
+.bron{margin-top:2.4rem;font-size:.72rem;color:var(--ink-soft)}
+.bron a{color:inherit}
+.printkop,.printkop-voet{display:none}
+@media print{
+  @page{size:A4;margin:14mm 14mm 16mm}
+  body{background:#fff;color:#000;font-size:10.5pt}
+  .wrap{max-width:none;padding:0}
+  .knoppen,.toon,.top .sub.link,.terugk{display:none!important}
+  .printkop-voet{display:inline}
+  .printkop{display:block;font-size:9pt;color:#555;border-bottom:1px solid #999;padding-bottom:.3rem;margin-bottom:1rem}
+  .tile,.card{border-color:#bbb;background:#fff;break-inside:avoid;box-shadow:none}
+  .tiles{grid-template-columns:repeat(4,1fr)}
+  h2{break-after:avoid;margin-top:1.4rem}
+  .plaats{break-before:page}
+  .tab tr.meer{display:table-row}
+  .tab th{cursor:default}
+  .baan i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .chip,.tile b em,.st{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  a{color:inherit;text-decoration:none}
+}
+.mrk{width:1.3em;height:1.3em;vertical-align:-.3em;margin-right:.18em}
+.terugk{display:inline-flex;align-items:center;min-height:var(--tik,44px);margin-bottom:var(--s2,8px);font:800 .9375rem 'Nunito','Nunito Fallback';color:var(--ink);text-decoration:none}
+.terugk:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--focus,#1E6FA8);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="terugk" href="/">‹ Terug naar de kaart</a>
+  <div id="inhoud"><p class="leeg">Laden…</p></div>
+  <p class="bron">Speeltuinjacht · gegevens zijn anonieme tellingen van ouders en kinderen die de kaart gebruiken; er worden geen personen gevolgd.<span class="printkop-voet"> speeltuinjacht.nl · hallo@speeltuinjacht.nl</span></p>
+__VOETTEKST__
+</div>
+<script>
+const el=document.getElementById('inhoud');
+const qs=new URLSearchParams(location.search);
+let code=qs.get('code')||'';
+let bewaard='';
+try{ if(code) localStorage.setItem('sj-gemcode',code); else bewaard=localStorage.getItem('sj-gemcode')||''; }catch(e){}
+function n(x){return (x||0).toLocaleString('nl-NL')}
+function pct(a,b){return b?Math.round(100*a/b)+'%':'–'}
+function esc(s){return String(s==null?'':s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]))}
+function datum(t){return new Date(t).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})}
+function balk(label,val,max,groen){
+  const b=Math.max(2,Math.round(100*(val||0)/Math.max(1,max)));
+  return `<div class="rij"><span class="naam">${label}</span><span class="baan"><i class="${groen?'groen':''}" style="width:${b}%"></i></span><span class="val">${typeof val==='string'?val:n(val)}</span></div>`;
+}
+function gem5(m){let s=0,c=0;for(const k of [1,2,3,4,5]){s+=k*(m[k]||0);c+=(m[k]||0)}return c?{g:s/c,c}:null}
+function ster(g){return g==null?'':['😕','😐','🙂','😃','😍'][Math.min(4,Math.max(0,Math.round(g)-1))]}
+// staafdiagram per week, twee reeksen (check-ins en kaart geopend)
+function weekChart(weken,a,b){
+  const W=640,H=150,P={t:12,r:8,b:22,l:30};
+  const iw=W-P.l-P.r, ih=H-P.t-P.b, N=weken.length, slot=iw/N, bw=Math.max(3,(slot-6)/2);
+  const max=Math.max(1,...a,...b);
+  const y=v=>P.t+ih*(1-v/max);
+  let out=`<line x1="${P.l}" y1="${P.t+ih}" x2="${W-P.r}" y2="${P.t+ih}" class="grid"/><line x1="${P.l}" y1="${P.t}" x2="${W-P.r}" y2="${P.t}" class="grid" stroke-dasharray="3 3"/>`;
+  out+=`<text x="${P.l-4}" y="${P.t+3}" class="ylab" text-anchor="end">${n(max)}</text><text x="${P.l-4}" y="${P.t+ih+3}" class="ylab" text-anchor="end">0</text>`;
+  weken.forEach((w,i)=>{
+    const x0=P.l+slot*i+3;
+    out+=`<rect x="${x0.toFixed(1)}" y="${y(b[i]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(P.t+ih-y(b[i])).toFixed(1)}" rx="1.5" class="mk2"><title>week van ${w}: ${n(b[i])} keer kaart geopend</title></rect>`;
+    out+=`<rect x="${(x0+bw+1).toFixed(1)}" y="${y(a[i]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(P.t+ih-y(a[i])).toFixed(1)}" rx="1.5" class="mk${a[i]?'':' leeg'}"><title>week van ${w}: ${n(a[i])} check-ins</title></rect>`;
+    if(i%2===0||N<=8)out+=`<text x="${(x0+bw).toFixed(1)}" y="${H-8}" class="xlab" text-anchor="middle">${w}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" class="cchart" role="img" aria-label="Gebruik per week">${out}</svg><div class="legenda"><span><i class="b"></i>kaart geopend</span><span><i></i>check-ins</span></div>`;
+}
+// Voorbeeld op het openbare deel (25 nov 2026, advies Fable punt 10): live uit de openbare kaartdata van Meppel,
+// zonder namen of check-ins. Lukt het laden niet, dan verdwijnt het blok.
+async function voorbeeldMeppel(){
+  const doel=document.getElementById('vbMeppel'); if(!doel)return;
+  try{
+    const [d,o,wg,vs]=await Promise.all([fetch('/meppel/data.json').then(r=>r.json()),fetch('/api/meppel/overzicht').then(r=>r.ok?r.json():{}),
+      fetch('/api/meppel/weg').then(r=>r.ok?r.json():[]).catch(()=>[]),fetch('/api/meppel/voorstellen').then(r=>r.ok?r.json():[]).catch(()=>[])]);
+    // deel 1 van het rapport, alleen met wat openbaar is (26 nov 2026, spoor E)
+    const sp=d.speeltuinen.filter(p=>!p.t&&!p.nieuw), zt=sp.filter(p=>!p.ts).length, zv=sp.filter(p=>!p.m2).length;
+    const w={};
+    for(const p of d.speeltuinen){if(p.t||p.w===d.naam)continue;   // plekken zonder wijk heten naar de plaats zelf: geen wijk
+      const x=w[p.w]||(w[p.w]={n:0,r:0,f:0});x.n++;const i=o[p.id];if(i&&i.r)x.r++;if(i&&i.f)x.f++}
+    const rijen=Object.entries(w).sort((a,b)=>b[1].n-a[1].n||a[0].localeCompare(b[0],'nl')).slice(0,8);
+    const bar=(a,b)=>`<span class="vbbar" role="img" aria-label="${a} van ${b}"><i style="width:${b?Math.round(100*a/b):0}%"></i></span> ${a} van ${b}`;
+    doel.innerHTML=`<p style="margin:0 0 .3rem"><b>Wat klopt er niet op de kaart</b></p><ul style="margin:0 0 .9rem 1.1rem">
+      <li>${wg.length} ${wg.length===1?'speeltuin':'speeltuinen'} door ouders gemeld als weg, ${wg.filter(w=>w.st==='ok').length} bevestigd</li>
+      <li>${vs.length} ontbrekende ${vs.length===1?'speeltuin':'speeltuinen'} aangedragen, ${vs.filter(v=>v.st==='ok').length} toegevoegd aan de kaart</li>
+      <li>${zt} van de ${sp.length} speeltuinen zonder losse toestellen in OpenStreetMap, ${zv} zonder ingetekend speelvlak</li></ul>
+      <p style="margin:0 0 .3rem"><b>Wat gezinnen doen</b></p><table class="vbtab"><thead><tr><th>Wijk</th><th>Met oordeel van kinderen</th><th>Met foto</th></tr></thead><tbody>`+
+      rijen.map(([naam,x])=>`<tr><td>${esc(naam)}</td><td>${bar(x.r,x.n)}</td><td>${bar(x.f,x.n)}</td></tr>`).join('')+
+      `</tbody></table><p class="uitleg">De ${rijen.length} wijken met de meeste speeltuinen, stand van ${datum(Date.now())}.</p>`;
+  }catch(e){const k=document.getElementById('vbKaart');if(k)k.hidden=true}
+}
+function login(msg){
+  el.innerHTML=`<div class="top"><div><a class="logo" href="/"><svg class="mrk" viewBox="41 85 430 430" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M130.000 232.000a126.000 126.000 0 1 1 252.000 0c0 37.800 -21.420 75.600 -65.520 128.520L256.000 490.300l-60.480 -129.780C151.420 307.600 130.000 269.800 130.000 232.000z" fill="#E4572E" stroke="#FBFCF9" stroke-width="25.20" stroke-linejoin="round"/><circle cx="215.17" cy="197.00" r="15.75" fill="#FBFCF9"/><circle cx="296.83" cy="197.00" r="15.75" fill="#FBFCF9"/><path d="M202.33 258.83C217.50 283.33 236.17 293.83 256.00 293.83S294.50 283.33 309.67 258.83" fill="none" stroke="#FBFCF9" stroke-width="26.83" stroke-linecap="round"/></svg>Speeltuin<em>jacht</em></a><h1>Inzicht in speelplekken in uw gemeente</h1>
+  <p class="sub">Op Speeltuinjacht delen ouders en kinderen hun ervaringen met de speelplekken in uw gemeente. Die bijdragen komen uit het spel zelf, niet uit een enquête.</p></div>
+  ${bewaard?`<div class="knoppen"><a class="knop" href="/gemeente/?code=${encodeURIComponent(bewaard)}">Naar mijn omgeving ›</a></div>`:''}</div>
+  ${msg?`<div class="fout">${msg}</div>`:''}
+  <div class="card" style="margin-top:1rem"><h3>Wat de bijdragen laten zien</h3>
+    <p>Welke speelplekken deelnemende gezinnen bezoeken, uit welke wijken weinig bijdragen binnenkomen, voor welke leeftijden ouders een plek geschikt vinden, hoe kinderen hem beoordelen, en wat ouders missen of kapot zien, bijvoorbeeld een kapotte schommel of een speeltuin die nog op de kaart ontbreekt. Dat geeft een eerste beeld, geen volledige telling van het werkelijke gebruik: de cijfers groeien mee met het aantal gezinnen dat meedoet.</p></div>
+  <div class="card" id="vbKaart"><h3>Voorbeeld: Meppel</h3>
+    <p class="uitleg">Een klein stukje van wat een rapport laat zien, alleen met wat al openbaar op de kaart staat. Het rapport heeft twee delen: wat er niet klopt op de kaart (direct bruikbaar voor beheer, ook bij weinig gebruik) en wat gezinnen doen. Het rapport zelf gaat verder, met onder meer de opmerkingen over gebreken, het gebruik per week en de cijfers per speeltuin.</p>
+    <div id="vbMeppel" class="uitleg">Even laden…</div></div>
+  <div class="card"><h3>Vraag een rapport aan</h3>
+    <p>Wilt u weten wat deze bijdragen voor uw gemeente kunnen betekenen? U kunt een rapport aanvragen. Laat uw gegevens achter, dan nemen we contact met u op om uw vraag en de mogelijkheden te bespreken. Voor gezinnen blijft Speeltuinjacht gratis; de opbrengst van rapporten gaat naar de doorontwikkeling van de site.</p>
+    <form id="fInteresse" style="display:grid;gap:.5rem;max-width:32rem;margin-top:.6rem">
+      <label class="uitleg" for="iGem">Gemeente</label><input id="iGem" placeholder="Bijvoorbeeld Meppel" required maxlength="60">
+      <label class="uitleg" for="iNaam">Naam</label><input id="iNaam" placeholder="Uw naam" required maxlength="80">
+      <label class="uitleg" for="iFunctie">Functie (optioneel)</label><input id="iFunctie" placeholder="Bijvoorbeeld beleidsadviseur spelen" maxlength="80">
+      <label class="uitleg" for="iEmail">E-mailadres</label><input id="iEmail" type="email" placeholder="naam@gemeente.nl" required maxlength="120">
+      <label class="uitleg" for="iTekst">Uw vraag of interesse (optioneel)</label><textarea id="iTekst" rows="3" maxlength="1000" placeholder="Waar bent u vooral benieuwd naar?"></textarea>
+      <div><button class="knop" type="submit">Neem contact met mij op</button> <span id="iUit" class="uitleg" style="display:inline"></span></div>
+    </form></div>
+  <div class="card"><h3>Speeltuinjacht delen met inwoners</h3>
+    <p>Wilt u Speeltuinjacht noemen op de website van de gemeente, in een nieuwsbrief of in de lokale krant? Gebruik gerust deze banner, graag met een link naar speeltuinjacht.nl. Voor de pers: vragen en ander beeld via <a href="mailto:hallo@speeltuinjacht.nl">hallo@speeltuinjacht.nl</a>.</p>
+    <img src="/pers/speeltuinjacht-banner-1584x396.png" width="1584" height="396" loading="lazy" alt="Speeltuinjacht. Welke speeltuin ontdekken jullie vandaag? Ruim 28.000 speelplekken in heel Nederland. Gratis, zonder account. speeltuinjacht.nl" style="display:block;width:100%;height:auto;margin-top:.6rem;border:1px solid var(--line);border-radius:.7rem">
+    <div class="knoppen"><a class="knop" href="/pers/speeltuinjacht-banner-1584x396.png" download>Download de banner (PNG, 1584 x 396)</a></div></div>
+  <div class="card"><h3>Heeft u al een code?</h3>
+    <form id="fLogin" style="display:flex;gap:.5rem;flex-wrap:wrap;max-width:32rem"><input id="codeIn" placeholder="Gemeentecode" autocomplete="off" required style="flex:1 1 12rem"><button class="knop licht" type="submit">Openen</button></form></div>
+  <style>#fInteresse input,#fInteresse textarea,#fLogin input{font:700 .95rem 'Nunito','Nunito Fallback';padding:.6rem .8rem;border:2px solid var(--line);border-radius:.7rem;background:var(--bg);color:var(--ink)}#fInteresse textarea{font-weight:600;resize:vertical}#fInteresse input:focus,#fInteresse textarea:focus,#fLogin input:focus{outline:none;border-color:var(--accent)}</style>`;
+  voorbeeldMeppel();
+  document.getElementById('fLogin').addEventListener('submit',e=>{e.preventDefault();location.href='/gemeente/?code='+encodeURIComponent(document.getElementById('codeIn').value.trim())});
+  document.getElementById('fInteresse').addEventListener('submit',async e=>{
+    e.preventDefault(); const uit=document.getElementById('iUit'); uit.textContent='Bezig…';
+    const f=document.getElementById('fInteresse');
+    let r=null;
+    try{r=await fetch('/api/gemeente/interesse',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({gemeente:document.getElementById('iGem').value.trim(),naam:document.getElementById('iNaam').value.trim(),functie:document.getElementById('iFunctie').value.trim(),email:document.getElementById('iEmail').value.trim(),tekst:document.getElementById('iTekst').value.trim()})})}catch(x){}
+    if(r&&r.ok)f.innerHTML='<p><b>Bedankt voor uw interesse.</b> Ik neem contact met u op om uw vraag en de mogelijkheden te bespreken.</p>';
+    else uit.textContent='Versturen is niet gelukt; uw bericht is niet ontvangen. Mail ons op hallo@speeltuinjacht.nl.';
+  });
+}
+const EIG={zb:'zandbak',wa:'water',sc:'schaduw',sb:'speelbos',kb:'kabelbaan',bs:'babyschommel',bk:'bankje',rs:'bereikbaar met rolstoel'};
+const LFT={a0:'0 tot 2 jaar',a2:'2 tot 5 jaar',a6:'6 jaar en ouder'};
+let RIJEN=[];   // voor de CSV
+(async()=>{
+  if(!code){login();return}
+  let d;
+  try{
+    const r=await fetch('/api/gemeente/data?code='+encodeURIComponent(code));
+    if(r.status===403){try{localStorage.removeItem('sj-gemcode')}catch(e){} login('Deze code is niet (meer) geldig. Controleer de link of vraag een nieuwe aan.');return}
+    if(!r.ok)throw 0; d=await r.json();
+  }catch(e){el.innerHTML='<div class="fout">Laden lukte niet, probeer het later opnieuw.</div>';return}
+  // speeltuinlijsten per plaats (statisch, van de kaartpagina's)
+  const lijsten={};
+  await Promise.all(d.plaatsen.map(async s=>{try{lijsten[s]=await fetch(`/${s}/data.json`).then(r=>r.ok?r.json():null)}catch(e){lijsten[s]=null}}));
+  const naam=p=>(lijsten[p]&&lijsten[p].naam)||p;
+  const vandaag=new Date(), dagN=k=>new Date(Date.now()-k*86400000).toISOString().slice(0,10);
+
+  // totalen
+  const T={sp:0,view:0,checkin:0,notes:0,photos:0,wie:0,uniek:0,q:{1:0,2:0,3:0,4:0,5:0},wacht:0,toegevoegd:0,osm:0,v30:0,c30:0};
+  for(const p of d.plaatsen){
+    const x=d.per[p]||{}, s=x.stats||{}, L=(lijsten[p]&&lijsten[p].speeltuinen||[]).filter(e=>!e.t);
+    T.sp+=L.length; T.view+=s.view||0; T.checkin+=s.checkin||0; T.notes+=s.notes||0; T.photos+=s.photos||0; T.wie+=s.wie||0;
+    T.uniek+=(x.bezocht||[]).filter(id=>L.some(e=>String(e.id)===id)).length;
+    for(const k of [1,2,3,4,5])T.q[k]+=(x.oordeelTot?.[k]||0);
+    T.toegevoegd+=x.vTot?.ok||0; T.osm+=x.vTot?.osm||0; T.wacht+=x.vTot?.wacht||0;
+    for(let k=0;k<30;k++){const dd=s.d?.[dagN(k)]||{};T.v30+=dd.view||0;T.c30+=dd.checkin||0}
+  }
+  const qg=gem5(T.q);
+  let html=`<div class="printkop">Speeltuinjacht rapport · ${esc(d.naam)} · ${datum(Date.now())}</div>
+  <div class="top"><div><a class="logo" href="/"><svg class="mrk" viewBox="41 85 430 430" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M130.000 232.000a126.000 126.000 0 1 1 252.000 0c0 37.800 -21.420 75.600 -65.520 128.520L256.000 490.300l-60.480 -129.780C151.420 307.600 130.000 269.800 130.000 232.000z" fill="#E4572E" stroke="#FBFCF9" stroke-width="25.20" stroke-linejoin="round"/><circle cx="215.17" cy="197.00" r="15.75" fill="#FBFCF9"/><circle cx="296.83" cy="197.00" r="15.75" fill="#FBFCF9"/><path d="M202.33 258.83C217.50 283.33 236.17 293.83 256.00 293.83S294.50 283.33 309.67 258.83" fill="none" stroke="#FBFCF9" stroke-width="26.83" stroke-linecap="round"/></svg>Speeltuin<em>jacht</em></a><h1>${esc(d.naam)}</h1>
+  <p class="sub">Gemeente-omgeving · ${d.plaatsen.map(naam).join(', ')} · stand van ${datum(Date.now())}${d.niveau==='volledig'?' · volledige rapportage':' · algemeen beeld'}</p></div>
+  <div class="knoppen">${d.niveau==='volledig'?'<button class="knop" id="bRapport">Rapport printen of als PDF opslaan</button><button class="knop licht" id="bCsv">Speeltuinen als CSV</button><small class="uitleg" style="flex-basis:100%;margin:0">Het printvenster opent; kies daar "Opslaan als PDF" als bestemming voor een PDF-bestand.</small>':'<a class="knop" href="#rapportage">Volledige rapportage aanvragen</a>'}</div></div>`;
+  // ---- Deel 1. Wat klopt er niet op de kaart (26 nov 2026, advies Fable spoor E) ----
+  // Waardevol voor een beheerder ook als er nog weinig gespeeld wordt: wat ouders als weg of ontbrekend melden, opmerkingen
+  // die op een gebrek wijzen, en hoe volledig de kaartgegevens zijn (OpenStreetMap: speeltuinvlak, losse toestellen, rolstoel).
+  {
+    const vol=d.niveau==='volledig';
+    const K=d.plaatsen.map(p=>{
+      const x=d.per[p]||{}, L=(lijsten[p]&&lijsten[p].speeltuinen||[]).filter(e=>!e.t&&!e.nieuw);
+      return {p,naam:naam(p),n:L.length,wegOk:x.wegTot?.ok||0,wegWacht:x.wegTot?.wacht||0,vOk:x.vTot?.ok||0,vWacht:x.vTot?.wacht||0,osm:x.vTot?.osm||0,
+        gebrek:x.gebrekTot||0,zonderVlak:L.filter(e=>!e.m2).length,zonderToestel:L.filter(e=>!e.ts).length,rolstoel:L.filter(e=>e.e&&e.e.rs).length,L,x};
+    });
+    const som=f=>K.reduce((a,k)=>a+k[f],0);
+    const nSp=som('n');
+    html+=`<h2 class="deel">Deel 1. Wat klopt er niet op de kaart</h2>
+    <p class="uitleg" style="margin-top:-.3rem">Meldingen van ouders en de volledigheid van de kaartgegevens. Dit deel is bruikbaar voor beheer, ook als er nog weinig gespeeld wordt.</p>
+    <div class="tiles">
+      <div class="tile"><b>${n(som('wegOk')+som('wegWacht'))}</b><span>speeltuinen gemeld als weg</span><em>${n(som('wegOk'))} bevestigd door een tweede ouder</em></div>
+      <div class="tile"><b>${n(som('vOk')+som('vWacht'))}</b><span>ontbrekende speeltuinen aangedragen</span><em>${n(som('vOk'))} toegevoegd · ${n(som('osm'))} op OpenStreetMap</em></div>
+      <div class="tile"><b>${n(som('gebrek'))}</b><span>opmerkingen over een gebrek</span><em>kapot, vies, onveilig of afgesloten</em></div>
+      <div class="tile"><b>${n(som('zonderToestel'))}<small>/${n(nSp)}</small></b><span>zonder losse toestellen op de kaart</span><em>${pct(som('zonderToestel'),nSp)} van de speeltuinen</em></div>
+      <div class="tile"><b>${n(som('zonderVlak'))}<small>/${n(nSp)}</small></b><span>zonder ingetekend speelvlak</span><em>grootte onbekend</em></div>
+      <div class="tile"><b>${n(som('rolstoel'))}<small>/${n(nSp)}</small></b><span>bereikbaar met rolstoel</span><em>volgens OpenStreetMap</em></div>
+    </div>`;
+    if(K.length>1)html+=`<div class="card"><h3>Per plaats</h3><div class="scroll"><table class="tab"><tr><th class="l">plaats</th><th>speeltuinen</th><th>weg gemeld</th><th>aangedragen</th><th>gebreken</th><th>zonder toestellen</th><th>zonder vlak</th></tr>`+
+      K.map(k=>`<tr><td class="l">${esc(k.naam)}</td><td>${n(k.n)}</td><td>${n(k.wegOk+k.wegWacht)}</td><td>${n(k.vOk+k.vWacht)}</td><td>${n(k.gebrek)}</td><td>${n(k.zonderToestel)}</td><td>${n(k.zonderVlak)}</td></tr>`).join('')+'</table></div></div>';
+    const stNaam=(k,id)=>{const e=k.L.find(e=>String(e.id)===String(id));return e?(e.n||e.nm||e.s):'nummer '+id};
+    const link=(k,id,t)=>`<a href="/${k.p}/#s=${encodeURIComponent(id)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+    if(vol){
+      const W=[];for(const k of K)for(const w of (k.x.weg||[]))W.push({k,...w});
+      W.sort((a,b)=>b.t-a.t);
+      html+=`<div class="card"><h3>Gemeld als weg (${n(W.length)})</h3>`+(W.length?`<div class="scroll"><table class="tab"><tr><th class="l">speeltuin</th><th class="l">plaats</th><th class="l">gemeld</th><th class="l">status</th></tr>`+
+        W.map(w=>`<tr><td class="l">${link(w.k,w.id,w.s||stNaam(w.k,w.id))}<small>nr ${esc(w.id)}</small></td><td class="l">${esc(w.k.naam)}</td><td class="l">${w.t?new Date(w.t).toLocaleDateString('nl-NL'):''}</td><td class="l">${w.st==='ok'?'<span class="st ok">bevestigd, telt niet meer mee</span>':`<span class="st wacht">wacht op een tweede ouder (${w.ja} ja, ${w.nee} nee)</span>`}</td></tr>`).join('')+'</table></div>':'<p class="leeg">Geen meldingen. Ouders kunnen bij een speeltuin melden dat hij er niet meer is; een tweede ouder moet het bevestigen.</p>')+
+        `<p class="uitleg">Een speeltuin die echt weg is, kan ook uit OpenStreetMap; dan verdwijnt hij bij de volgende bouw vanzelf van de kaart.</p></div>`;
+      const V=[];for(const k of K)for(const v of (k.x.voorstellen||[]))V.push({k,...v});
+      V.sort((a,b)=>b.t-a.t);
+      html+=`<div class="card"><h3>Ontbrekende speeltuinen aangedragen door ouders (${n(V.length)})</h3>`+(V.length?`<div class="scroll"><table class="tab"><tr><th class="l">naam of straat</th><th class="l">plaats</th><th class="l">gemeld</th><th class="l">status</th><th class="l">plek</th></tr>`+
+        V.map(v=>`<tr><td class="l">${esc(v.s)}</td><td class="l">${esc(v.k.naam)}</td><td class="l">${new Date(v.t).toLocaleDateString('nl-NL')}</td><td class="l">${v.st==='ok'?(v.osm?'<span class="st osm">toegevoegd en op OpenStreetMap gezet</span>':'<span class="st ok">toegevoegd aan de kaart (nr '+v.nr+')</span>'):`<span class="st wacht">wacht op bevestiging (${v.ja} ja, ${v.nee} nee)</span>`}</td><td class="l"><a href="https://www.openstreetmap.org/?mlat=${v.lat}&mlon=${v.lon}#map=19/${v.lat}/${v.lon}" target="_blank" rel="noopener">kaart</a></td></tr>`).join('')+'</table></div>':'<p class="leeg">Nog geen aangedragen speeltuinen. Ouders kunnen op de kaart met de plusknop een ontbrekende speeltuin melden.</p>')+'</div>';
+      const G=[];for(const k of K)for(const g of (k.x.gebreken||[]))G.push({k,...g});
+      G.sort((a,b)=>b.t-a.t);
+      html+=`<div class="card"><h3>Opmerkingen over een gebrek (${n(G.length)})</h3>`+(G.length?`<div class="scroll"><table class="tab"><tr><th class="l">speeltuin</th><th class="l">opmerking</th><th class="l">datum</th></tr>`+
+        G.map(g=>`<tr><td class="l">${link(g.k,g.id,stNaam(g.k,g.id))}<small>${esc(g.k.naam)} · nr ${esc(g.id)}</small></td><td class="l">${esc(g.text)}</td><td class="l">${g.t?new Date(g.t).toLocaleDateString('nl-NL'):''}</td></tr>`).join('')+'</table></div>':'<p class="leeg">Geen opmerkingen die op een gebrek wijzen.</p>')+
+        `<p class="uitleg">Opmerkingen die ouders bij een speeltuin plaatsten en waarin een woord als kapot, stuk, vies, onveilig of afgesloten staat. Liever een te veel dan een gemiste: lees de tekst zelf.</p></div>`;
+    }else{
+      html+=`<div class="card"><p>Welke speeltuinen het zijn, met datum, status, de tekst van de opmerkingen en een link naar de kaart, staat in de volledige rapportage.</p></div>`;
+    }
+    html+=`<div class="card"><h3>Kaartgegevens aanvullen of vergelijken</h3><p>De speeltuinen komen uit OpenStreetMap, de open kaart die iedereen kan aanvullen. Staan de toestellen en het speelvlak er niet in, dan weet de kaart niet hoe groot een speeltuin is of wat er staat. Wie de beheergegevens heeft, kan dat aanvullen; bij de volgende bouw staat het dan op Speeltuinjacht.</p>
+      <p>Heeft u een eigen lijst van speelplekken, bijvoorbeeld uit het beheersysteem of een beweegkaart? Stuur die naar <a href="mailto:hallo@speeltuinjacht.nl">hallo@speeltuinjacht.nl</a>, dan vergelijken we hem met de kaart: wat bij u staat en op de kaart ontbreekt, en andersom. In Meppel misten er bij zo'n vergelijking aan beide kanten tientallen.</p></div>`;
+  }
+  html+=`<h2 class="deel">Deel 2. Wat gezinnen doen</h2><p class="uitleg" style="margin-top:-.3rem">Wat deelnemende gezinnen bekijken, afvinken en beoordelen. Dit deel groeit mee met het gebruik.</p>`;
+  html+=`<div class="tiles">
+    <div class="tile"><b>${n(T.sp)}</b><span>speeltuinen op de kaart</span></div>
+    <div class="tile"><b>${n(T.view)}</b><span>keer kaart geopend</span><em>${n(T.v30)} in de laatste 30 dagen</em></div>
+    <div class="tile"><b>${n(T.checkin)}</b><span>check-ins van gezinnen</span><em>${n(T.c30)} in de laatste 30 dagen</em></div>
+    <div class="tile"><b>${n(T.uniek)}<small>/${n(T.sp)}</small></b><span>speeltuinen minstens één keer bezocht</span><em>${pct(T.uniek,T.sp)} dekking</em></div>
+    <div class="tile"><b>${qg?qg.g.toFixed(1).replace('.',','):'–'}<small>/5</small></b><span>oordeel van kinderen</span><em>${qg?n(qg.c)+' oordelen':'nog geen oordelen'}</em></div>
+    <div class="tile"><b>${n(T.photos+T.notes)}</b><span>foto's en opmerkingen</span><em>${n(T.photos)} foto's · ${n(T.notes)} opmerkingen</em></div>
+    <div class="tile"><b>${n(T.wie)}</b><span>leeftijds- en eigenschaptips</span></div>
+    <div class="tile"><b>${n(T.toegevoegd)}</b><span>speeltuinen aangedragen en toegevoegd</span><em>${n(T.wacht)} wachten op bevestiging · ${n(T.osm)} op OpenStreetMap</em></div>
+  </div>`;
+
+  // gebruik per week (12 weken)
+  const weken=[],A=[],B=[];
+  for(let w=11;w>=0;w--){
+    let a=0,b=0,start=null;
+    for(let k=w*7+6;k>=w*7;k--){const dag=dagN(k); if(!start)start=dag; for(const p of d.plaatsen){const dd=d.per[p]?.stats?.d?.[dag]||{};a+=dd.checkin||0;b+=dd.view||0}}
+    const [,m,dd]=start.split('-'); weken.push(`${+dd}/${+m}`); A.push(a); B.push(b);
+  }
+  html+=`<h2>Gebruik per week</h2><div class="card">${weekChart(weken,A,B)}<p class="uitleg">Per week, laatste 12 weken. Een check-in is een gezin dat een speeltuin afvinkt als "wij zijn hier geweest".</p></div>`;
+
+  // drukste uren over alle plaatsen
+  const uren={}; for(const p of d.plaatsen)for(const [u,v] of Object.entries(d.per[p]?.stats?.h||{}))uren[u]=(uren[u]||0)+v;
+  const uurLijst=Object.entries(uren).sort((a,b)=>a[0].localeCompare(b[0]));
+  const lft={a0:0,a2:0,a6:0}; for(const p of d.plaatsen)for(const k in lft)lft[k]+=(d.per[p]?.wieTot?.[k]||0);
+  const lm=Math.max(1,...Object.values(lft));
+  html+=`<div class="twee"><div class="card"><h3>Wanneer wordt er gespeeld?</h3>`+(uurLijst.length?uurLijst.map(([u,v])=>balk(`${u}:00 tot ${String((+u+1)%24).padStart(2,'0')}:00`,v,Math.max(...uurLijst.map(x=>x[1])))).join(''):'<p class="leeg">Nog geen check-ins met tijdstip.</p>')+`<p class="uitleg">Tijdstip van de check-ins (Nederlandse tijd).</p></div>
+  <div class="card"><h3>Voor welke leeftijd (volgens ouders)</h3>`+(Object.values(lft).some(x=>x)?balk('0 tot 2 jaar',lft.a0,lm,1)+balk('2 tot 5 jaar',lft.a2,lm,1)+balk('6 jaar en ouder',lft.a6,lm,1):'<p class="leeg">Nog geen leeftijdstips.</p>')+`<p class="uitleg">Ouders geven per speeltuin aan voor welke leeftijd hij geschikt is (meer dan één mag).</p></div></div>`;
+
+  // per plaats
+  for(const p of d.plaatsen){
+    const x=d.per[p]||{}, s=x.stats||{}, L=(lijsten[p]&&lijsten[p].speeltuinen||[]).filter(e=>!e.t);
+    html+=`<div class="plaats"><h2>${esc(naam(p))}</h2>`;
+    const bezocht=new Set(x.bezocht||[]);
+    const uniek=L.filter(e=>bezocht.has(String(e.id))).length;
+    html+=`<div class="tiles">
+      <div class="tile"><b>${n(L.length)}</b><span>speeltuinen</span></div>
+      <div class="tile"><b>${n(s.view)}</b><span>keer kaart geopend</span></div>
+      <div class="tile"><b>${n(s.checkin)}</b><span>check-ins</span></div>
+      <div class="tile"><b>${n(uniek)}<small>/${n(L.length)}</small></b><span>bezocht</span><em>${pct(uniek,L.length)} dekking</em></div></div>`;
+    // wijkdekking
+    const wijken={};
+    const vol=d.niveau==='volledig';
+    for(const e of L){const w=wijken[e.w]=wijken[e.w]||{n:0,bezocht:0,checkins:0};w.n++;if(bezocht.has(String(e.id))){w.bezocht++;w.checkins+=s.pg?.[e.id]?.c||0}}
+    const wl=Object.entries(wijken).sort((a,b)=>b[1].checkins-a[1].checkins||b[1].bezocht-a[1].bezocht||b[1].n-a[1].n);
+    html+=`<div class="card"><h3>Per wijk</h3><div class="scroll"><table class="tab"><tr><th class="l">wijk</th><th>speeltuinen</th><th>bezocht</th><th>dekking</th>${vol?'<th>check-ins</th>':''}</tr>`+
+      wl.map(([w,v])=>`<tr><td class="l">${esc(w)}</td><td>${n(v.n)}</td><td>${n(v.bezocht)}</td><td>${pct(v.bezocht,v.n)}</td>${vol?`<td>${n(v.checkins)}</td>`:''}</tr>`).join('')+`</table></div></div>`;
+    if(!vol){html+='</div>';continue}   // aangedragen speeltuinen staan sinds 26 nov 2026 in deel 1
+    // speeltuintabel
+    const rijen=L.map(e=>{
+      const id=String(e.id), pg=s.pg?.[id], o=x.oordeel?.[id]||{}, g=gem5(o), w=x.wie?.[id]||{};
+      const lf=Object.keys(LFT).filter(k=>w[k]>0).map(k=>LFT[k]);
+      const eig=Object.keys(EIG).filter(k=>w[k]>0).map(k=>EIG[k]);
+      return {id,straat:e.nm||e.s,wijk:e.w,bos:!!e.b,m2:e.m2||'',toestellen:e.ts?Object.keys(e.ts).join(', '):'',rolstoel:e.e&&e.e.rs?'ja':'',checkins:pg?pg.c:0,oordeel:g?g.g:null,noord:g?g.c:0,lf,eig,fotos:x.photos?.[id]||0,opm:x.notes?.[id]||0,lat:e.lat,lon:e.lon};
+    }).sort((a,b)=>b.checkins-a.checkins||(b.oordeel||0)-(a.oordeel||0)||a.wijk.localeCompare(b.wijk)||a.straat.localeCompare(b.straat));
+    for(const r of rijen)RIJEN.push({plaats:naam(p),...r});
+    html+=`<div class="card"><h3>Alle speeltuinen (${n(L.length)})</h3><div class="scroll"><table class="tab spt" data-p="${p}"><tr><th class="l" data-k="straat">speeltuin</th><th data-k="checkins">check-ins</th><th data-k="oordeel">oordeel</th><th class="l" data-k="lf">leeftijd</th><th class="l" data-k="eig">kenmerken</th><th data-k="fotos">foto's</th><th data-k="opm">opmerkingen</th></tr>`+
+      rijen.map((r,i)=>`<tr class="${i>=25?'meer':''}"><td class="l"><a href="/${p}/#s=${r.id}" target="_blank" rel="noopener" title="Bekijk op de kaart">${r.bos?'🌳 ':''}${esc(r.straat)}</a><small>${esc(r.wijk)} · nr ${r.id}</small></td><td>${n(r.checkins)}</td><td>${r.oordeel!=null?ster(r.oordeel)+' '+r.oordeel.toFixed(1).replace('.',',')+' <small style="display:inline">('+r.noord+')</small>':'–'}</td><td class="l">${r.lf.map(t=>`<span class="chip">${t}</span>`).join('')||'–'}</td><td class="l">${r.eig.map(t=>`<span class="chip">${t}</span>`).join('')||'–'}</td><td>${n(r.fotos)}</td><td>${n(r.opm)}</td></tr>`).join('')+`</table></div>`+
+      (rijen.length>25?`<button class="toon" data-t="spt">Alle ${n(rijen.length)} speeltuinen tonen</button>`:'')+
+      `<p class="uitleg">Klik op een speeltuin om hem op de kaart te bekijken. Gesorteerd op check-ins. Oordeel is het gemiddelde van 1 (niet leuk) tot 5 (super) dat kinderen gaven, met tussen haakjes het aantal oordelen. Leeftijd en kenmerken komen van ouders die de speeltuin bezochten.</p></div>`;
+    html+='</div>';   // aangedragen speeltuinen staan sinds 26 nov 2026 in deel 1
+  }
+  if(d.niveau!=='volledig'){
+    html+=`<h2 id="rapportage">Volledige rapportage</h2><div class="card"><div class="twee"><div>
+      <p>Dit overzicht is een eerste beeld op basis van wat deelnemende gezinnen afvinken, beoordelen en melden. U kunt ook een uitgebreider rapport aanvragen. Dat gaat dieper:</p>
+      <ul style="margin:.5rem 0 .8rem 1.1rem;font-size:.9rem">
+        <li>alle speeltuinen apart, met check-ins, oordeel van kinderen, leeftijden en kenmerken (zandbak, water, schaduw, kabelbaan, bankje)</li>
+        <li>welke speeltuinen ouders hebben aangedragen, waar ze liggen en of ze al op de kaart en in OpenStreetMap staan</li>
+        <li>welke speeltuinen als weg zijn gemeld en de opmerkingen van ouders over een gebrek, met een link naar de kaart</li>
+        <li>check-ins per wijk, foto's en opmerkingen per speeltuin</li>
+        <li>rapport als PDF en de speeltuinen als CSV, eenmalig of periodiek per mail</li></ul>
+      <p class="uitleg">Hiervoor vragen we een bijdrage; die bespreken we samen. Daarmee blijft de kaart voor gezinnen gratis en zonder reclame. Laat weten wat u nodig heeft, dan nemen we contact met u op.</p></div>
+      <form id="fVraag" style="display:grid;gap:.5rem">
+        <input id="vEmail" type="email" placeholder="Uw e-mailadres" required maxlength="120" style="font:700 .95rem 'Nunito';padding:.6rem .8rem;border:2px solid var(--line);border-radius:.7rem;background:var(--bg);color:var(--ink)">
+        <select id="vWens" style="font:700 .95rem 'Nunito';padding:.6rem .8rem;border:2px solid var(--line);border-radius:.7rem;background:var(--bg);color:var(--ink)">
+          <option value="eenmalig">Eenmalig, op verzoek</option><option value="maandelijks">Elke maand per mail</option><option value="kwartaal">Elk kwartaal per mail</option><option value="jaarlijks">Elk jaar per mail</option><option value="anders">Anders, zie toelichting</option></select>
+        <textarea id="vTekst" rows="3" maxlength="1000" placeholder="Wat wilt u vooral weten? (optioneel)" style="font:600 .9rem 'Nunito';padding:.6rem .8rem;border:2px solid var(--line);border-radius:.7rem;background:var(--bg);color:var(--ink);resize:vertical"></textarea>
+        <div><button class="knop" type="submit">Rapportage aanvragen</button> <span id="vUit" class="uitleg" style="display:inline"></span></div>
+      </form></div></div>`;
+  }
+  el.innerHTML=html;
+  const fv=document.getElementById('fVraag');
+  if(fv)fv.addEventListener('submit',async e=>{
+    e.preventDefault(); const uit=document.getElementById('vUit'); uit.textContent='Bezig…';
+    const r=await fetch('/api/gemeente/vraag?code='+encodeURIComponent(code),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:document.getElementById('vEmail').value.trim(),wens:document.getElementById('vWens').value,tekst:document.getElementById('vTekst').value.trim()})});
+    if(r.ok){fv.innerHTML='<p><b>Bedankt voor uw interesse.</b> Ik neem contact met u op om uw vraag en de mogelijkheden te bespreken.</p>'}
+    else uit.textContent='Versturen is niet gelukt; uw bericht is niet ontvangen. Mail ons op hallo@speeltuinjacht.nl.';
+  });
+  const bR=document.getElementById('bRapport'); if(bR)bR.addEventListener('click',()=>{document.title=`Speeltuinjacht rapport ${d.naam} ${new Date().toISOString().slice(0,10)}`;window.print()});
+  const bC=document.getElementById('bCsv'); if(bC)bC.addEventListener('click',()=>{
+    const kop=['plaats','nummer','speeltuin','wijk','speelbos','check-ins','oordeel gemiddeld','aantal oordelen','leeftijd','kenmerken',"foto's",'opmerkingen','lat','lon','speelvlak m2 (OSM)','toestellen (OSM)','rolstoel (OSM)'];
+    const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+    const csv='﻿'+kop.join(';')+'\n'+RIJEN.map(r=>[r.plaats,r.id,r.straat,r.wijk,r.bos?'ja':'',r.checkins,r.oordeel!=null?r.oordeel.toFixed(2).replace('.',','):'',r.noord,r.lf.join(', '),r.eig.join(', '),r.fotos,r.opm,r.lat,r.lon,r.m2,r.toestellen,r.rolstoel].map(q).join(';')).join('\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`speeltuinjacht-${d.naam.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${new Date().toISOString().slice(0,10)}.csv`;a.click();
+  });
+  el.addEventListener('click',e=>{
+    const t=e.target.closest('.toon'); if(t){const tab=t.previousElementSibling.querySelector('table');tab.classList.add('alles');t.remove();return}
+    const th=e.target.closest('th[data-k]'); if(!th)return;
+    const tab=th.closest('table'), k=th.dataset.k, rows=[...tab.querySelectorAll('tr')].slice(1);
+    const idx=[...th.parentNode.children].indexOf(th);
+    const val=tr=>{const c=tr.children[idx].textContent.trim().replace(/^[😕😐🙂😃😍]\s*/,'');const num=parseFloat(c.replace(/\./g,'').replace(',','.'));return /^-?\d/.test(c)?num:c.toLowerCase()};
+    const desc=!(th.dataset.d==='desc'); th.dataset.d=desc?'desc':'asc';
+    rows.sort((a,b)=>{const x=val(a),y=val(b);if(typeof x==='number'&&typeof y==='number')return desc?y-x:x-y;return desc?String(y).localeCompare(String(x)):String(x).localeCompare(String(y))});
+    rows.forEach((r,i)=>{r.classList.toggle('meer',i>=25&&!tab.classList.contains('alles'));tab.appendChild(r)});
+  });
+})();
+</script>
+</body>
+</html>

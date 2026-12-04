@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FBFCF9">
+<title>Over Speeltuinjacht</title>
+<meta name="description" content="Waarom Speeltuinjacht bestaat, hoe het is gemaakt en hoe je kunt meehelpen. Gratis, zonder account, gemaakt door een vader uit Meppel.">
+<link rel="canonical" href="__BASE__/over/">
+<link rel="icon" type="image/svg+xml" href="/iconen/favicon.svg?v=2"><link rel="icon" type="image/png" href="/iconen/icon-192.png?v=2"><link rel="apple-touch-icon" href="/iconen/icon-180.png?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&display=swap">
+<style>
+:root{--bg:#ECEFE7;--surface:#FBFCF9;--line:#D4D9CC;--ink:#242E20;--ink-soft:#5C6656;--accent:#E4572E;--accent-ink:#FFF6F2;--done:#3F9467}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:600 1rem/1.5 'Nunito','Nunito Fallback',system-ui,sans-serif}
+.wrap{max-width:44rem;margin:0 auto;padding:1.2rem 1.1rem 3rem}
+header{display:flex;align-items:center;justify-content:space-between;height:3.2rem}
+.logo{font:600 1.6rem 'Fredoka','Fredoka Fallback';text-decoration:none;color:var(--ink)}.logo em{font-style:normal;color:var(--accent)}
+.terug{font:800 .85rem 'Nunito','Nunito Fallback';color:var(--ink-soft);text-decoration:none}
+h1{font:600 clamp(1.875rem,1.2rem + 3vw,2.75rem)/1.12 'Fredoka','Fredoka Fallback';margin:1.4rem 0 .4rem;text-wrap:balance}
+h2{font:600 1.375rem/1.25 'Fredoka','Fredoka Fallback';margin:var(--s6,32px) 0 var(--s2,8px)}
+p,li{color:var(--ink-soft);margin-bottom:.75rem;max-width:65ch}
+ul{padding-left:1.2rem}
+a{color:var(--accent-tekst,#13304A)}
+.q{border-left:4px solid var(--accent);padding:.2rem 0 .2rem 1rem;margin:1rem 0;font:600 1.15rem 'Fredoka','Fredoka Fallback';color:var(--ink);text-wrap:balance}
+.kaart{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:1.1rem 1.2rem;margin:.9rem 0}
+.kaart b.k{display:block;font:600 1.05rem 'Fredoka','Fredoka Fallback';color:var(--ink);margin-bottom:.3rem}
+.knoppen{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+.knop{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:var(--knop-h,48px);font:800 1rem 'Nunito','Nunito Fallback';padding:0 1rem;border-radius:var(--r-knop,12px);cursor:pointer;text-decoration:none;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.knop.p{background:var(--knop,#E4572E);border-color:var(--knop,#E4572E);color:var(--knop-ink,#FFF);font-size:var(--knop-tekst,1.1875rem)}
+.knop:hover{border-color:var(--ink-soft)}
+.knop.p:hover{background:var(--knop-hover,#EE6538);border-color:var(--knop-hover,#EE6538)}
+.klein{font-size:.875rem}
+.tegels{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.6rem;margin:.8rem 0}
+.tegel{background:var(--surface);border:1px solid var(--line);border-radius:.9rem;padding:.7rem .9rem}
+.tegel b{display:block;font:600 1.5rem/1 'Fredoka','Fredoka Fallback';color:var(--ink);font-variant-numeric:tabular-nums}
+.tegel span{font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+small{display:block;margin-top:2rem;font-size:.875rem;color:var(--ink-soft)}
+.btc{margin-top:.8rem;border-top:1px solid var(--line);padding-top:.7rem}
+.btc summary{cursor:pointer;font:800 .9rem 'Nunito','Nunito Fallback';color:var(--ink)}
+.qrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.8rem;margin-top:.7rem}
+.qrkaart{background:var(--bg);border:1px solid var(--line);border-radius:.9rem;padding:.8rem;text-align:center}
+.qrkaart img{background:#fff;border-radius:.6rem;padding:.3rem;width:160px;height:160px}
+.qrkaart b{display:block;margin:.5rem 0 .2rem;color:var(--ink)}
+.qrkaart code{text-align:left;font-size:.68rem}
+.qrkaart .knop{padding:.45rem .8rem;font-size:.8rem}
+.btcrow{display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;margin-top:.7rem}
+.btcrow img{border:1px solid var(--line);border-radius:.8rem;background:#fff;padding:.3rem;flex:0 0 auto}
+.btcrow>div{flex:1 1 14rem;min-width:0}
+code{display:block;font:600 .72rem/1.4 ui-monospace,Menlo,monospace;word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:.6rem;padding:.5rem .6rem;margin:.4rem 0 .6rem;color:var(--ink)}
+.mrk{width:1.3em;height:1.3em;vertical-align:-.3em;margin-right:.18em}
+/* bouwbrief UI (8 okt 2026): zelfde maten als de startpagina. Tekst 16px/1.5, regels tot 65 tekens, knoppen 48px,
+   wit op het knoporanje (--knop, gelijk aan het logo) en oranje links in --accent-tekst. Terug naar de kaart staat bovenaan. */
+.terugk{display:inline-flex;align-items:center;min-height:var(--tik,44px);margin-top:var(--s3,12px);font:800 .9375rem 'Nunito','Nunito Fallback';color:var(--ink);text-decoration:none}
+.terugk:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--focus,#1E6FA8);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body><div class="wrap">
+<header><a class="logo" href="/"><svg class="mrk" viewBox="41 85 430 430" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M130.000 232.000a126.000 126.000 0 1 1 252.000 0c0 37.800 -21.420 75.600 -65.520 128.520L256.000 490.300l-60.480 -129.780C151.420 307.600 130.000 269.800 130.000 232.000z" fill="#E4572E" stroke="#FBFCF9" stroke-width="25.20" stroke-linejoin="round"/><circle cx="215.17" cy="197.00" r="15.75" fill="#FBFCF9"/><circle cx="296.83" cy="197.00" r="15.75" fill="#FBFCF9"/><path d="M202.33 258.83C217.50 283.33 236.17 293.83 256.00 293.83S294.50 283.33 309.67 258.83" fill="none" stroke="#FBFCF9" stroke-width="26.83" stroke-linecap="round"/></svg>Speeltuin<em>jacht</em></a></header>
+<a class="terugk" href="/">‹ Terug naar de kaart</a>
+__BANNER__
+<h1>De speeltuinen van je woonplaats, als verzamelspel voor je kind</h1>
+<p>Dit begon op een gewone zaterdag in Meppel, op de fiets. Reza (4) achterop. Onderweg doken er steeds speeltuinen op waarvan wij niet wisten dat ze bestonden, terwijl we normaal altijd naar datzelfde ene plekje gaan. Meppel bleek er __MEPPEL__ te hebben. Reza vroeg of we ze "allemaal konden verzamelen". Drie dagen later stond deze site online.</p>
+<div class="q">Als dit kinderen meer laat buitenspelen, is het al geslaagd.</div>
+<p>Speeltuinjacht draait het om: niet zoeken naar een speeltuin, maar ze verzamelen. Elke stip op de kaart is een reden om samen naar buiten te gaan, en vaak is de volgende dichterbij dan je denkt. Zo groeit jullie verzameling met elk bezoek. Wijk compleet is een medaille. Alles gevonden maakt je Speeltuinkampioen. Het gaat om die middag samen, niet om de app.</p>
+
+<div class="tegels">
+  <div class="tegel"><b>__NPLAATSEN__</b><span>woonplaatsen</span></div>
+  <div class="tegel"><b>__NSPEELTUINEN__</b><span>speelplekken uit OpenStreetMap</span></div>
+  <div class="tegel"><b>Geen</b><span>account nodig</span></div>
+  <div class="tegel"><b>Geen</b><span>reclame</span></div>
+</div>
+
+<h2>Hoe het is gemaakt</h2>
+<p>De speeltuinen komen uit OpenStreetMap, de kaart die vrijwilligers wereldwijd bijhouden. De kaart is nog niet overal compleet. Ouders helpen ontbrekende plekken aan te vullen: met foto's, meldingen als iets kapot is, cijfers van kinderen en tips over leeftijd, zandbak, water, schaduw en kabelbaan. Speeltuinen die ouders missen, komen na bevestiging op de kaart en zetten we ook terug in OpenStreetMap. Gebouwd door een vader uit Meppel, met hulp van AI, begonnen eind augustus 2026.</p>
+<p>Deel je een speeltuin, dan staat er een luchtfoto bij van Beeldmateriaal.nl via PDOK (open data, CC BY 4.0).</p>
+<p>Bijna elke woonplaats in Nederland staat klaar. Typ je woonplaats op de <a href="/">startpagina</a> of tik op de landkaart en je kunt meteen beginnen.</p>
+
+<h2>Waar het nu staat</h2>
+<p>Begonnen op 29 augustus 2026 in Meppel, drie dagen later online, en sinds begin september in gebruik door gezinnen in steeds meer plaatsen. Scholen en ouders delen het onderling. De speeltuinen zelf zijn van de gemeente of een andere beheerder; die gaat over onderhoud en veiligheid. Wij verzamelen wat ouders en kinderen opmerken: een kapotte schommel, een gemiste speeltuin, voor welke leeftijd iets geschikt is, of er schaduw en een bankje zijn. Zo blijft de kaart actueel voor alle gezinnen. Gemeenten kunnen over die ervaringen een rapport aanvragen: zie de pagina <a href="/gemeente/">voor gemeenten</a>.</p>
+<p>Voor gezinnen is Speeltuinjacht gratis en dat blijft zo. De kosten worden gedragen door giften en, op termijn, door rapporten voor gemeenten. Die opbrengst gaat naar de doorontwikkeling van de site.</p>
+
+<h2 id="veilig">Spelen doe je samen</h2>
+<p>Speeltuinjacht wil ouders en kinderen stimuleren om vaker buiten te spelen. Wij laten zien waar dat kan, met gegevens uit OpenStreetMap en van andere ouders. Meer dan dat doen we niet: voor de veiligheid blijf je zelf verantwoordelijk. Altijd.</p>
+<p>Of een plek veilig en geschikt is, beoordeel je zelf ter plaatse. Dat geldt voor een speeltuin en net zo goed voor een trapveldje, een skatebaan of een zwemplek. Blijf bij je kinderen, zeker bij water, en laat ze nooit alleen achter.</p>
+
+<h2 id="steun">Meehelpen</h2>
+<p>Speeltuinjacht is gratis en blijft dat, zonder account en zonder reclame. Je helpt het meest door de kaart te delen, op de kaart een foto, opmerking of tip toe te voegen en met je kind een cijfer te geven. Draag je Speeltuinjacht een warm hart toe? Een gift is welkom. Hoe dat werkt staat op de pagina <a href="/steun/">Help mee</a>.</p>
+
+<h2>Contact</h2>
+<p>Vragen, ideeën, een speeltuin die ontbreekt of een foto die weg moet: <a href="mailto:hallo@speeltuinjacht.nl">hallo@speeltuinjacht.nl</a>. Wat we wel en niet bewaren staat in de <a href="/privacy/">privacyverklaring</a>.</p>
+__VOETTEKST__
+</div>
+</body></html>
