@@ -36,8 +36,8 @@ function toestellen(p, max) {
   return Object.entries(p.ts || {}).filter(([k]) => TOESTEL[k]).sort((a, b) => b[1] - a[1]).slice(0, max)
     .map(([k, n]) => (n > 1 ? n + ' ' + TOESTEL[k][1] : TOESTEL[k][0]));
 }
-function infoBlok(p, d, plaats) {
-  const naam = speeltuinNaam(p), e = esc;
+function overTekst(p, d) {
+  const naam = speeltuinNaam(p);
   const wijk = p.w && p.w !== d.naam && !p.t ? ` in de wijk ${p.w}` : '';
   const straat = p.s && p.s !== 'Onbekende straat' && !naam.includes(p.s) ? `, aan de ${p.s}` : '';
   let over = `${naam} ligt${wijk} in ${d.naam}${straat}.`;
@@ -45,6 +45,10 @@ function infoBlok(p, d, plaats) {
   const m2 = p.m2 > 50 ? ` van ongeveer ${(Math.round(p.m2 / 10) * 10).toLocaleString('nl-NL')} m²` : '';
   if (p.g) over += ` Het is een ${GROOTTE[p.g]}${m2}${ts.length ? ' met ' + opsomming(ts) : ''}.`;
   else if (ts.length) over += ` Er is ${opsomming(ts)}.`;
+  return over;
+}
+function infoBlok(p, d, plaats) {
+  const e = esc, over = overTekst(p, d);
   const alle = d.speeltuinen || [];
   const buren = alle.filter((q) => q.id !== p.id && !q.weg).map((q) => [afstand(p, q), q]).sort((a, b) => a[0] - b[0]).slice(0, 5);
   const li = buren.map(([m, q]) => `<li><a href="/speeltuin/${plaats}/${q.id}-${slugify(speeltuinNaam(q))}/">${e(speeltuinNaam(q))}</a> <small>${fmtAfstand(m)}</small></li>`).join('');
@@ -85,7 +89,8 @@ export async function onRequest({ request, env, params }) {
   const beschrijving = `${naam} in ${d.naam}${wijk}${wat.length ? ': ' + wat.join(', ') : ''}. Bekijk hem op de kaart, met fietsroute, en vink af als jullie er waren. Gratis en zonder account.`;
   const ld = {
     '@context': 'https://schema.org', '@type': 'WebPage', name: naam, url: adres, description: beschrijving, inLanguage: 'nl',
-    mainEntity: { '@type': 'Place', name: naam, geo: { '@type': 'GeoCoordinates', latitude: p.lat, longitude: p.lon },
+    mainEntity: { '@type': 'Place', name: naam, description: overTekst(p, d),
+      containedInPlace: { '@type': 'City', name: d.naam, url: `${url.origin}/${plaats}/` }, geo: { '@type': 'GeoCoordinates', latitude: p.lat, longitude: p.lon },
       address: { '@type': 'PostalAddress', ...(p.s && p.s !== 'Onbekende straat' ? { streetAddress: p.s } : {}), addressLocality: d.naam, addressCountry: 'NL' } },
     breadcrumb: { '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Speeltuinjacht', item: url.origin + '/' },

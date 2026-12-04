@@ -8,7 +8,7 @@ const fn = fs.readFileSync(path.join(__dirname, '..', 'functions', 'speeltuin', 
 const kaart = fs.readFileSync(path.join(__dirname, '..', 'template_v2.html'), 'utf8');
 const stuk = (a, b) => fn.slice(fn.indexOf(a), fn.indexOf(b));
 const F = new Function(stuk('const GROOTTE', '/*SLUG*/') + /\/\*SLUG\*\/([\s\S]*?)\/\*\/SLUG\*\//.exec(fn)[1] +
-  stuk('const esc', '/*INFO*/') + /\/\*INFO\*\/([\s\S]*?)\/\*\/INFO\*\//.exec(fn)[1] + '; return {infoBlok,fmtAfstand,toestellen};')();
+  stuk('const esc', '/*INFO*/') + /\/\*INFO\*\/([\s\S]*?)\/\*\/INFO\*\//.exec(fn)[1] + '; return {infoBlok,overTekst,fmtAfstand,toestellen};')();
 
 const d = { naam: 'Meppel', speeltuinen: [
   { id: 4, lat: 52.68199, lon: 6.17498, s: 'Ereprijs', w: 'Berggierslanden', n: 'Speeltuin Ereprijs', m2: 1468, g: 3, ts: { swing: 3, slide: 1, sandpit: 1 } },
@@ -53,4 +53,11 @@ test('kaartpagina: lege plek voor het blok en alleen tonen bij die speeltuin', (
   for (const o of ['<h2 id="cs" tabindex="-1"></h2>', '<div class="wk" id="cw"></div>']) {
     assert.ok(kaart.includes(o), o); assert.ok(fn.includes(`'${o}'`), o);
   }
+});
+
+test('beschrijving voor zoekmachines en AI is dezelfde tekst als in het blok', () => {
+  const t = F.overTekst(d.speeltuinen[0], d);
+  assert.equal(t, 'Speeltuin Ereprijs ligt in de wijk Berggierslanden in Meppel. Het is een grote speeltuin van ongeveer 1.470 m² met 3 schommels, een glijbaan en een zandbak.');
+  assert.ok(F.infoBlok(d.speeltuinen[0], d, 'meppel').includes('<p>' + t + '</p>'));
+  assert.ok(fn.includes('description: overTekst(p, d)'));
 });

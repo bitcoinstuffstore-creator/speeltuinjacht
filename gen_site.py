@@ -885,6 +885,33 @@ def main():
     open(f"{SITE}/_redirects",'w').write(''.join(f"/{a} /{b}/ 301\n/{a}/* /{b}/:splat 301\n" for a,b in REDIRECTS.items()))
     # www -> apex: NIET via _redirects (Pages negeert host-regels, getest 11 sep 2026); Mario zet een Redirect Rule in het Cloudflare-dashboard van de zone
     open(f"{SITE}/robots.txt",'w').write(f"User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /stats/\n\nSitemap: {BASE_URL}/sitemap.xml\n"+(f"Sitemap: {BASE_URL}/sitemap-speeltuinen.xml\n" if SPEELTUIN_ADRES else ''))
+    # llms.txt (4 dec 2026): korte uitleg voor AI-assistenten en -zoekmachines (llmstxt.org), met dezelfde aantallen als /over/
+    _nl=lambda x:f"{x:,}".replace(',','.')
+    _top=sorted(stats,key=lambda t:-t[1])[:20]
+    open(f"{SITE}/llms.txt",'w').write(
+        "# Speeltuinjacht\n\n"
+        f"> Speeltuinjacht.nl zet de speeltuinen en andere speelplekken van een Nederlandse woonplaats op één kaart. Kinderen vinken af waar ze gespeeld hebben en verzamelen zo hun woonplaats. Gratis, zonder account en zonder reclame. {_nl(sum(p['n'] for p in plaatsen))} speelplekken in {_nl(len(plaatsen))} woonplaatsen, uit OpenStreetMap en aangevuld door ouders.\n\n"
+        "- Ouders kunnen per speeltuin een foto, een tip of opmerking en een geschikte leeftijd achterlaten, en melden wat kapot is, weg is of op de kaart ontbreekt. Kinderen geven een oordeel met een gezichtje.\n"
+        "- Bij elke speeltuin staat een fietsroute en staan de speeltuinen in de buurt.\n"
+        "- Gemeenten kunnen een rapport aanvragen met anonieme tellingen; scholen en buurtsportcoaches kunnen een speeltuinjacht voor een groep maken.\n"
+        "- Begonnen op 29 augustus 2026 in Meppel, door een vader uit Meppel. Non-profit. De broncode is open source (AGPL-3.0).\n"
+        "- Contact: hallo@speeltuinjacht.nl\n\n"
+        "## Adressen\n\n"
+        f"- {BASE_URL}/<woonplaats>/ : kaart en lijst van alle speelplekken in een woonplaats, bijvoorbeeld {BASE_URL}/meppel/ of {BASE_URL}/s-gravenhage/ (Den Haag; ook {BASE_URL}/den-haag/ werkt).\n"
+        f"- {BASE_URL}/speeltuin/<woonplaats>/<nummer>-<naam>/ : één speeltuin, met wijk, grootte, toestellen en speeltuinen in de buurt.\n"
+        f"- Sitemaps: {BASE_URL}/sitemap.xml (woonplaatsen) en {BASE_URL}/sitemap-speeltuinen.xml (losse speeltuinen).\n\n"
+        "## Pagina's\n\n"
+        f"- [Over Speeltuinjacht]({BASE_URL}/over/): waarom het bestaat, hoe het werkt en waar de gegevens vandaan komen\n"
+        f"- [Wat is er nieuw]({BASE_URL}/nieuw/): veranderingen en nieuwe woonplaatsen\n"
+        f"- [Voor gemeenten]({BASE_URL}/gemeente/): wat ouders en kinderen over speelplekken delen\n"
+        +(f"- [Voor scholen en buurtsportcoaches]({BASE_URL}/scholen/): speeltuinjacht met een groep\n" if SCHOLEN else '')+
+        f"- [Privacy en licenties]({BASE_URL}/privacy/): wat er wel en niet bewaard wordt, bronnen en licenties\n"
+        "- [Broncode op GitHub](https://github.com/bitcoinstuffstore-creator/speeltuinjacht)\n\n"
+        "## Woonplaatsen met de meeste speelplekken\n\n"
+        +"".join(f"- [{roepnaam(g_)}]({BASE_URL}/{g_['slug']}/): {_nl(n_)} speelplekken\n" for g_,n_ in _top)+
+        "\n## Bronnen\n\n"
+        "- Speelplekken en kaart: © OpenStreetMap-bijdragers, Open Database License (ODbL)\n"
+        "- Grenzen van gemeenten, wijken en woonplaatsen: CBS en Kadaster via PDOK (CC BY 4.0)\n")
     # verhaalpagina /ontdek/ (lichte variant, zelfde bron als het prototype)
     if ONTDEK_LIVE and os.path.exists(f"{SP}/nl/ontdek_licht_template.html") and os.path.exists(f"{SP}/nl/ontdek_data.json"):
         o=open(f"{SP}/nl/ontdek_licht_template.html").read()
