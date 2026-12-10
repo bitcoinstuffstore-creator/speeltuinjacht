@@ -1,0 +1,8 @@
+name = "speeltuinjacht-cron"
+main = "worker.js"
+compatibility_date = "2026-09-01"
+
+[triggers]
+# 1) 07:00 Nederlandse zomertijd (05:00 UTC); in de winter 06:00: weekoverzicht op vrijdag, andere dagen alleen de rem
+# 2) pushmeldingen: zo, wo en za om :30 op 7, 8, 10 en 11 uur UTC; het eindpunt kiest zelf za/zo 9:30 en wo 12:30 Nederlandse tijd
+crons = ["0 5 * * *", "30 7,8,10,11 * * SUN,WED,SAT"]

@@ -1,0 +1,106 @@
+<section id="kies">
+  <h2>Waar wil je spelen?</h2>
+  <form class="aanvraag zoek" id="fKies">
+    <input id="kiesIn" type="text" list="plaatsenLijst" placeholder="Typ je woonplaats" maxlength="60" autocomplete="off" required>
+    <button type="submit">Open de kaart</button>
+    <button type="button" class="licht" id="bLoc">📍 Bij mij in de buurt</button>
+    <small id="kiesHint">Oranje plaatsen zijn al open. Grijze staan klaar: tik erop en de kaart opent meteen. Bijna elke woonplaats in Nederland doet mee.</small>
+  </form>
+  <div id="nlkaart" class="nlkaart" aria-label="Kaart van Nederland met alle plaatsen waar je kunt spelen"></div>
+  <div id="kiesInfo" class="kiesInfo" hidden></div>
+  <p class="open">Al open: <span id="openLijst">__LINKS__</span></p>
+</section>
+<style>
+.zoek .licht{background:var(--surface);color:var(--ink);border:2px solid var(--line)}
+.zoek .licht:hover{border-color:var(--accent);filter:none}
+.nlkaart{height:min(62vh,34rem);min-height:22rem;margin-top:.9rem;border-radius:1.2rem;border:1px solid var(--line);overflow:hidden;background:#E9EEE3;box-shadow:0 2px 8px rgba(36,46,32,.06)}
+.nlkaart .leaflet-tile{filter:saturate(.45) brightness(1.04)}
+.nlkaart .leaflet-control-attribution{font-size:.62rem;background:rgba(251,252,249,.8)}
+.nlkaart .leaflet-popup-content-wrapper{border-radius:.9rem;font-family:'Nunito',system-ui,sans-serif;box-shadow:var(--shadow)}
+.nlkaart .leaflet-popup-content{margin:.8rem 1rem;font-size:.9rem;line-height:1.4}
+.nlkaart .leaflet-popup-content b{font:600 1.1rem 'Fredoka';display:block}
+.nlkaart .leaflet-popup-content span{color:var(--ink-soft);font-weight:700;font-size:.8rem}
+.nlkaart .pknop{display:inline-block;margin-top:.5rem;background:var(--accent);color:#fff;text-decoration:none;font:800 .85rem 'Nunito';padding:.5rem .9rem;border-radius:.7rem;border:0;cursor:pointer}
+.nlkaart .pknop.grijs{background:var(--surface);color:var(--ink);border:2px solid var(--line)}
+.nlkaart .leaflet-popup-tip-container{display:none}
+.kiesInfo{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;margin-top:.6rem;background:var(--surface);border:2px solid var(--accent);border-radius:1rem;padding:.8rem 1rem}
+.kiesInfo b{font:600 1.15rem 'Fredoka';display:block}
+.kiesInfo span{color:var(--ink-soft);font-weight:700;font-size:.82rem}
+.kiesInfo .pknop{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font:800 .9rem 'Nunito';padding:.6rem 1rem;border-radius:.8rem;border:0;cursor:pointer;white-space:nowrap}
+.kiesInfo .pknop.grijs{background:var(--surface);color:var(--ink);border:2px solid var(--line)}
+.open{margin-top:.8rem;font-size:.82rem;color:var(--ink-soft);line-height:1.7}
+.open a{color:var(--ink);font-weight:800;text-decoration:none;border-bottom:2px solid var(--line)}
+.open a:hover{border-color:var(--accent)}
+@media (max-width:560px){.nlkaart{height:min(58vh,30rem);border-radius:1rem}}
+</style>
+<script>
+// landkaart van Nederland: oranje = open plaats, grijs = staat klaar (opent direct)
+addEventListener('DOMContentLoaded',async()=>{
+  const el=document.getElementById('nlkaart'); if(!el||!window.L)return;
+  // op een telefoon: pagina blijft gewoon scrollbaar over de kaart heen; slepen pas na een tik op de kaart, knijpen om te zoomen werkt altijd
+  const mobiel=L.Browser.mobile;
+  const kaart=L.map(el,{zoomControl:true,scrollWheelZoom:false,dragging:!mobiel,tap:true,attributionControl:true,minZoom:6,maxZoom:12,maxBounds:[[50.5,2.8],[53.8,7.6]],maxBoundsViscosity:.8});
+  if(mobiel)setTimeout(()=>kaart.once('click',()=>kaart.dragging.enable()),400);   // niet op zoomstart: de eerste fitBounds vuurt die al
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(kaart);
+  const NL=[[50.75,3.3],[53.5,7.2]];
+  kaart.fitBounds(NL,{padding:[4,4]});
+  setTimeout(()=>{kaart.invalidateSize();kaart.fitBounds(NL,{padding:[4,4]})},150);
+  window.nlkaart=kaart;
+  const P=await laadPlaatsen();
+  // plaatsen die bezoekers net openden kleuren meteen oranje (zonder nieuwe sitebouw)
+  try{const open=await fetch('/api/plaatsen').then(r=>r.json());const os=new Set(open.map(o=>o.slug));for(const p of P)if(os.has(p.slug))p.live=true}catch(e){}
+  const live=P.filter(p=>p.live&&p.lat), rest=P.filter(p=>!p.live&&p.lat);
+  // gekozen plaats verschijnt strak onder de kaart (geen zwevende popup)
+  const info=document.getElementById('kiesInfo');
+  let gekozen=null;
+  function kies(p,m){
+    if(gekozen)gekozen.setStyle({color:'#fff',weight:gekozen.options.live?2.5:1});
+    gekozen=m; m.setStyle({color:'#242E20',weight:3}); m.bringToFront();
+    info.innerHTML=`<div><b>${p.naam}</b><span>${p.n} speelplekken · de kaart opent…</span></div>`;
+    info.hidden=false;
+    info.scrollIntoView({block:'nearest',behavior:'smooth'});
+    openPlaats(p);
+  }
+  const laag=L.layerGroup().addTo(kaart);
+  for(const p of rest){
+    const m=L.circleMarker([p.lat,p.lon],{radius:mobiel?5:3.2,color:'#fff',weight:1,fillColor:'#9AA394',fillOpacity:.75,live:false}).bindTooltip(p.naam,{direction:'top',offset:[0,-4]}).addTo(laag);
+    m.on('click',()=>kies(p,m));
+  }
+  for(const p of live){
+    const r=Math.max(mobiel?9:7,Math.min(15,4+Math.sqrt(p.n)));
+    const m=L.circleMarker([p.lat,p.lon],{radius:r,color:'#fff',weight:2.5,fillColor:'#E4572E',fillOpacity:.95,live:true}).bindTooltip(`${p.naam} · ${p.n}`,{direction:'top',offset:[0,-r]}).addTo(laag);
+    m.on('click',()=>kies(p,m));
+  }
+  info.addEventListener('click',e=>{const b=e.target.closest('.pknop');if(!b)return;const p=P.find(x=>x.slug===b.dataset.slug);if(p)openPlaats(p)});
+  // zoekveld bovenaan
+  const kiesIn=document.getElementById('kiesIn'), hint=document.getElementById('kiesHint');
+  document.getElementById('fKies').addEventListener('submit',async e=>{
+    e.preventDefault(); const pl=kiesIn.value.trim(); if(!pl)return;
+    const hit=await zoekPlaats(pl);
+    if(hit){openPlaats(hit);return}
+    hint.textContent='Die plaats staat nog niet klaar (te klein of anders gespeld). Mail hallo@speeltuinjacht.nl en we zetten hem erop.';
+  });
+  const lijst=document.getElementById('plaatsenLijst');
+  kiesIn.addEventListener('input',async()=>{
+    const q=kiesIn.value.trim().toLowerCase();
+    if(q.length<2){lijst.innerHTML='';return}
+    const P=await laadPlaatsen();
+    const tel=n=>P.filter(x=>x.naam===n).length;
+    lijst.innerHTML=P.filter(p=>p.naam.toLowerCase().startsWith(q)).slice(0,8).map(p=>`<option value="${p.naam}${p.gemeente&&tel(p.naam)>1?' ('+p.gemeente+')':''}">`).join('');
+  });
+  // dichtstbijzijnde plaats via de locatie van het toestel (alleen op verzoek)
+  document.getElementById('bLoc').addEventListener('click',()=>{
+    if(!navigator.geolocation){hint.textContent='Locatie is niet beschikbaar op dit toestel.';return}
+    hint.textContent='Even kijken waar je bent…';
+    navigator.geolocation.getCurrentPosition(pos=>{
+      const {latitude:la,longitude:lo}=pos.coords;
+      const d=p=>Math.hypot((p.lat-la)*111,(p.lon-lo)*68);
+      const best=P.filter(p=>p.lat).sort((a,b)=>d(a)-d(b))[0];
+      if(!best){hint.textContent='Geen plaats gevonden in de buurt.';return}
+      kaart.setView([best.lat,best.lon],11);
+      hint.innerHTML=`Dichtstbij: <b>${best.naam}</b> (${best.n} speelplekken). <button type="button" class="pknop" style="margin:0 .3rem;padding:.3rem .7rem;font-size:.8rem" data-slug="${best.slug}">Open de kaart ›</button>`;
+      hint.querySelector('.pknop').onclick=()=>openPlaats(best);
+    },()=>{hint.textContent='Locatie delen is niet gelukt. Typ je woonplaats hierboven.'},{timeout:8000,maximumAge:60000});
+  });
+});
+</script>

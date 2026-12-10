@@ -1,0 +1,55 @@
+<style>
+/* Stijl A "rustig en helder" (8 dec 2026, keuze Mario uit drie richtingen, met het feestmoment uit richting C).
+   Ontwerp: https://claude.ai/artifact/35xre5YnnyWAkVrcwmt8E2. Alleen met STIJL_A=1; komt na huisstijl.html, dus wint.
+   Wat het doet: koppen in Nunito (Fredoka alleen nog in het logo), knoppen en velden als pil, minder kaders,
+   zachte schaduw op wat boven de kaart zweeft, en na het afvinken een feestkaart met 'Gevonden!'.
+   Kleuren en kleurtaken blijven zoals in huisstijl.html. */
+:root{--r-knop:999px;--r-paneel:20px;--schaduw-a:0 10px 30px rgba(19,48,74,.14)}
+
+/* koppen: Nunito 800, Fredoka blijft alleen in .logo */
+h1,h2,h3,h4,.verder h2,.kies label,.cta b,.missie .q,.vbdoel b,.paneel h2,.card h2,.wkop,.wmeer summary,.wlijst h4,
+.steunk b,.pushk>b,.lrij b,.lrij b.lnaam,.score b,.doel b,.vdoel h3,.feestb li:first-child,.terug{
+  font-family:'Nunito','Nunito Fallback',system-ui,sans-serif!important;font-weight:800!important;letter-spacing:-.01em}
+h1{letter-spacing:-.02em}
+
+/* lijsten en meldingen die geen pil horen te zijn */
+.pklijst,.kiesFout,.steun,.cta,.lrijen,.feestb,.pushBar,.melding,.hint,.leegk,.cfoto .groot,.cfoto .groot img{border-radius:16px}
+.pklijst li{border-radius:10px}
+.rtrack button{border-radius:16px}
+
+/* ---- startpagina ---- */
+.kies{background:none;border:0;padding:0}
+.kies label{font-size:1rem!important;margin-bottom:var(--s3,12px)}
+.kies input{height:56px;border:1.5px solid #D5DCE3;padding:0 20px;box-shadow:var(--schaduw-a)}
+.kies .knop.p{min-height:56px}
+.verder{border:1px solid var(--line);background:var(--surface)}
+.vbk{border:0;background:var(--surface)}
+.vbl{border-radius:14px}
+.vbknop{border-radius:999px}
+.vbstap i{background:var(--zacht-oranje);color:#B3391B}
+
+/* ---- kaartpagina: kop en balk rustiger ---- */
+.tbar{border-bottom:0;box-shadow:0 1px 0 var(--line)}
+.wkeuze,.bewK,.gezinK,.wissel{border-width:1px;border-color:#D5DCE3}
+.wissel button[aria-pressed=true]{border-radius:999px}
+.doel{border-radius:14px}
+.chips{border-bottom:0}
+.chip{border-radius:999px}
+
+/* ---- speeltuinkaart: zwevend paneel met één hoofdactie ---- */
+.card{border-radius:24px 24px 0 0;box-shadow:0 -8px 30px rgba(19,48,74,.16)}
+.card h2{font-size:1.4rem!important;line-height:1.15}
+.route{min-height:52px}
+.card .nav{min-height:52px;border:1px solid #D5DCE3}
+.card .nav.ikoon{width:52px}
+.been{min-height:52px}
+
+/* ---- feestmoment na het afvinken (uit richting C) ---- */
+.feestb{border:0;padding:16px;box-shadow:0 14px 40px rgba(19,48,74,.24)}
+.fgev{display:flex!important;align-items:center;gap:12px;margin-bottom:6px}
+.fgev .rond{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:var(--done-soft);color:var(--done-ink);display:grid;place-items:center}
+.fgev b{font:800 1.5rem/1.1 'Nunito','Nunito Fallback',sans-serif;color:var(--ink)}
+.feestb:has(.fgev) li:first-child{font:700 .95rem/1.35 'Nunito','Nunito Fallback',sans-serif!important;color:var(--ink-soft)}
+.feestb .fvolg{min-height:56px;border-radius:999px;padding:.6rem 1.2rem;font-size:1.05rem;justify-content:center;gap:.1rem .5rem}
+.feestb .fvolg span{font-size:.85rem;font-weight:700;opacity:.92}
+</style>

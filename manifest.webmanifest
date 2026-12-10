@@ -1,0 +1,60 @@
+{
+  "id": "/",
+  "name": "Speeltuinjacht",
+  "short_name": "Speeltuinjacht",
+  "description": "Alle speeltuinen van je woonplaats op één kaart. Vink af, verzamel en speel meer buiten.",
+  "start_url": "/?bron=app",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "dir": "ltr",
+  "lang": "nl",
+  "categories": [
+    "kids",
+    "lifestyle",
+    "navigation"
+  ],
+  "background_color": "#ECEFE7",
+  "theme_color": "#FBFCF9",
+  "icons": [
+    {
+      "src": "/iconen/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/iconen/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/iconen/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "prefer_related_applications": false,
+  "screenshots": [
+    {
+      "src": "/iconen/scherm-kaart.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "De speeltuinen van je woonplaats op één kaart"
+    },
+    {
+      "src": "/iconen/scherm-speeltuin.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Fietsroute, afvinken en een gezichtje van je kind"
+    }
+  ]
+}

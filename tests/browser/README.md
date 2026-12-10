@@ -1,0 +1,12 @@
+# Browsertests (bouwbrief UI 8 okt 2026)
+
+Geen onderdeel van `node --test tests/*.test.js`: deze scripts sturen een echte Chrome aan via Playwright.
+Eenmalig: `npm i playwright-core@1.48.2` in een map buiten Drive, en die map in `NODE_PATH` zetten.
+
+    NODE_PATH=<map>/node_modules node tests/browser/shots.cjs <basis-url> <uitmap> [filterknop] [verzamelknop]
+    NODE_PATH=<map>/node_modules node tests/browser/route.cjs <basis-url>     # kernroute met toetsenbord, oordeel, ongedaan maken
+    NODE_PATH=<map>/node_modules node tests/browser/fam.cjs <basis-url>       # gezinscode maken, tikfout, koppelen
+    NODE_PATH=<map>/node_modules node tests/browser/cls.cjs <url> <breedte>   # welke elementen verspringen
+
+Alleen tegen proto of een lokale bouw draaien: route en fam schrijven een oordeel en een gezinscode.
+Proto heeft sinds 8 okt 2026 een eigen database (SJDATA_PROTO). Ruim daarna je eigen sleutels op.

@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FBFCF9">
+<title>Speeltuinjacht: alle speeltuinen op één kaart</title>
+<meta name="description" content="Alle speeltuinen van je woonplaats op één kaart. Vink af waar je was, verzamel wijken en maak van elk fietsrondje een expeditie. Gratis, zonder account.">
+<link rel="canonical" href="https://speeltuinjacht.nl/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Speeltuinjacht: alle speeltuinen op één kaart">
+<meta property="og:description" content="Vink af waar je was, verzamel wijken en maak van elk fietsrondje een expeditie. Gratis, zonder account.">
+<meta property="og:url" content="https://speeltuinjacht.nl/">__OGBEELD__
+<meta property="og:locale" content="nl_NL">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"WebSite","@id":"https://speeltuinjacht.nl/#site","url":"https://speeltuinjacht.nl/","name":"Speeltuinjacht","description":"Alle speeltuinen van je woonplaats op één kaart. Afvinken, verzamelen en meer buitenspelen.","inLanguage":"nl"},
+ {"@type":"Organization","@id":"https://speeltuinjacht.nl/#org","name":"Speeltuinjacht","url":"https://speeltuinjacht.nl/","email":"hallo@speeltuinjacht.nl","foundingLocation":{"@type":"Place","name":"Meppel, Nederland"}}
+]}
+</script>
+<link rel="icon" type="image/svg+xml" href="/iconen/favicon.svg?v=2"><link rel="icon" type="image/png" href="/iconen/icon-192.png?v=2">
+<link rel="apple-touch-icon" href="/iconen/icon-180.png?v=2">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:ital,wght@0,400;0,700;0,800;1,400&display=swap">
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7d72bdd5200b47738a37a968adfe6cb6"}'></script>
+<style>
+:root{
+  --bg:#ECEFE7; --surface:#FBFCF9; --ink:#242E20; --ink-soft:#5C6656;
+  --line:#D4D9CC; --accent:#E4572E; --accent-ink:#FFF6F2; --done:#3F9467;
+  --chip:#FFFFFF; --shadow:0 6px 24px rgba(36,46,32,.16);
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;line-height:1.55}
+.wrap{max-width:44rem;margin:0 auto;padding:0 1.2rem}
+header{padding:2.6rem 0 0}
+.logo{font:600 1.6rem 'Fredoka';letter-spacing:.02em;color:inherit;text-decoration:none;display:inline-block}
+.logo em{font-style:normal;color:var(--accent)}
+.hero{padding:1.6rem 0 1.2rem}
+h1{font:600 clamp(1.9rem,6vw,2.8rem)/1.12 'Fredoka';text-wrap:balance}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{margin-top:.8rem;font-size:1.05rem;color:var(--ink-soft);max-width:36rem}
+.stats{display:flex;gap:.5rem;margin:1.4rem 0 0;flex-wrap:wrap}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:99px;
+  padding:.4rem 1rem;font:800 .82rem 'Nunito'}
+.stat b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stat.verhaal{text-decoration:none;color:var(--accent);font-weight:800}
+section{padding:1.6rem 0}
+h2{font:600 1.35rem 'Fredoka';margin-bottom:.9rem;text-wrap:balance}
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.8rem}
+.gcard{
+  display:flex;flex-direction:column;gap:.15rem;background:var(--surface);
+  border:1px solid var(--line);border-radius:1rem;padding:1rem 1.1rem;
+  text-decoration:none;color:var(--ink);box-shadow:0 2px 8px rgba(36,46,32,.06);
+  transition:transform .15s, box-shadow .15s;
+}
+.gcard:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.gcard b{font:600 1.15rem 'Fredoka'}
+.gcard span{font-size:.82rem;color:var(--ink-soft);font-weight:700}
+.gcard i{font-style:normal;margin-top:.5rem;font:800 .82rem 'Nunito';color:var(--accent)}
+.gcard.vraag{border:2px dashed var(--accent);background:transparent;box-shadow:none;cursor:pointer}
+.gcard.vraag b{color:var(--accent)}
+.aanvraag{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}
+.aanvraag input{
+  flex:1 1 12rem;font:700 1rem 'Nunito';padding:.7rem .9rem;border:2px solid var(--line);
+  border-radius:.8rem;background:var(--bg);color:var(--ink);min-width:0;
+}
+.aanvraag input:focus{outline:none;border-color:var(--accent)}
+.aanvraag button{
+  font:800 .95rem 'Nunito';padding:.7rem 1.1rem;border:0;border-radius:.8rem;
+  background:var(--accent);color:#fff;cursor:pointer;white-space:nowrap;
+}
+.aanvraag button:hover{filter:brightness(1.08)}
+.aanvraag small{flex-basis:100%;font-size:.78rem;color:var(--ink-soft)}
+.hoe{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.8rem}
+.stap{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:.9rem 1rem}
+.stap b{display:block;font:600 .98rem 'Fredoka';margin-bottom:.2rem}
+.stap p{font-size:.86rem;color:var(--ink-soft)}
+.stap .ic{font-size:1.4rem;display:block;margin-bottom:.35rem}
+.stap .legenda{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem .6rem;margin-top:.55rem;font-size:.78rem;font-weight:800;color:var(--ink)}
+.stap .legenda span{display:grid;grid-template-columns:20px 1fr;align-items:center;column-gap:.35rem;line-height:1.2}
+.lg{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25);font-size:11px;font-style:normal;line-height:1;box-sizing:border-box;vertical-align:middle;padding:0;overflow:hidden}
+.lg>svg{width:13px;height:13px;display:block}
+.tw{display:block}
+.lg svg{display:block}
+.lg.b{background:#DDEFD6;border-color:#4A7C3F}.lg.wp{background:#D9ECF7;border-color:#2F7FB8}.lg.pt{background:#EAEAEA;border-color:#5A5A5A}.lg.sk{background:#D6EEF2;border-color:#1F7A8C}.lg.tv{background:#EAF5E1;border-color:#43A047}.lg.bb{background:#F8E0D3;border-color:#B5451B}.lg.di{background:#FFF0D6;border-color:#E0A030}.lg.zw{background:#D5F0F5;border-color:#1E8FA8}
+.missie p{max-width:60ch;margin-bottom:.7rem}
+.missie .q{
+  border-left:4px solid var(--accent);padding:.2rem 0 .2rem 1rem;margin:1rem 0;
+  font:600 1.15rem 'Fredoka';color:var(--ink);text-wrap:balance;
+}
+.steun{margin-top:1rem;padding:.9rem 1.1rem;background:var(--surface);border:1px solid var(--line);border-radius:1rem;font-size:.9rem;color:var(--ink-soft)}
+.steun a{color:var(--accent);font-weight:800;text-decoration:none;white-space:nowrap}
+.steun a:hover{text-decoration:underline}
+.cta{
+  background:var(--surface);border:1px solid var(--line);border-radius:1.2rem;
+  padding:1.3rem 1.3rem;margin-top:.4rem;
+}
+.cta b{font:600 1.1rem 'Fredoka';display:block;margin-bottom:.3rem}
+.cta p{font-size:.9rem;color:var(--ink-soft)}
+.cta.gem{border:2px solid var(--accent)}
+.cta .knop{display:inline-block;margin-top:.8rem;font:800 .95rem 'Nunito';padding:.7rem 1.1rem;border-radius:.8rem;background:var(--accent);color:#fff;text-decoration:none}
+.cta .knop:hover{filter:brightness(1.08)}
+.hoe-app{list-style:none;margin:.7rem 0 0;padding:0;display:grid;gap:.45rem;font-size:.9rem;color:var(--ink-soft)}
+.hoe-app li b{display:inline;font:800 .9rem 'Nunito';color:var(--ink);margin:0}
+.hoe-app em{font-style:normal;font-weight:800;color:var(--ink)}
+.hoe-app .k{display:inline-block;border:1px solid var(--line);border-radius:.35rem;padding:0 .35rem;font-size:.8rem;line-height:1.3;color:var(--ink)}
+footer{padding:1.8rem 0 2.4rem;font-size:.8rem;color:var(--ink-soft);border-top:1px solid var(--line);margin-top:1.5rem}
+footer a{color:inherit}
+.vkol{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1.2rem 2rem}
+.vkol h3{font:600 .95rem 'Fredoka';color:var(--ink);margin:0 0 .4rem}
+.vkol ul{list-style:none;padding:0;margin:0}
+.vkol li{margin:.15rem 0;line-height:1.5}
+.vkol p{margin:0 0 .35rem;line-height:1.5}
+.vonder{margin-top:1.4rem;padding-top:.8rem;border-top:1px solid var(--line);font-size:.72rem}
+.mrk{width:1.3em;height:1.3em;vertical-align:-.3em;margin-right:.18em}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a class="logo" href="/" aria-label="Naar de startpagina"><svg class="mrk" viewBox="41 85 430 430" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M130.000 232.000a126.000 126.000 0 1 1 252.000 0c0 37.800 -21.420 75.600 -65.520 128.520L256.000 490.300l-60.480 -129.780C151.420 307.600 130.000 269.800 130.000 232.000z" fill="#E4572E" stroke="#FBFCF9" stroke-width="25.20" stroke-linejoin="round"/><circle cx="215.17" cy="197.00" r="15.75" fill="#FBFCF9"/><circle cx="296.83" cy="197.00" r="15.75" fill="#FBFCF9"/><path d="M202.33 258.83C217.50 283.33 236.17 293.83 256.00 293.83S294.50 283.33 309.67 258.83" fill="none" stroke="#FBFCF9" stroke-width="26.83" stroke-linecap="round"/></svg>Speeltuin<em>jacht</em></a></header>
+
+<div class="hero">
+  <h1>Jouw woonplaats heeft meer speeltuinen <em>dan je denkt</em>.</h1>
+  <p class="sub">Alle speelplekken van je stad of dorp op één kaart. Vink af waar je
+  al was, laat je kind een cijfer geven, maak wijk voor wijk compleet. Gratis,
+  zonder account, en jouw voortgang blijft op je eigen toestel.</p>
+  <div class="stats">
+    <span class="stat"><b>__NGEM__</b> plaatsen</span>
+    <span class="stat"><b>__TOTAAL__</b> speelplekken op de kaart</span>
+    <span class="stat"><b>0</b> accounts nodig</span>
+  </div>
+</div>
+
+<section>
+  <h2>Kies je plaats</h2>
+  <div class="gcards">__KAARTEN__<a class="gcard vraag" href="#aanvragen"><b>Jouw plaats?</b><span>Nog niet op de kaart</span><i>Vraag hem aan ›</i></a></div>
+  <div id="geopend" hidden>
+    <h2 style="margin-top:1.4rem">Net geopend door bezoekers</h2>
+    <div class="gcards" id="geopendKaarten"></div>
+  </div>
+</section>
+
+<section>
+  <h2>Zo werkt de jacht</h2>
+  <div class="hoe">
+    <div class="stap"><span class="ic">🗺️</span><b>Ontdek</b><p>Open de kaart en zie alle speelplekken, ook die je nog niet kende.</p><p class="legenda"><span><i class="lg"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="9" r="1.3" fill="#fff" stroke="none"/><circle cx="15.5" cy="9" r="1.3" fill="#fff" stroke="none"/><path d="M7.5 14.5c1.2 1.8 2.7 2.7 4.5 2.7s3.3-.9 4.5-2.7"/></svg></i>speeltuin</span><span><i class="lg b"><img class="tw" src="/iconen/tw/1f333.svg" width="12" height="12" alt=""></i>speelbos</span><span><i class="lg wp"><img class="tw" src="/iconen/tw/1f4a7.svg" width="12" height="12" alt=""></i>waterpret</span><span><i class="lg pt"><img class="tw" src="/iconen/tw/1f6f4.svg" width="12" height="12" alt=""></i>pumptrack</span><span><i class="lg sk"><img class="tw" src="/iconen/tw/1f6f9.svg" width="12" height="12" alt=""></i>skatebaan</span><span><i class="lg tv"><img class="tw" src="/iconen/tw/26bd.svg" width="12" height="12" alt=""></i>trapveldje</span><span><i class="lg bb"><img class="tw" src="/iconen/tw/1f3c0.svg" width="12" height="12" alt=""></i>basketbal</span><span><i class="lg di"><img class="tw" src="/iconen/tw/1f410.svg" width="12" height="12" alt=""></i>dieren</span><span><i class="lg zw"><img class="tw" src="/iconen/tw/1f4a6.svg" width="12" height="12" alt=""></i>zwemplek</span></p></div>
+    <div class="stap"><span class="ic">🛴</span><b>Ga erheen</b><p>De kaart wijst de dichtstbijzijnde aan die je nog mist, met route.</p></div>
+    <div class="stap"><span class="ic">✅</span><b>Vink af</b><p>Geweest? Tik op een gezichtje: dat vinkt af en geeft het cijfer van je kind. Tik aan voor welke leeftijd hij is, en of er een zandbak, water of schaduw is.</p></div>
+    <div class="stap"><span class="ic">🏅</span><b>Verzamel</b><p>10 punten per speeltuin, 50 per complete wijk. Van Beginner naar Ontdekker, Speeltuinbaas en Speeltuinkampioen.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="cta app">
+    <b><svg class="mrk" viewBox="41 85 430 430" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M130.000 232.000a126.000 126.000 0 1 1 252.000 0c0 37.800 -21.420 75.600 -65.520 128.520L256.000 490.300l-60.480 -129.780C151.420 307.600 130.000 269.800 130.000 232.000z" fill="#E4572E" stroke="#FBFCF9" stroke-width="25.20" stroke-linejoin="round"/><circle cx="215.17" cy="197.00" r="15.75" fill="#FBFCF9"/><circle cx="296.83" cy="197.00" r="15.75" fill="#FBFCF9"/><path d="M202.33 258.83C217.50 283.33 236.17 293.83 256.00 293.83S294.50 283.33 309.67 258.83" fill="none" stroke="#FBFCF9" stroke-width="26.83" stroke-linecap="round"/></svg>Zet Speeltuinjacht op je beginscherm</b>
+    <p>Dan staat de kaart als app tussen je andere apps, zonder appstore en zonder installatie.</p>
+    <ul class="hoe-app">
+      <li><b>iPhone:</b> open de site in Safari, tik op het deel-icoon <span class="k">⬆</span> onderaan en kies <em>Zet op beginscherm</em>.</li>
+      <li><b>Android:</b> open de site in Chrome, tik op de drie puntjes <span class="k">⋮</span> en kies <em>Toevoegen aan startscherm</em>.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="missie">
+  <h2>Waarom Speeltuinjacht?</h2>
+  <p>Dit begon op een gewone zaterdag in Meppel, op de fiets. Onderweg doken er
+  steeds speeltuinen op waarvan wij niet wisten dat ze bestonden, terwijl we
+  normaal altijd naar datzelfde ene plekje gaan. Meppel bleek er __MEPPEL__ te hebben.</p>
+  <div class="q">Als dit kinderen meer laat buitenspelen, is het al geslaagd.</div>
+  <p>Speeltuinjacht draait het om: niet zoeken naar een speeltuin, maar ze
+  verzamelen. Elke stip op de kaart is een reden om samen naar buiten te gaan,
+  en de volgende is altijd een fietsritje verderop. Zo wordt een middagje
+  spelen vanzelf een expeditie.</p>
+  <p class="steun">Speeltuinjacht is gratis, zonder account en zonder reclame, en dat blijft zo.
+  Wil je het project steunen? <a href="/steun/" id="steunLink">Klik dan hier ›</a></p>
+</section>
+
+<section id="aanvragen">
+  <div class="cta">
+    <b>Staat jouw plaats er niet tussen?</b>
+    <p>Typ je woonplaats en open de kaart. Bijna elke stad en elk dorp in Nederland
+    staat al klaar; de speeltuinen komen uit OpenStreetMap. Plaatsen die vaak worden
+    geopend komen in de lijst hierboven. Ook gemeenten, scholen en buurtverenigingen
+    die willen meedoen zijn welkom via hallo@speeltuinjacht.nl.</p>
+    <form class="aanvraag" id="fAanvraag">
+      <input id="plaatsIn" type="text" list="plaatsenLijst" placeholder="Typ je woonplaats" maxlength="60" autocomplete="off" required>
+      <datalist id="plaatsenLijst"></datalist>
+      <button type="submit">Open de kaart</button>
+      <small id="zoekHint">Bijna elke woonplaats in Nederland staat klaar. Kies je plaats en de kaart opent meteen.</small>
+    </form>
+  </div>
+</section>
+
+__GEMEENTE_CTA__
+<script>
+// testmodus: met ?test=1 telt dit toestel niet meer mee, met ?test=0 weer wel.
+// Alleen een vlaggetje in deze browser; er wordt niets extra's opgeslagen of verstuurd.
+var SJTEST=false;
+try{
+  var _q=new URLSearchParams(location.search).get('test');
+  if(_q==='1')localStorage.setItem('sj-test','1');
+  if(_q==='0')localStorage.removeItem('sj-test');
+  SJTEST=localStorage.getItem('sj-test')==='1';
+}catch(e){}
+if(SJTEST)addEventListener('DOMContentLoaded',function(){
+  var b=document.createElement('div');
+  b.id='sjTestBadge';
+  b.textContent='testmodus: telt niet mee';
+  b.title='Zet uit met ?test=0 achter het webadres';
+  b.style.cssText='position:fixed;left:.5rem;bottom:.5rem;z-index:3000;background:#242E20;color:#FBFCF9;font:800 .7rem/1 Nunito,system-ui,sans-serif;padding:.35rem .55rem;border-radius:.5rem;opacity:.75;pointer-events:none';
+  document.body.appendChild(b);
+});
+// scan van de QR-code tellen (adres met ?bron=qr, 12 sep 2026), daarna het adres weer schoon
+try{const bron=new URLSearchParams(location.search).get('bron');if(bron==='qr'||bron==='app'){if(!SJTEST)fetch('/api/stats',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({p:'site',e:bron})}).catch(()=>{});history.replaceState(null,'',location.pathname)}}catch(e){}
+// klik op de steunlink anoniem tellen (plaats 'site')
+document.getElementById('steunLink').addEventListener('click',()=>{if(SJTEST)return;try{fetch('/api/stats',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({p:'site',e:'steun'})}).catch(()=>{})}catch(e){}});
+// zelf een plaats openen: alle woonplaatsen met genoeg speeltuinen staan klaar als pagina
+let PLAATSEN=null;
+const zoekIn=document.getElementById('plaatsIn'), lijst=document.getElementById('plaatsenLijst'), hint=document.getElementById('zoekHint');
+async function laadPlaatsen(){
+  if(PLAATSEN)return PLAATSEN;
+  try{PLAATSEN=await fetch('/plaatsen.json').then(r=>r.json())}catch(e){PLAATSEN=[]}
+  PLAATSEN.sort((a,b)=>a.naam.localeCompare(b.naam,'nl'));
+  return PLAATSEN;
+}
+if(zoekIn)zoekIn.addEventListener('focus',laadPlaatsen);
+// plaatsen die bezoekers zelf openden komen meteen op de startpagina (zonder nieuwe sitebouw)
+(async()=>{
+  try{
+    const vast=new Set([...document.querySelectorAll('.gcards a.gcard[href]')].map(a=>a.getAttribute('href').replace(/\//g,'')));
+    const [open,P]=await Promise.all([fetch('/api/plaatsen').then(r=>r.json()),laadPlaatsen()]);
+    const nieuw=open.filter(o=>!vast.has(o.slug)).map(o=>({...o,n:(P.find(p=>p.slug===o.slug)||{}).n})).filter(o=>o.n);
+    if(!nieuw.length)return;
+    if(!document.getElementById('geopend'))return;
+    document.getElementById('geopendKaarten').innerHTML=nieuw.slice(0,12).map(o=>`<a class="gcard" href="/${o.slug}/"><b>${o.naam.replace(/</g,'&lt;')}</b><span>${o.n} speelplekken</span><i>Start de jacht ›</i></a>`).join('');
+    document.getElementById('geopend').hidden=false;
+  }catch(e){}
+})();
+async function openPlaats(hit){
+  // in testmodus een plaats niet registreren als 'zelf geopend'; de kaart opent gewoon
+  if(!hit.live&&!SJTEST){try{await fetch('/api/aanvraag',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slug:hit.slug,naam:hit.naam})})}catch(x){}}
+  location.href='/'+hit.slug+'/';
+}
+async function zoekPlaats(pl){
+  const P=await laadPlaatsen();
+  const norm=s=>s.toLowerCase().replace(/\s*\(.*\)$/,'');
+  return P.find(p=>norm(p.naam)===norm(pl)&&(pl.includes('(')?pl.toLowerCase().includes((p.gemeente||'').toLowerCase()):true))||P.find(p=>norm(p.naam)===norm(pl));
+}
+if(zoekIn)document.getElementById('fAanvraag').addEventListener('submit',async function(e){
+  e.preventDefault();
+  const pl=zoekIn.value.trim(); if(!pl)return;
+  const hit=await zoekPlaats(pl);
+  if(hit){openPlaats(hit); return;}
+  hint.textContent='Die plaats staat nog niet klaar (te klein of anders gespeld). Mail hallo@speeltuinjacht.nl en we zetten hem erop.';
+  const sub='Speeltuinjacht: zet '+pl+' op de kaart';
+  location.href='mailto:hallo@speeltuinjacht.nl?subject='+encodeURIComponent(sub);
+});
+</script>
+
+<footer>
+<div class="vkol">
+  <div>
+    <h3>Speeltuinjacht</h3>
+    <p>Begon in Meppel en staat nu in __NGEM__ plaatsen.</p>
+    <p>Gratis, zonder account en zonder volgsystemen. Jouw voortgang staat alleen op je eigen toestel.</p>
+    <p>Is een speeltuin kapot, weg of nieuw? Meld het op de kaart. Zo blijft de kaart actueel voor alle gezinnen, en kan een gemeente die dat wil er iets van leren.</p>
+    <p>Contact: <a href="mailto:hallo@speeltuinjacht.nl">hallo@speeltuinjacht.nl</a></p>
+  </div>
+  <div>
+    <h3>Meer</h3>
+    <ul>
+      <li><a href="/over/">Over Speeltuinjacht</a></li>
+      <li id="vNieuw"><a href="/nieuw/">Wat is er nieuw</a></li>
+      <li><a href="/steun/">Steun het project</a></li>
+      <li><a href="/gemeente/">Voor gemeenten</a></li>
+      <li><a href="/privacy/">Privacy en licenties</a></li>
+    </ul>
+  </div>
+  <div>
+    <h3>Bronnen</h3>
+    <ul>
+      <li>Kaartdata © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers (<a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>)</li>
+      <li>Grenzen: CBS en Kadaster via PDOK</li>
+      <li>Kaart: <a href="https://leafletjs.com/">Leaflet</a></li>
+    </ul>
+  </div>
+</div>
+<div class="vonder">Speeltuinjacht is een initiatief uit Meppel zonder winstoogmerk.</div>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,1633 @@
+<meta charset="utf-8">
+__ROBOTS__
+<title>__TITLE__</title>__SEOMETA____ANALYTICS__
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:ital,wght@0,400;0,700;0,800;1,400&display=swap">
+<link rel="icon" type="image/svg+xml" href="/iconen/favicon.svg?v=2"><link rel="icon" type="image/png" href="/iconen/icon-192.png?v=2">
+<link rel="apple-touch-icon" href="/iconen/icon-180.png?v=2">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/lib/leaflet.css?v=1.9.4">
+<script src="/lib/leaflet.js?v=1.9.4"></script>
+<style>
+:root{
+  --bg:#ECEFE7; --surface:#FBFCF9; --ink:#242E20; --ink-soft:#5C6656;
+  --line:#D4D9CC;
+  --map-ground:#E4E9DC; --water:#A9C7DD; --road:#FBFCF9; --road-maj:#F3D98B; --rail:#BFC4B8;
+  --accent:#E4572E; --accent-ink:#FFF6F2; --done:#3F9467; --done-soft:#DDEEE4;
+  --chip:#FFFFFF; --shadow:0 6px 24px rgba(36,46,32,.16);
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:'Nunito',system-ui,sans-serif;
+  display:flex; flex-direction:column; overflow:hidden;
+}
+header{
+  background:var(--surface); border-bottom:1px solid var(--line);
+  padding:.7rem 1rem .55rem; flex:0 0 auto; z-index:5;
+}
+.hrow{display:flex; align-items:center; gap:.9rem; max-width:60rem; margin:0 auto}
+.logo{display:inline-flex; align-items:center; gap:.3rem; text-decoration:none;
+  color:var(--ink); font:600 1rem 'Fredoka'; line-height:1; letter-spacing:.01em; flex:0 0 auto}
+.logo em{font-style:normal; color:var(--accent)}
+.logo .mrk{width:1.6rem; height:1.6rem; margin:0; vertical-align:0; flex:0 0 auto}
+h1{
+  font-family:'Fredoka',sans-serif; font-weight:600; font-size:1.25rem;
+  letter-spacing:.01em; line-height:1.1; text-wrap:balance;
+}
+h1 small{display:block; font-family:'Nunito';font-weight:700;font-size:.66rem;
+  color:var(--ink-soft); text-transform:uppercase; letter-spacing:.12em}
+.score{margin-left:auto; text-align:right}
+.score b{font-family:'Fredoka',sans-serif;font-weight:600;font-size:1.35rem;
+  font-variant-numeric:tabular-nums; color:var(--accent)}
+.score span{font-size:.7rem;color:var(--ink-soft);display:block;font-weight:700}
+.bar{height:7px;border-radius:99px;background:var(--line);margin-top:.55rem;overflow:hidden;
+  max-width:60rem;margin-left:auto;margin-right:auto}
+.bar i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--accent),var(--done));
+  transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.chips{
+  display:flex;gap:.4rem;overflow-x:auto;padding:.55rem 1rem;flex:0 0 auto;
+  scrollbar-width:none; background:var(--surface);border-bottom:1px solid var(--line);
+}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto; border:1px solid var(--line); background:var(--chip); color:var(--ink);
+  border-radius:99px; padding:.32rem .8rem; font:700 .78rem 'Nunito';
+  cursor:pointer; display:flex;gap:.45rem;align-items:center;
+}
+.chip:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chip b{font-variant-numeric:tabular-nums;color:var(--ink-soft);font-weight:800}
+.chip.on{border-color:var(--accent); background:var(--accent); color:var(--accent-ink)}
+.chip.on b{color:var(--accent-ink)}
+.chip.klaar b{color:var(--done)}
+main{flex:1 1 auto; position:relative; overflow:hidden}
+#map{position:absolute;inset:0;background:var(--map-ground)}
+.pin2{
+  width:22px;height:22px;border-radius:50%;background:var(--accent);
+  border:2.5px solid #FFFFFF;box-shadow:0 1px 5px rgba(0,0,0,.45);
+  color:#FFFFFF;font:900 13px/17px 'Nunito',sans-serif;text-align:center;cursor:pointer;
+  transition:background .2s;display:grid;place-items:center;box-sizing:border-box;
+}
+.pin2>svg{width:16px;height:16px}
+.tw{display:block;width:14px;height:14px}
+.lg .tw{width:13px;height:13px}
+.pin2.v{background:var(--done)}
+.pin2.wacht{background:#B9BFB3;border-style:dashed;font-size:12px}
+.bev{font:800 .78rem 'Nunito';border:0;border-radius:.5rem;padding:.35rem .6rem;margin-top:.3rem;cursor:pointer;background:var(--done);color:#fff}.bev[data-stem=nee]{background:var(--bg);color:var(--ink)}
+.voorbar{position:absolute;left:50%;top:.6rem;transform:translateX(-50%);z-index:1200;background:var(--surface);border:1px solid var(--line);border-radius:.8rem;padding:.5rem .8rem;font:700 .82rem 'Nunito';box-shadow:var(--shadow);max-width:calc(100% - 2rem);display:flex;gap:.6rem;align-items:center}
+.voorbar button{border:0;background:var(--bg);border-radius:.5rem;padding:.3rem .6rem;font:800 .78rem 'Nunito';cursor:pointer}
+#map.kies{cursor:crosshair}
+.pin2 svg{display:block;pointer-events:none}
+.pin2.b{background:#DDEFD6;border-color:#4A7C3F;font-size:14px}
+.pin2.wp{background:#D9ECF7;border-color:#2F7FB8;font-size:14px}
+.pin2.pt{background:#EAEAEA;border-color:#5A5A5A;font-size:14px}
+.pin2.sk{background:#D6EEF2;border-color:#1F7A8C;font-size:14px}
+.pin2.tv{background:#EAF5E1;border-color:#43A047;font-size:14px}
+.pin2.bb{background:#F8E0D3;border-color:#B5451B;font-size:14px}
+.pin2.di{background:#FFF0D6;border-color:#E0A030;font-size:14px}
+.pin2.zw{background:#D5F0F5;border-color:#1E8FA8;font-size:14px}
+.chip.dier{border-color:#E0A030;color:#E0A030;background:#FFF0D6}.chip.dier.on{background:#E0A030;color:#fff;border-color:#E0A030}
+.chip.zwem{border-color:#1E8FA8;color:#1E8FA8;background:#D5F0F5}.chip.zwem.on{background:#1E8FA8;color:#fff;border-color:#1E8FA8}
+.chip.bask{border-color:#B5451B;color:#B5451B;background:#F8E0D3}.chip.bask.on{background:#B5451B;color:#fff;border-color:#B5451B}
+.chip.trap{border-color:#43A047;color:#43A047;background:#EAF5E1}.chip.trap.on{background:#43A047;color:#fff;border-color:#43A047}
+.chip.skate{border-color:#1F7A8C;color:#1F7A8C;background:#D6EEF2}.chip.skate.on{background:#1F7A8C;color:#fff;border-color:#1F7A8C}
+.chip.pump{border-color:#5A5A5A;color:#3a3a3a;background:#EAEAEA}.chip.pump.on{background:#5A5A5A;color:#fff;border-color:#5A5A5A}
+.chip.water{border-color:#2F7FB8;color:#2F7FB8;background:#D9ECF7}.chip.water.on{background:#2F7FB8;color:#fff;border-color:#2F7FB8}
+.chip.meer{border-style:dashed}.chip.meer.on{border-style:solid;background:var(--surface);color:var(--ink);border-color:var(--ink)}
+.chip.bos{border-color:#4A7C3F;color:#4A7C3F;background:#DDEFD6}.chip.bos.on{background:#4A7C3F;color:#fff;border-color:#4A7C3F}
+.ssum{font-size:.78rem;color:var(--ink-soft);margin-top:.35rem;width:100%}
+.ssum b{color:var(--ink)}
+.score em{display:block;font-style:normal;font:800 .68rem 'Nunito';color:var(--accent);margin-top:.1rem;white-space:nowrap;cursor:pointer}
+.wkop{font:600 1rem 'Fredoka';margin:1rem 0 .4rem}
+.legenda{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
+.legenda li{display:grid;grid-template-columns:22px 1fr;align-items:center;column-gap:.6rem;font-size:.9rem;line-height:1.35}
+.legenda li>span{display:block}
+.legenda li b{margin-right:.2rem}
+.lg{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;padding:0;font-size:12px;line-height:1;color:#fff;font-style:normal;box-sizing:border-box;overflow:hidden}
+.lg>svg{width:15px;height:15px;display:block}
+.lg svg{display:block}
+.lg.v{background:var(--done)}.lg.b{background:#DDEFD6;border-color:#4A7C3F}.lg.wp{background:#D9ECF7;border-color:#2F7FB8}.lg.pt{background:#EAEAEA;border-color:#5A5A5A}.lg.sk{background:#D6EEF2;border-color:#1F7A8C}.lg.tv{background:#EAF5E1;border-color:#43A047}.lg.bb{background:#F8E0D3;border-color:#B5451B}.lg.di{background:#FFF0D6;border-color:#E0A030}.lg.zw{background:#D5F0F5;border-color:#1E8FA8}
+.pin2.hot::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2.5px solid var(--accent);opacity:.75;animation:hotring 1.8s ease-out infinite}
+@keyframes hotring{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.hotbar{display:none;align-items:center;gap:.5rem;margin:0 1rem;padding:.5rem .8rem;border-radius:.8rem;background:var(--surface);border:1px solid var(--line);
+  font:700 .82rem 'Nunito';color:var(--ink);cursor:pointer;text-align:left;width:calc(100% - 2rem)}
+.hotbar.on{display:flex}
+.hotbar b{font-weight:800}.hotbar span{color:var(--ink-soft);margin-left:auto;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.pin2.hot::after{animation:none}}
+.pin2.dim{opacity:.25}
+@media (prefers-reduced-motion: reduce){.bar i{transition:none}}
+.zoom{position:absolute;right:.8rem;top:.8rem;display:flex;flex-direction:column;gap:.4rem;z-index:1100}
+.zoom button{
+  width:2.4rem;height:2.4rem;border-radius:.8rem;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink);font:600 1.15rem 'Fredoka';cursor:pointer;
+  box-shadow:var(--shadow);
+}
+.near{
+  position:absolute;left:50%;bottom:1rem;transform:translateX(-50%);
+  background:var(--surface);border:1px solid var(--line);border-radius:99px;
+  padding:.5rem 1.1rem;font:800 .82rem 'Nunito';color:var(--ink);cursor:pointer;
+  box-shadow:var(--shadow);z-index:1100;white-space:nowrap;max-width:calc(100% - 1.6rem);
+  overflow:hidden;text-overflow:ellipsis;
+}
+.near b{color:var(--accent)}
+.me2{position:relative;width:18px;height:18px}
+.me2 .dot{position:absolute;inset:2px;border-radius:50%;background:#2E7CD6;border:2.5px solid #FFFFFF;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.me2 .ring{position:absolute;inset:0;border-radius:50%;border:2px solid #2E7CD6;animation:ring 2s ease-out infinite}
+@keyframes ring{0%{transform:scale(.7);opacity:.8}100%{transform:scale(2.4);opacity:0}}
+@media (prefers-reduced-motion: reduce){.me2 .ring{animation:none}}
+.hint{position:absolute;left:50%;top:.9rem;transform:translateX(-50%);
+  background:var(--surface);border:1px solid var(--line);border-radius:99px;
+  padding:.4rem 1rem;font:700 .78rem 'Nunito';color:var(--ink-soft);
+  box-shadow:var(--shadow);z-index:1100;white-space:nowrap}
+.card{
+  position:absolute;left:50%;bottom:1rem;transform:translate(-50%,130%);
+  width:min(26rem,calc(100% - 1.6rem));
+  background:var(--surface);border:1px solid var(--line);border-radius:1.1rem;
+  box-shadow:var(--shadow); padding:.9rem 1rem; z-index:1500;
+  transition:transform .35s cubic-bezier(.2,.9,.25,1);
+  max-height:calc(100% - 1.5rem);overflow-y:auto;overscroll-behavior:contain;
+}
+.card.open{transform:translate(-50%,0)}
+.card h2{font-family:'Fredoka';font-weight:600;font-size:1.05rem;line-height:1.2}
+.card .wk{font:800 .68rem 'Nunito';color:var(--ink-soft);text-transform:uppercase;letter-spacing:.1em}
+.card .x{position:absolute;top:.5rem;right:.6rem;border:0;background:none;color:var(--ink-soft);
+  font-size:1.1rem;cursor:pointer;padding:.2rem .4rem}
+.acts{display:flex;align-items:center;gap:.6rem;margin-top:.75rem;flex-wrap:wrap}
+button.nav{font:inherit;cursor:pointer}
+.been{
+  border:0;border-radius:.8rem;padding:.55rem 1.1rem;cursor:pointer;
+  font:800 .92rem 'Nunito'; background:var(--accent); color:var(--accent-ink);
+}
+.been.v{background:var(--done-soft);color:var(--done)}
+.nav{
+  border:1px solid var(--line);border-radius:.8rem;padding:.5rem .9rem;
+  font:800 .92rem 'Nunito';color:var(--ink);text-decoration:none;white-space:nowrap;
+}
+/*WIL*/.nav.wil{display:inline-flex;align-items:center;gap:.35rem}
+.nav.wil .ster{opacity:.3;filter:grayscale(1);transition:opacity .15s,filter .15s}
+.nav.wil.on{background:#FFF3C4;border-color:#E0A030}
+.nav.wil.on .ster{opacity:1;filter:none}
+.pin2.wil::after,.pin2.fav::after{content:'';position:absolute;top:-7px;right:-7px;width:13px;height:13px;background:url('/iconen/tw/2b50.svg') center/contain no-repeat;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff)}
+.chip.lijst.on{background:#FFF3C4;border-color:#E0A030;color:var(--ink)}
+.chip.lijst .tw{vertical-align:-.15em}
+#punten .tw{display:inline-block;vertical-align:-.12em}/*/WIL*/
+/*VOORSTEL2*/.bev{font-size:.9rem;padding:.5rem .8rem;margin-right:.2rem}.bev[data-stem=nee]{background:#F6DCD5;color:#A53E19}.bev.deel{background:var(--accent);margin-top:.5rem}.vfoto{display:block;width:100%;max-height:170px;object-fit:cover;border-radius:.6rem;margin:0 0 .5rem}/*/VOORSTEL2*/
+.gem{display:flex;align-items:center;gap:.4rem;margin-top:.35rem;font:800 .9rem 'Nunito';color:var(--ink)}
+.gem .em{font-size:1.25rem;line-height:1}
+.gem small{font-weight:700;color:var(--ink-soft)}
+.rate{margin-top:.75rem;border-top:1px solid var(--line);padding-top:.6rem}
+.rate h3{font:800 .68rem 'Nunito';color:var(--ink-soft);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem}
+.rtrack{position:relative;display:grid;grid-template-columns:repeat(5,1fr);padding:.35rem .2rem .3rem;
+  background:var(--surface-2,#f4efe6);border-radius:999px;touch-action:none;user-select:none;-webkit-user-select:none}
+.rtrack::before{content:'';position:absolute;left:10%;right:10%;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--line)}
+.rtrack button{position:relative;border:0;background:none;font-size:1.6rem;line-height:1;cursor:pointer;padding:.15rem 0;
+  filter:grayscale(1) opacity(.45);transition:filter .15s,transform .15s}
+.rtrack button.on{filter:none;transform:scale(1.25)}
+.rtrack button.on::after{content:'';position:absolute;left:50%;bottom:-.25rem;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--accent)}
+.rname{font-size:.78rem;color:var(--ink-soft);margin-top:.35rem;min-height:1.1em}
+.rname b{color:var(--ink)}
+.rate.dim .rtrack{background:var(--bg)}
+.rate.dim .rtrack button{filter:grayscale(1) opacity(.3)}
+.rate.dim .rname{color:var(--accent);font-weight:800}
+.wsum{font-size:.82rem;color:var(--ink-soft);margin:-.15rem 0 .45rem;line-height:1.35}
+.wsum b{color:var(--ink);font-weight:800}
+.wchips{display:flex;flex-wrap:wrap;gap:.4rem}
+.wgroep{font:800 .74rem 'Nunito';color:var(--ink-soft);margin:.5rem 0 .3rem}
+.wgroep:first-child{margin-top:0}
+.wgroep small{font-weight:600}
+.wchips button.on::before{content:'\2713  ';font-weight:900}
+.wchips button{
+  font:800 .82rem 'Nunito',system-ui,sans-serif;padding:.42rem .7rem;border-radius:999px;
+  border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;
+}
+.wchips button.on{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.sec{margin-top:.8rem;border-top:1px solid var(--line);padding-top:.6rem}
+.sec h3{font:800 .68rem 'Nunito';color:var(--ink-soft);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.45rem}
+.fhint{font-size:.72rem;color:var(--ink-soft);margin:-.2rem 0 .4rem}
+.fotos{display:flex;gap:.45rem;overflow-x:auto;padding-bottom:.2rem}
+.fotos img{width:4.2rem;height:4.2rem;object-fit:cover;border-radius:.6rem;flex:0 0 auto;cursor:pointer;border:1px solid var(--line)}
+.addfoto{flex:0 0 auto;width:4.2rem;height:4.2rem;border-radius:.6rem;border:1.5px dashed var(--line);
+  background:none;color:var(--ink-soft);font:800 .62rem 'Nunito';cursor:pointer;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;gap:.1rem}
+.addfoto span{font-size:1.2rem}
+.notes{display:flex;flex-direction:column;gap:.4rem;max-height:9rem;overflow-y:auto}
+.note{background:var(--bg);border-radius:.6rem;padding:.4rem .6rem;font-size:.85rem;line-height:1.35}
+.note time{display:block;font-size:.66rem;font-weight:800;color:var(--ink-soft)}
+.nrow{display:flex;gap:.4rem;margin-top:.5rem}
+.nrow input{flex:1;border:1px solid var(--line);border-radius:.7rem;padding:.5rem .7rem;
+  font:400 .85rem 'Nunito';background:var(--bg);color:var(--ink);min-width:0}
+.nrow button{border:0;border-radius:.7rem;padding:.5rem .9rem;background:var(--accent);
+  color:var(--accent-ink);font:800 .85rem 'Nunito';cursor:pointer}
+.nrow button:disabled{opacity:.5;cursor:default}
+.dbmsg{margin-top:.6rem;font-size:.74rem;color:var(--ink-soft);font-style:italic}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:2600;display:flex;
+  align-items:center;justify-content:center;cursor:zoom-out}
+.lb img{max-width:94%;max-height:94%;border-radius:.6rem}
+.terug{flex:0 0 auto;text-decoration:none;color:var(--ink-soft);font:600 1.6rem 'Fredoka';
+  line-height:1;padding:0 .1rem .18rem 0;margin-right:-.2rem}
+.terug:hover{color:var(--accent)}
+.why{
+  margin:0 auto;border:1px solid var(--line);background:var(--chip);color:var(--ink-soft);
+  border-radius:99px;padding:.28rem .75rem;font:800 .72rem 'Nunito';cursor:pointer;flex:0 0 auto;
+}
+.score{margin-left:0}
+.wOverlay{position:fixed;inset:0;height:100vh;height:100dvh;background:rgba(20,26,22,.5);z-index:2500;display:flex;
+  align-items:center;justify-content:center;padding:1rem;overscroll-behavior:contain}
+.wOverlay[hidden]{display:none}
+.wPanel{
+  background:var(--surface);border:1px solid var(--line);border-radius:1.2rem;
+  box-shadow:var(--shadow);max-width:32rem;max-height:88vh;max-height:88dvh;overflow-y:auto;
+  padding:1.5rem 1.5rem 1.2rem;position:relative;overscroll-behavior:contain;
+}
+.wPanel h2{font-family:'Fredoka';font-weight:600;font-size:1.45rem;line-height:1.15;
+  text-wrap:balance;margin-bottom:.7rem}
+.wPanel h2 em{font-style:normal;color:var(--accent)}
+.wPanel p{font-size:.92rem;line-height:1.55;margin-bottom:.7rem;max-width:60ch}
+.wPanel ul{margin:0 0 .7rem 1.1rem;font-size:.92rem;line-height:1.55}
+.wPanel li{margin-bottom:.35rem}
+.wPanel li b{font-weight:800}
+.wPanel .klein{font-size:.76rem;color:var(--ink-soft)}
+.wPanel .k{display:inline-block;border:1px solid var(--line);border-radius:.4rem;
+  padding:0 .3rem;background:var(--bg);font-weight:800;white-space:nowrap}
+.wmeer{border-top:1px solid var(--line);padding:.5rem 0;font-size:.92rem}
+.wmeer summary{cursor:pointer;font:600 .98rem 'Fredoka';padding:.25rem 0;list-style-position:inside}
+.wmeer>*:not(summary){margin-top:.5rem}
+.wmeer .legenda{margin-top:.6rem}
+.stapjes.kort li{margin-bottom:.45rem}
+.wlijst{margin:0 0 .9rem;font-size:.88rem}
+.wlijst:not(.wmeer) summary{cursor:pointer;font-weight:800;color:var(--accent);padding:.35rem 0}
+.wlijst h4{font:600 .95rem 'Fredoka';margin:.7rem 0 .25rem}
+.wlijst h4 span{color:var(--ink-soft);font:400 .8rem 'Nunito'}
+.wlijst ul{list-style:none;margin:0;padding:0;columns:2;column-gap:1rem}
+.wlijst li{margin:0 0 .15rem;break-inside:avoid;line-height:1.4}
+.wlijst a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.wPanel ol.stapjes{margin:0 0 .7rem 1.15rem;font-size:.92rem;line-height:1.55}
+.wPanel ol.stapjes li{margin-bottom:.3rem}
+.wGo{
+  display:block;width:100%;border:0;border-radius:.9rem;padding:.75rem;margin-top:.9rem;
+  background:var(--accent);color:var(--accent-ink);font:800 1rem 'Nunito';cursor:pointer;
+}
+#wGo{position:sticky;bottom:0;box-shadow:0 0 0 .5rem var(--surface),0 -12px 14px -2px var(--surface)}
+.wPanel .x{position:sticky;top:0;float:right;margin:-.9rem -.9rem 0 0;border:0;background:var(--surface);
+  color:var(--ink-soft);font-size:1.15rem;cursor:pointer;padding:.3rem .55rem;border-radius:99px;z-index:1;line-height:1}
+.wShare{
+  display:block;width:100%;border:1px solid var(--line);border-radius:.9rem;padding:.65rem;
+  margin-top:.5rem;background:none;color:var(--ink);font:800 .92rem 'Nunito';cursor:pointer;
+}
+.famcode{
+  font:600 1.5rem 'Fredoka';letter-spacing:.06em;text-align:center;
+  background:var(--bg);border:2px dashed var(--line);border-radius:.9rem;
+  padding:.8rem .6rem;margin:.6rem 0;user-select:all;overflow-wrap:anywhere;
+}
+#fIn{text-transform:uppercase}
+/*STEUN*/.steunk{position:absolute;left:50%;bottom:5.5rem;transform:translateX(-50%);width:min(92%,24rem);background:var(--surface);border:2px solid var(--accent);border-radius:1.1rem;box-shadow:var(--shadow);padding:1rem 1.1rem;z-index:1600;animation:steunin .35s ease-out}
+.steunk b{display:block;font:600 1.05rem 'Fredoka';margin-bottom:.3rem;padding-right:1.5rem}
+.steunk p{font-size:.88rem;color:var(--ink-soft);margin-bottom:.7rem}
+.steunk .kind{color:var(--ink);font-size:.95rem;font-weight:700}
+.steunk .ouder{font-size:.82rem;color:var(--ink-soft);border-top:1px dashed var(--line);padding-top:.5rem;margin-top:.5rem}
+.steunk .ouder b{display:inline;font:800 .82rem 'Nunito';margin:0;padding:0}
+.steunk .ja{border:0;cursor:pointer}
+.steunk .steunlink{color:var(--ink-soft);font-weight:800}
+.steunk .kn{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.steunk .ja{background:var(--accent);color:#fff;text-decoration:none;font:800 .9rem 'Nunito';padding:.55rem .95rem;border-radius:.8rem}
+.steunk .nee{border:0;background:none;color:var(--ink-soft);font:800 .85rem 'Nunito';cursor:pointer;padding:.5rem .4rem}
+.steunk .x{position:absolute;top:.5rem;right:.6rem;border:0;background:none;color:var(--ink-soft);font-size:1rem;cursor:pointer}
+@keyframes steunin{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+/*/STEUN*/
+/*PUSH*/.pushk{position:absolute;left:50%;bottom:5.5rem;transform:translateX(-50%);width:min(92%,24rem);background:var(--surface);border:2px solid var(--done);border-radius:1.1rem;box-shadow:var(--shadow);padding:1rem 1.1rem;z-index:1600}
+.pushk>b{display:block;font:600 1.05rem 'Fredoka';margin-bottom:.3rem;padding-right:1.5rem}
+.pushk p{font-size:.88rem;color:var(--ink-soft);margin-bottom:.6rem}
+.pushk p b{color:var(--ink);font-weight:800}
+.pushk .klein{font-size:.78rem}
+.pushk .kn{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.pushk .ja{border:0;cursor:pointer;background:var(--done);color:#fff;font:800 .9rem 'Nunito';padding:.55rem .95rem;border-radius:.8rem}
+.pushk .nee{border:0;background:none;color:var(--ink-soft);font:800 .85rem 'Nunito';cursor:pointer;padding:.5rem .4rem}
+.pushk .x{position:absolute;top:.5rem;right:.6rem;border:0;background:none;color:var(--ink-soft);font-size:1rem;cursor:pointer}
+.pushKnop{border:0;cursor:pointer;background:var(--done);color:#fff;font:800 .9rem 'Nunito';padding:.55rem .95rem;border-radius:.8rem;margin:.1rem 0 .55rem}
+.pushKnop:disabled{opacity:.6}
+/*PUSH2*/.pushKnop[data-actie=uit]{background:#FBEDE8;color:#B3391B;border:2px solid #E4A08E;padding:calc(.55rem - 2px) calc(.95rem - 2px)}
+.pushTop button{color:#B3391B}/*/PUSH2*/
+.pushHulp{display:flex;gap:.45rem;align-items:flex-start;font-size:.84rem;margin-bottom:.4rem;cursor:pointer}
+.pushHulp[hidden]{display:none}
+.pushHulp input{margin-top:.28rem;accent-color:var(--done)}
+/*PUSH2*/.pushTop{display:flex;align-items:center;justify-content:space-between;gap:.5rem;background:#E6F2EA;border:1px solid #BFDCC9;border-radius:.8rem;padding:.45rem .7rem;margin:0 2.2rem .8rem 0;font:700 .85rem/1.3 'Nunito';color:var(--ink)}
+.pushTop button{border:0;background:none;color:#2B6B49;font:800 .85rem 'Nunito';text-decoration:underline;text-underline-offset:.15em;cursor:pointer;padding:.2rem 0}
+.pushBar{position:absolute;left:50%;bottom:5.5rem;transform:translateX(-50%);width:min(92%,24rem);background:var(--surface);border:2px solid var(--done);border-radius:1rem;box-shadow:var(--shadow);padding:.6rem .7rem .6rem .9rem;z-index:1550;display:flex;align-items:center;gap:.6rem;font:700 .88rem 'Nunito';animation:steunin .3s ease-out}
+.pushBar span{flex:1}
+.pushBar .beheer{border:0;cursor:pointer;background:var(--done);color:#fff;font:800 .85rem 'Nunito';padding:.45rem .8rem;border-radius:.7rem}
+.pushBar .x{border:0;background:none;color:var(--ink-soft);font-size:1rem;cursor:pointer;padding:.3rem}/*/PUSH2*//*/PUSH*/
+.toast{
+  position:absolute;left:50%;top:3.4rem;transform:translateX(-50%);
+  background:var(--ink);color:var(--bg);border-radius:99px;padding:.6rem 1.2rem;
+  font:800 .9rem 'Nunito';box-shadow:var(--shadow);z-index:1200;white-space:nowrap;
+  animation:toastin .3s cubic-bezier(.2,.9,.25,1);
+}
+@keyframes toastin{from{opacity:0;transform:translate(-50%,-.6rem)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion: reduce){.toast{animation:none}}
+.busy{opacity:.55;pointer-events:none}
+footer{
+  flex:0 0 auto;background:var(--surface);border-top:1px solid var(--line);
+  padding:.5rem 1rem;font-size:.68rem;color:var(--ink-soft);
+  display:flex;align-items:center;gap:.8rem;flex-wrap:wrap
+}
+footer .vtekst{flex:1 1 12rem;text-align:right;line-height:1.5}
+footer a{color:inherit}
+@media (max-width:560px){
+  .logo{font-size:.95rem}
+  footer .vtekst{text-align:left;flex-basis:100%}
+  .logo .mrk{width:1.35rem;height:1.35rem}
+  h1{font-size:1.15rem}
+
+  .wOverlay{padding:.5rem;align-items:flex-end}
+  .wPanel{max-height:92vh;max-height:92dvh;width:100%;padding:1.2rem 1.1rem 1rem}
+  .wPanel .x{margin:-.6rem -.5rem 0 0}
+  h1{font-size:1.05rem}
+  .score b{font-size:1.15rem}
+  .card{left:0;bottom:0;width:100%;max-height:72%;border-radius:1.1rem 1.1rem 0 0;
+    transform:translate(0,130%);padding-bottom:max(.9rem,env(safe-area-inset-bottom))}
+  .card.open{transform:none}
+  .acts{gap:.45rem}
+  .been{flex:1 1 auto;min-width:0;padding-left:.6rem;padding-right:.6rem}
+  .nav{padding-left:.65rem;padding-right:.65rem}
+}
+</style>
+
+<header>
+  <div class="hrow">
+    <a class="terug" href="/" aria-label="Terug naar de startpagina">‹</a>
+    <h1>__PLAATS__<small>vind ze allemaal</small></h1>
+    <button class="why" id="whyBtn">Uitleg</button>
+    <div class="score"><b id="score">0/__COUNT__</b><span>gevonden</span><em id="punten"></em></div>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+</header>
+<nav class="chips" id="chips" aria-label="Wijken"></nav>
+<button class="hotbar" id="hotbar" hidden></button>
+<main>
+  <div id="map" role="application" aria-label="Kaart van __PLAATS__ met speeltuinen"></div>
+  <div class="hint" id="hint">Tik op een stip en vink af waar je al was</div>
+  <div class="zoom">
+    <button id="zin" aria-label="Inzoomen">+</button>
+    <button id="zout" aria-label="Uitzoomen">−</button>
+    <button id="zfit" aria-label="Hele kaart" style="font-size:.85rem">⌂</button>
+    <button id="zloc" aria-label="Mijn locatie" style="font-size:.95rem">📍</button>
+    <button id="zfam" aria-label="Gezinscode" style="font-size:.95rem">👪</button>
+    <button id="zvoor" aria-label="Speeltuin ontbreekt?" title="Speeltuin ontbreekt?" style="font-size:1.1rem;font-weight:800">+</button>
+  </div>
+  <div class="voorbar" id="voorbar" hidden><b>Speeltuin ontbreekt?</b> Tik op de kaart op de plek waar hij staat. <button id="voorstop">Annuleren</button></div>
+  <button class="near" id="near" hidden></button>
+  <div class="card" id="card">
+    <button class="x" id="cx" aria-label="Sluiten">✕</button>
+    <div class="wk" id="cw"></div>
+    <h2 id="cs"></h2>
+    <div class="gem" id="ssum" hidden></div>
+    <div class="acts">
+      <button class="been" id="cb"></button>
+      <!--WIL--><button class="nav wil" id="cwil" aria-pressed="false">☆ Hier wil ik heen</button><!--/WIL-->
+      <a class="nav" id="cnav" target="_blank" rel="noopener">🧭 Route</a>
+      <button class="nav" id="cshare" aria-label="Deel deze speeltuin">↗ Deel</button>
+    </div>
+    <div class="rate" id="cr" hidden>
+      <h3>Hoe leuk vond je kind het?</h3>
+      <div class="rtrack" role="radiogroup" aria-label="Schuif of tik: 1 tot 5">
+        <button data-r="1" aria-label="Niet leuk">😕</button>
+        <button data-r="2" aria-label="Ging wel">😐</button>
+        <button data-r="3" aria-label="Leuk">🙂</button>
+        <button data-r="4" aria-label="Heel leuk">😃</button>
+        <button data-r="5" aria-label="Super">😍</button>
+      </div>
+      <div class="rname" id="rname">Schuif of tik op een gezichtje.</div>
+    </div>
+    <div class="sec" id="secW" hidden>
+      <h3>Voor welke leeftijd?</h3>
+      <div class="wsum" id="wsum"></div>
+      <div id="wchips">
+        <div class="wgroep">Leeftijd <small>(meer dan één mag)</small></div>
+        <div class="wchips" aria-label="Voor welke leeftijd is deze speeltuin geschikt?">
+          <button data-w="a0">👶 0 tot 2</button>
+          <button data-w="a2">🧒 2 tot 5</button>
+          <button data-w="a6">🧑 6 plus</button>
+        </div>
+        <div class="wgroep">Wat is er? <small>(tik alles aan wat past)</small></div>
+        <div class="wchips" aria-label="Wat is er op deze speeltuin?">
+          <button data-w="bs">Babyschommel</button>
+          <button data-w="kb">🪢 Kabelbaan</button>
+          <button data-w="zb">🏖️ Zandbak</button>
+          <button data-w="wa">💧 Water</button>
+          <button data-w="sc">🌤️ Schaduw</button>
+          <!--BANKJE--><button data-w="bk">🪑 Bankje</button><!--/BANKJE-->
+          <button data-w="sb">🌳 Speelbos</button>
+        </div>
+      </div>
+    </div>
+    <div class="sec" id="secF" hidden>
+      <h3>Foto's</h3>
+      <p class="fhint">Alleen de speeltuin op de foto, geen mensen erop a.u.b. 🙏 Je foto is voor alle ouders te zien en helpt ook de kaart beter maken. Meer in de <a href="/privacy/" target="_blank" rel="noopener">privacyverklaring</a>.</p>
+      <div class="fotos" id="fotos"></div>
+    </div>
+    <div class="sec" id="secN" hidden>
+      <h3>Opmerkingen</h3>
+      <div class="notes" id="notes"></div>
+      <div class="nrow">
+        <input id="ntext" placeholder="Bijv. de schommel is kapot" maxlength="200" aria-label="Opmerking">
+        <button id="nadd">Plaats</button>
+      </div>
+    </div>
+    <div class="sec" id="secV" hidden>
+      <h3>Nieuwe speeltuin voorstellen</h3>
+      <p class="fhint">Dank! Een foto is nodig, dan kunnen we hem controleren.</p>
+      <div class="nrow"><input id="vstraat" placeholder="Straat of naam van de speeltuin" maxlength="60" aria-label="Straat"></div>
+      <div class="nrow" style="margin-top:.4rem"><button id="vfoto" type="button" style="font:800 .85rem 'Nunito';padding:.5rem .8rem;border-radius:.7rem;border:1.5px dashed var(--line);background:var(--bg);color:var(--ink);cursor:pointer">📷 Foto erbij</button><span class="fhint" id="vfotoOk"></span></div>
+      <div class="nrow" style="margin-top:.5rem"><button id="vstuur">Voorstel versturen</button></div>
+      <p class="fhint" style="margin-top:.4rem">Na goedkeuring staat hij voor iedereen op de kaart. Voor jou staat hij er nu al, in het grijs.</p>
+    </div>
+    <div class="dbmsg" id="dbmsg" hidden></div>
+    <input type="file" id="fpick" accept="image/*" hidden>
+  </div>
+</main>
+<footer><a class="logo" href="/" aria-label="Naar de startpagina van Speeltuinjacht"><svg class="mrk" viewBox="41 85 430 430" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M130.000 232.000a126.000 126.000 0 1 1 252.000 0c0 37.800 -21.420 75.600 -65.520 128.520L256.000 490.300l-60.480 -129.780C151.420 307.600 130.000 269.800 130.000 232.000z" fill="#E4572E" stroke="#FBFCF9" stroke-width="25.20" stroke-linejoin="round"/><circle cx="215.17" cy="197.00" r="15.75" fill="#FBFCF9"/><circle cx="296.83" cy="197.00" r="15.75" fill="#FBFCF9"/><path d="M202.33 258.83C217.50 283.33 236.17 293.83 256.00 293.83S294.50 283.33 309.67 258.83" fill="none" stroke="#FBFCF9" stroke-width="26.83" stroke-linecap="round"/></svg><span>Speeltuin<em>jacht</em></span></a><span class="vtekst">__COUNT__ speelplekken · data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers (<a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>) · <a href="/over/">over</a> · <a href="/steun/">steun het project</a> · <a href="/privacy/">privacy</a></span></footer>
+
+<div class="wOverlay" id="fOverlay" hidden>
+  <div class="wPanel" role="dialog" aria-label="Gezinscode">
+    <button class="x" id="fx" aria-label="Sluiten">✕</button>
+    <h2>Samen jagen met een <em>gezinscode</em></h2>
+    <div id="fUit">
+      <p>Koppel de telefoons van je gezin, dan delen jullie dezelfde voortgang:
+      wat de één afvinkt, ziet de ander ook. Je hebt geen account nodig
+      en er staan geen namen bij, alleen de code.</p>
+      <button class="wGo" id="fMaak">Maak een gezinscode</button>
+      <p class="klein" style="margin-top:.9rem"><b>Heb je al een code</b> van een gezinslid? Vul hem hier in:</p>
+      <div class="nrow">
+        <input id="fIn" placeholder="BIJV. VOS-PANDA-UIL-73" maxlength="40" aria-label="Gezinscode">
+        <button id="fKoppel">Koppel</button>
+      </div>
+      <p class="klein" id="fMsg"></p>
+    </div>
+    <div id="fAan" hidden>
+      <p>Jullie gezinscode:</p>
+      <div class="famcode" id="fCode"></div>
+      <p class="klein">Voer deze code in op de andere telefoons van je gezin
+      (via de 👪-knop op de kaart). De voortgang wordt dan op alle gekoppelde
+      toestellen en voor alle plaatsen gedeeld.</p>
+      <button class="wShare" id="fDeel">📤 Deel de code</button>
+      <button class="wShare" id="fLos">Dit toestel ontkoppelen</button>
+    </div>
+  </div>
+</div>
+
+<div class="wOverlay" id="wOverlay" hidden>
+  <div class="wPanel" role="dialog" aria-label="Uitleg over Speeltuinjacht">
+    <button class="x" id="wx" aria-label="Sluiten">✕</button>
+    <!--UITLEG1-->
+    <h2>__PLAATS__ heeft <em>__COUNT__ speeltuinen</em>. Hoeveel kent jouw kind er?</h2>
+    <p>Dit begon op een gewone zaterdag, op de fiets door onze eigen woonplaats. Onderweg doken er
+    steeds speeltuinen op waarvan wij niet eens wisten dat ze bestonden. Terwijl we
+    normaal altijd naar datzelfde ene plekje gaan. Dat gold vast niet alleen voor ons,
+    dacht deze vader. En zo ontstond dit idee.</p>
+    <p>Speeltuinjacht draait het om: niet zoeken naar een speeltuin, maar ze
+    <b>verzamelen</b>. Alle __COUNT__ speelplekken van __PLAATS__ staan op deze kaart.
+    Vink af waar je bent geweest, laat je kind een cijfer van 1 tot 5 geven en maak wijk voor
+    wijk compleet.</p>
+    <ul>
+      <li><b>Meer buitenspelen.</b> Elke stip die je kind wil "vangen" is een reden
+      om samen naar buiten te gaan. Als dit kinderen meer laat bewegen, is het al geslaagd.</li>
+      <li><b>Verder dan je eigen straat.</b> De volgende speeltuin is een fietsritje
+      verderop. Zo wordt een middagje spelen vanzelf een expeditie door heel __PLAATS__.</li>
+      <li><b>Samen houden we het leuk.</b> Zet er een foto bij voor wie er nog niet
+      was (zonder mensen erop), of een opmerking als er iets kapot is. Daar heeft de volgende ouder wat aan.</li>
+      <li><b>Gratis en privé.</b> Geen account, geen volgsystemen. Jouw voortgang
+      staat alleen op je eigen toestel.</li>
+    </ul>
+    <h3 class="wkop">Waar sta ik, en welke mis ik nog?</h3>
+    <p>Tik rechts op de kaart op <span class="k">📍</span>. Je telefoon vraagt één keer om je locatie.
+    Daarna verschijnt onderaan een balk: <b>Dichtstbij (nog niet geweest)</b>, met de naam en hoe ver
+    het is. Tik erop en de kaart laat jou en die speeltuin samen zien.</p>
+    <p class="klein">Handig onderweg: je fietst ergens en ziet meteen welke speeltuin je nog mist en
+    hoe ver het is. Tik je op een stip, dan brengt <span class="k">🧭 Route</span> je er met je eigen
+    kaart-app naartoe. Je locatie blijft op je toestel; wij krijgen hem niet te zien.</p>
+
+    <h3 class="wkop">Zo lees je de kaart</h3>
+    <ul class="legenda">
+      <li><i class="lg"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="9" r="1.3" fill="#fff" stroke="none"/><circle cx="15.5" cy="9" r="1.3" fill="#fff" stroke="none"/><path d="M7.5 14.5c1.2 1.8 2.7 2.7 4.5 2.7s3.3-.9 4.5-2.7"/></svg></i><span><b>Speeltuin.</b> Nog te ontdekken.</span></li>
+      <li><i class="lg v">✓</i><span><b>Geweest.</b> Afgevinkt, telt mee voor je wijk.</span></li>
+      <li><i class="lg b"><img class="tw" src="/iconen/tw/1f333.svg" width="13" height="13" alt=""></i><span><b>Speelbos.</b> Natuurspeelplek met hutten, boomstammen en modder.</span></li>
+      <li><i class="lg wp"><img class="tw" src="/iconen/tw/1f4a7.svg" width="13" height="13" alt=""></i><span><b>Waterpret.</b> Speelfontein of bedriegertjes. Los van de speeltuinen, telt niet mee voor de wijken.</span></li>
+      <li><i class="lg pt"><img class="tw" src="/iconen/tw/1f6f4.svg" width="13" height="13" alt=""></i><span><b>Pumptrack.</b> Baan met bulten en bochten voor fiets of step. Telt ook niet mee voor de wijken.</span></li>
+      <li><i class="lg sk"><img class="tw" src="/iconen/tw/1f6f9.svg" width="13" height="13" alt=""></i><span><b>Skatebaan.</b> Voor skateboard, step en skates. Telt ook niet mee voor de wijken.</span></li>
+      <li><i class="lg tv"><img class="tw" src="/iconen/tw/26bd.svg" width="13" height="13" alt=""></i><span><b>Trapveldje.</b> Openbaar veldje of pannakooi. Telt ook niet mee voor de wijken.</span></li>
+      <li><i class="lg bb"><img class="tw" src="/iconen/tw/1f3c0.svg" width="13" height="13" alt=""></i><span><b>Basketbal.</b> Openbaar pleintje met een basket. Telt ook niet mee voor de wijken.</span></li>
+      <li><i class="lg di"><img class="tw" src="/iconen/tw/1f410.svg" width="13" height="13" alt=""></i><span><b>Dieren.</b> Kinderboerderij, hertenkamp of dierenweide.</span></li>
+      <li><i class="lg zw"><img class="tw" src="/iconen/tw/1f4a6.svg" width="13" height="13" alt=""></i><span><b>Zwemplek.</b> Officieel zwemwater of strandje.</span></li>
+    </ul>
+    <h3 class="wkop">Staat er een speeltuin niet op?</h3>
+    <p>Dat kan: de kaart komt uit OpenStreetMap en die is niet overal compleet. Zo voeg je hem toe:</p>
+    <ol class="stapjes">
+      <li>Tik rechts op de kaart op <span class="k">+</span>.</li>
+      <li>Tik op de plek waar de speeltuin staat.</li>
+      <li>Vul de straat of de naam in en maak een foto van de speeltuin. Die foto is nodig, zo weten we zeker dat hij bestaat. Zet er geen mensen op.</li>
+    </ol>
+    <p>Je voorstel staat er meteen als grijze <b>?</b>-pin. Andere ouders die er langskomen zien hem ook
+    en kunnen <b>Ja</b> of <b>Nee</b> antwoorden op de vraag of hij klopt. Na één bevestiging keuren wij
+    hem goed en wordt het een gewone speeltuin op de kaart.</p>
+    <p class="klein">Daarna zetten we hem ook in <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a>,
+    de vrije wereldkaart waar wij onze speeltuinen vandaan halen. Zo heeft niet alleen Speeltuinjacht er
+    iets aan, maar iedereen die die kaart gebruikt.</p>
+
+    <h3 class="wkop">Foto's: alleen de speeltuin</h3>
+    <p>Een foto helpt de volgende ouder enorm: je ziet meteen wat er staat en of het iets voor jouw kind is.
+    Eén regel: <b>zet er geen mensen op</b>, ook je eigen kind niet.</p>
+    <p class="klein">Foto's waar mensen op staan halen we weg, ook als niemand erom vraagt. Staat er toch
+    iets op dat weg moet? Mail <a href="mailto:hallo@speeltuinjacht.nl">hallo@speeltuinjacht.nl</a>,
+    meestal is het dezelfde dag verwijderd.</p>
+
+    <h3 class="wkop">Deel het met andere ouders</h3>
+    <p>Hoe meer gezinnen meedoen, hoe beter de kaart wordt: meer foto's, meer tips over leeftijd en
+    schaduw, en meer speeltuinen die anders op geen enkele kaart staan.</p>
+    <p class="klein">Deel de hele kaart met de knop hieronder, of één speeltuin met
+    <span class="k">↗ Deel</span> als je erop hebt getikt. Staat de woonplaats van een vriend nog niet
+    open? Laat hem zijn plaats intypen op de startpagina, dan gaat die meteen open.</p>
+
+    <!--PUSH--><h3 class="wkop">Seintje bij speelweer</h3>
+    <p>Wil je een melding als het droog en lekker weer is om te spelen? Dan krijg je hooguit één keer per week een seintje,
+    op zaterdag, zondag of woensdagmiddag, met de speeltuinen in __PLAATS__ die jullie nog missen.</p>
+    <button class="pushKnop" id="pushKnop" type="button">Seintje aanzetten</button>
+    <label class="pushHulp" id="pushHulpRij"><input type="checkbox" id="pushHulp"> <span>Ook een seintje als een andere ouder vraagt of een nieuwe speeltuin klopt</span></label>
+    <p class="klein" id="pushUitleg"></p>
+<!--/PUSH-->
+    <h3 class="wkop">Punten</h3>
+    <p class="klein" style="margin-top:.2rem"><b>10 punten</b> per afgevinkte speeltuin, <b>50 extra</b> per complete wijk.
+    Vanaf 100 ben je <b>Ontdekker</b>, vanaf 300 <b>Speeltuinbaas</b>, en wie alles vindt is <b>Speeltuinkampioen</b>.
+    Bij elke speeltuin kun je aantikken voor welke leeftijd hij is (meer dan één mag) en of er een kabelbaan, zandbak, water, schaduw of een bankje is; zo helpen ouders elkaar.</p>
+    <p class="klein">Vragen, ideeën of ontbreekt er een speeltuin? Mail ons op <a href="mailto:hallo@speeltuinjacht.nl">hallo@speeltuinjacht.nl</a>. Wat we wel en niet bewaren staat in de <a href="/privacy/">privacyverklaring</a>.</p>
+    <p class="klein">Speeltuinjacht begon in Meppel en staat inmiddels in tientallen plaatsen. Is een speeltuin kapot, weggehaald of nieuw? Meld het hier,
+    dan blijft de kaart actueel voor alle gezinnen. De speeltuinen zelf zijn van de gemeente; die gaat over onderhoud en veiligheid.
+    Meer over het waarom en hoe je kunt <a href="/steun/">meehelpen</a>.</p>
+    <h3 class="wkop">Alle __COUNT__ speeltuinen in __PLAATS__, per wijk</h3>
+    <p class="klein" style="margin-top:.2rem">Tik op een straat en de kaart springt ernaartoe.</p>
+    <details class="wlijst"><summary>Bekijk de lijst</summary>__LIJST__</details>
+    <!--/UITLEG1-->
+    <!--UITLEG2-->
+    <!--PUSH--><!--PUSH2--><p class="pushTop" id="pushTop" hidden><span>🔔 <span id="pushTopTekst">Seintje staat aan</span></span><button type="button" id="pushTopUit">Uitzetten</button></p><!--/PUSH2--><!--/PUSH-->
+    <h2>__PLAATS__ heeft <em>__COUNT__ speeltuinen</em>. Hoeveel kent jouw kind er?</h2>
+    <p>Ga samen op jacht. Vink af waar jullie waren en laat je kind een cijfer geven.
+    Wijk voor wijk compleet, met een medaille per wijk.</p>
+    <ol class="stapjes kort">
+      <li><b>Kies een stip</b> op de kaart, of tik op <span class="k">📍</span> voor de dichtstbijzijnde die jullie nog missen.</li>
+      <li><b>Geweest?</b> Tik op een gezichtje. Dat vinkt af en is meteen het cijfer van je kind.</li>
+      <li><b>Verzamel punten:</b> 10 per speeltuin, 50 extra per complete wijk.</li>
+    </ol>
+    <p class="klein">Gratis, zonder account. Je voortgang blijft op je eigen toestel.</p>
+
+    <details class="wmeer"><summary>Zo lees je de kaart</summary>
+    <ul class="legenda">
+      <li><i class="lg"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="9" r="1.3" fill="#fff" stroke="none"/><circle cx="15.5" cy="9" r="1.3" fill="#fff" stroke="none"/><path d="M7.5 14.5c1.2 1.8 2.7 2.7 4.5 2.7s3.3-.9 4.5-2.7"/></svg></i><span><b>Speeltuin.</b> Nog te ontdekken.</span></li>
+      <li><i class="lg v">✓</i><span><b>Geweest.</b> Afgevinkt, telt mee voor je wijk.</span></li>
+      <li><i class="lg b"><img class="tw" src="/iconen/tw/1f333.svg" width="13" height="13" alt=""></i><span><b>Speelbos.</b> Natuurspeelplek met hutten, boomstammen en modder.</span></li>
+      <li><i class="lg wp"><img class="tw" src="/iconen/tw/1f4a7.svg" width="13" height="13" alt=""></i><span><b>Waterpret.</b> Speelfontein of bedriegertjes. Los van de speeltuinen, telt niet mee voor de wijken.</span></li>
+      <li><i class="lg pt"><img class="tw" src="/iconen/tw/1f6f4.svg" width="13" height="13" alt=""></i><span><b>Pumptrack.</b> Baan met bulten en bochten voor fiets of step. Telt ook niet mee voor de wijken.</span></li>
+      <li><i class="lg sk"><img class="tw" src="/iconen/tw/1f6f9.svg" width="13" height="13" alt=""></i><span><b>Skatebaan.</b> Voor skateboard, step en skates. Telt ook niet mee voor de wijken.</span></li>
+      <li><i class="lg tv"><img class="tw" src="/iconen/tw/26bd.svg" width="13" height="13" alt=""></i><span><b>Trapveldje.</b> Openbaar veldje of pannakooi. Telt ook niet mee voor de wijken.</span></li>
+      <li><i class="lg bb"><img class="tw" src="/iconen/tw/1f3c0.svg" width="13" height="13" alt=""></i><span><b>Basketbal.</b> Openbaar pleintje met een basket. Telt ook niet mee voor de wijken.</span></li>
+      <li><i class="lg di"><img class="tw" src="/iconen/tw/1f410.svg" width="13" height="13" alt=""></i><span><b>Dieren.</b> Kinderboerderij, hertenkamp of dierenweide.</span></li>
+      <li><i class="lg zw"><img class="tw" src="/iconen/tw/1f4a6.svg" width="13" height="13" alt=""></i><span><b>Zwemplek.</b> Officieel zwemwater of strandje.</span></li>
+    </ul>
+    </details>
+    <details class="wmeer"><summary>Speeltuin ontbreekt, of iets kapot?</summary>
+      <p>Tik rechts op <span class="k">+</span>, tik op de plek en maak een foto van de speeltuin. Na één bevestiging van een andere ouder staat hij op de kaart, en daarna ook in OpenStreetMap.<!--VOORSTEL2--> Ken je een ouder die de speeltuin kent? Tik op de grijze <b>?</b>-pin en deel de plek, dan bevestigt die met één tik.<!--/VOORSTEL2--></p>
+      <p>Iets kapot of een tip? Tik op de speeltuin en zet er een opmerking of foto bij. Eén regel: <b>geen mensen op de foto</b>, ook je eigen kind niet.</p>
+    </details>
+    <details class="wmeer"><summary>Samen met je gezin, en delen</summary>
+      <p>Met een gezinscode (de <span class="k">👪</span>-knop) delen jullie dezelfde voortgang op meerdere telefoons.</p>
+      <p>Deel de kaart met andere ouders via de knop onder de kaart, of één speeltuin met <span class="k">↗ Deel</span>. Hoe meer gezinnen meedoen, hoe beter de kaart wordt.</p>
+    </details>
+    <!--PUSH--><details class="wmeer"><summary>Seintje bij speelweer</summary>
+    <p>Wil je een melding als het droog en lekker weer is om te spelen? Dan krijg je hooguit één keer per week een seintje,
+    op zaterdag, zondag of woensdagmiddag, met de speeltuinen in __PLAATS__ die jullie nog missen.</p>
+    <button class="pushKnop" id="pushKnop" type="button">Seintje aanzetten</button>
+    <label class="pushHulp" id="pushHulpRij"><input type="checkbox" id="pushHulp"> <span>Ook een seintje als een andere ouder vraagt of een nieuwe speeltuin klopt</span></label>
+    <p class="klein" id="pushUitleg"></p>
+    </details><!--/PUSH-->
+    <details class="wmeer wlijst"><summary>Alle __COUNT__ speeltuinen in __PLAATS__, per wijk</summary>__LIJST__</details>
+    <p class="klein" style="margin-top:.8rem">Is een speeltuin kapot, weggehaald of nieuw? Meld het hier, dan blijft de kaart actueel voor alle gezinnen.
+    De speeltuinen zelf zijn van de gemeente; die gaat over onderhoud en veiligheid.</p>
+    <p class="klein">Vragen of ideeën? <a href="mailto:hallo@speeltuinjacht.nl">hallo@speeltuinjacht.nl</a>. Zie ook <a href="/privacy/">privacy</a> en <a href="/steun/">meehelpen</a>.</p>
+    <!--/UITLEG2-->
+    <button class="wGo" id="wGo">Start de jacht</button>
+    <button class="wShare" id="wShare">📤 Deel deze kaart</button>
+  </div>
+</div>
+
+<script>
+const P=__DATA__;
+const DEMO=__DEMO__, SHARE='__SHAREURL__', API='__API__', SLUG='__SLUG__';
+// KAART2 (proef 10 sep 2026): cijfer en leeftijdsblok al zichtbaar vóór het afvinken; een tik op een gezichtje vinkt meteen af
+const KAART2=__KAART2__;
+const map=L.map('map',{zoomControl:false});
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  maxZoom:19,
+  attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+}).addTo(map);
+const BOUNDS=L.latLngBounds(P.map(p=>[p.lat,p.lon]));
+function fitAll(){map.fitBounds(BOUNDS,{padding:[30,30]})}
+
+// Uitgezoomd zie je de speeltuinen van de andere deelnemende plaatsen als oranje stipjes.
+// De rest van Nederland blijft bewust weg (Mario, 3 sep 2026).
+const NLLaag=L.Layer.extend({
+  onAdd(m){this._m=m;this._c=L.DomUtil.create('canvas','nllaag');this._c.style.pointerEvents='none';
+    m.getPanes().overlayPane.appendChild(this._c);m.on('moveend zoomend resize',this._draw,this);this._laad();},
+  onRemove(m){L.DomUtil.remove(this._c);m.off('moveend zoomend resize',this._draw,this)},
+  async _laad(){
+    try{
+      const [b,meta]=await Promise.all([fetch('/nl_punten.bin').then(r=>r.arrayBuffer()),fetch('/nl_live.json').then(r=>r.json())]);
+      const u=new Uint16Array(b), n=u.length/2, [la0,la1,lo0,lo1]=meta.bbox;
+      this._lat=new Float32Array(n); this._lon=new Float32Array(n); this._live=new Uint8Array(n);
+      for(let i=0;i<n;i++){this._lat[i]=la0+u[i*2]/65535*(la1-la0);this._lon[i]=lo0+u[i*2+1]/65535*(lo1-lo0)}
+      for(const [slug,ids] of Object.entries(meta.live||{}))for(const i of ids)this._live[i]=slug===SLUG?2:1;  // 2 = eigen plaats (heeft al pins)
+      this._draw();
+    }catch(e){}
+  },
+  _draw(){
+    const m=this._m, c=this._c; if(!this._lat)return;
+    const z=m.getZoom();
+    if(z>13){c.style.display='none';return} c.style.display='';
+    const size=m.getSize(), dpr=Math.min(2,devicePixelRatio||1);
+    L.DomUtil.setPosition(c,m.containerPointToLayerPoint([0,0]));
+    c.width=size.x*dpr;c.height=size.y*dpr;c.style.width=size.x+'px';c.style.height=size.y+'px';
+    const ctx=c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height);
+    const b=m.getBounds().pad(0.1), s=b.getSouth(),no=b.getNorth(),w=b.getWest(),e=b.getEast();
+    const r=(z<=8?1.4:z<=10?2:z<=12?2.6:3.2)*dpr;
+    ctx.fillStyle='rgba(228,87,46,.70)';
+    {
+      for(let i=0;i<this._lat.length;i++){
+        if(this._live[i]!==1)continue;   // alleen andere deelnemende plaatsen
+        const la=this._lat[i],lo=this._lon[i]; if(la<s||la>no||lo<w||lo>e)continue;
+        const p=m.latLngToContainerPoint([la,lo]);
+        ctx.beginPath();ctx.arc(p.x*dpr,p.y*dpr,r,0,6.2832);ctx.fill();
+      }
+    }
+  }
+});
+map.addLayer(new NLLaag());
+// testmodus: met ?test=1 telt dit toestel niet meer mee, met ?test=0 weer wel.
+// Alleen een vlaggetje in deze browser; er wordt niets extra's opgeslagen of verstuurd.
+var SJTEST=false;
+try{
+  var _q=new URLSearchParams(location.search).get('test');
+  if(_q==='1')localStorage.setItem('sj-test','1');
+  if(_q==='0')localStorage.removeItem('sj-test');
+  SJTEST=localStorage.getItem('sj-test')==='1';
+}catch(e){}
+if(SJTEST)addEventListener('DOMContentLoaded',function(){
+  var b=document.createElement('div');
+  b.id='sjTestBadge';
+  b.textContent='testmodus: telt niet mee';
+  b.title='Zet uit met ?test=0 achter het webadres';
+  b.style.cssText='position:fixed;left:.5rem;bottom:.5rem;z-index:3000;background:#242E20;color:#FBFCF9;font:800 .7rem/1 Nunito,system-ui,sans-serif;padding:.35rem .55rem;border-radius:.5rem;opacity:.75;pointer-events:none';
+  document.body.appendChild(b);
+});
+// anonieme gebruiksstatistieken (alleen tellers, geen persoonsgegevens)
+function stat(e,extra){
+  if(!API||SJTEST)return;
+  try{
+    fetch(`${API}/stats`,{method:'POST',keepalive:true,
+      headers:{'content-type':'application/json'},
+      body:JSON.stringify(Object.assign({p:SLUG,e},extra||{}))}).catch(()=>{});
+  }catch(x){}
+}
+
+// opslag (per plaats een eigen sleutel; '' = artifact-versie, die Meppel toont)
+const STOREKEY='sj-'+(SLUG||'meppel');
+let store={};
+try{store=JSON.parse(localStorage.getItem(STOREKEY)||'{}')}catch(e){}
+// oude smiley-schaal (1 tot 3) eenmalig omzetten naar 1 tot 5
+try{if(!localStorage.getItem(STOREKEY+'-r5')){const M={1:2,2:3,3:5};for(const k in store)if(store[k]&&M[store[k].r])store[k].r=M[store[k].r];localStorage.setItem(STOREKEY+'-r5','1');localStorage.setItem(STOREKEY,JSON.stringify(store))}}catch(e){}
+function save(){
+  try{localStorage.setItem(STOREKEY,JSON.stringify(store))}catch(e){}
+  if(typeof famPush==='function')famPush();
+  /*PUSH*/if(typeof pushSpiegel==='function')pushSpiegel();/*/PUSH*/
+}
+
+// spelden
+let filter=null, catOpen=false;
+/*WIL*/const CATDIM_WIL=p=>(!!store[p.id]?.w&&!store[p.id]?.v)/*FAV*/||(!!store[p.id]?.f&&!!store[p.id]?.v)/*/FAV*/;/*/WIL*/
+const CATDIM={__bos:p=>!!p.b,__pump:p=>p.t==='pt',__skate:p=>p.t==='sk',__trap:p=>p.t==='tv',__bask:p=>p.t==='bb',__water:p=>p.t==='w',__dier:p=>p.t==='di',__zwem:p=>p.t==='zw'};
+/*WIL*/CATDIM.__wil=CATDIM_WIL;/*/WIL*/
+const markers={};
+const SMILE='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="9" r="1.3" fill="#fff" stroke="none"/><circle cx="15.5" cy="9" r="1.3" fill="#fff" stroke="none"/><path d="M7.5 14.5c1.2 1.8 2.7 2.7 4.5 2.7s3.3-.9 4.5-2.7"/></svg>';
+const TWC={'🌳':'1f333','💧':'1f4a7','🛴':'1f6f4','🛹':'1f6f9','⚽':'26bd','🏀':'1f3c0','🐐':'1f410','💦':'1f4a6'/*WIL*/,'⭐':'2b50'/*/WIL*/};
+const TW=e=>`<img class="tw" src="/iconen/tw/${TWC[e]}.svg" width="14" height="14" alt="">`;
+const byId={}; for(const p of P)byId[p.id]=p;
+const PW=P.filter(p=>!p.t);   // speeltuinen (waterpret telt niet mee voor totalen en medailles)
+let hotId=null, hotN=0;
+function pinIcon(p){
+  const st=store[p.id]||{};
+  const cat=filter&&filter.startsWith('__')?CATDIM[filter]:null;
+  const dim=(filter!==null&&(cat?!cat(p):p.w!==filter))?' dim':'';
+  const hot=(p.id===hotId)?' hot':'';
+  const wil=/*WIL*/(st.w&&!st.v)?' wil':/*FAV*/(st.f&&st.v)?' fav':/*/FAV*//*/WIL*/'';
+  const bos=(p.b&&!st.v)?' b':'', wp=(p.t==='w'&&!st.v)?' wp':'', pt=(p.t==='pt'&&!st.v)?' pt':'', sk=(p.t==='sk'&&!st.v)?' sk':'', tv=(p.t==='tv'&&!st.v)?' tv':'', bb=(p.t==='bb'&&!st.v)?' bb':'', di=(p.t==='di'&&!st.v)?' di':'', zw=(p.t==='zw'&&!st.v)?' zw':'';
+  return L.divIcon({className:'',iconSize:[22,22],iconAnchor:[11,11],
+    html:`<div class="pin2${st.v?' v':''}${dim}${hot}${wil}${bos}${wp}${pt}${sk}${tv}${bb}${di}${zw}" style="position:relative">${st.v?'✓':(p.t==='w'?TW('💧'):p.t==='pt'?TW('🛴'):p.t==='sk'?TW('🛹'):p.t==='tv'?TW('⚽'):p.t==='bb'?TW('🏀'):p.t==='di'?TW('🐐'):p.t==='zw'?TW('💦'):p.b?TW('🌳'):SMILE)}</div>`});
+}
+for(const p of P){
+  markers[p.id]=L.marker([p.lat,p.lon],{icon:pinIcon(p)}).addTo(map)
+    .on('click',()=>openCard(p));
+}
+function refreshPin(id){if(markers[id]&&byId[id])markers[id].setIcon(pinIcon(byId[id]))}
+// populair deze week (anonieme telling, pas zichtbaar vanaf de drempel)
+const hotbar=document.getElementById('hotbar');
+if(API)fetch(`${API}/${SLUG}/trending`).then(r=>r.ok?r.json():null).then(d=>{
+  if(!d||!d.top||!d.top.length)return;
+  const t=d.top[0], p=byId[+t.id]; if(!p||t.n<(d.drempel||5))return;
+  hotId=p.id; hotN=t.n; refreshPin(p.id);
+  hotbar.hidden=false; hotbar.classList.add('on');
+  hotbar.innerHTML=`🔥 <b>Populair deze week:</b> Speeltuin ${p.s}<span>${t.n}× afgevinkt</span>`;
+  hotbar.onclick=()=>{map.setView([p.lat,p.lon],17);openCard(p)};
+}).catch(()=>{});
+
+// score + wijken
+const wijken={};
+PW.forEach(p=>{(wijken[p.w]=wijken[p.w]||[]).push(p)});
+const chipsEl=document.getElementById('chips');
+function drawChips(){
+  chipsEl.innerHTML='';
+  const all=document.createElement('button');
+  all.className='chip'+(filter===null?' on':'');
+  all.innerHTML=`Alles <b>${PW.filter(p=>store[p.id]?.v).length}/${PW.length}</b>`;
+  all.onclick=()=>{filter=null;update();fitAll()};
+  chipsEl.appendChild(all);
+  /*WIL*/{const l=PW.filter(CATDIM_WIL);if(l.length){const b=document.createElement('button');b.className='chip lijst'+(filter==='__wil'?' on':'');b.innerHTML=`${TW('⭐')} Lijstje <b>${l.length}</b>`;b.onclick=()=>{filter=(filter==='__wil'?null:'__wil');update();if(filter)zoomTo(l);else fitAll()};chipsEl.appendChild(b)}else if(filter==='__wil'){filter=null}}/*/WIL*/
+  // categorieën (speelbos, pumptrack, skatebaan, trapveldje, basketbal, waterpret) achter één knop 'Meer'
+  const CATS=[
+    {key:'__bos', cls:'bos',   label:`<img class="tw" src="/iconen/tw/1f333.svg" width="13" height="13" alt=""> Speelbossen`, test:p=>!!p.b},
+    {key:'__pump',cls:'pump',  label:`<img class="tw" src="/iconen/tw/1f6f4.svg" width="13" height="13" alt=""> Pumptrack`,   test:p=>p.t==='pt'},
+    {key:'__skate',cls:'skate',label:`<img class="tw" src="/iconen/tw/1f6f9.svg" width="13" height="13" alt=""> Skatebaan`,   test:p=>p.t==='sk'},
+    {key:'__trap',cls:'trap',  label:`<img class="tw" src="/iconen/tw/26bd.svg" width="13" height="13" alt=""> Trapveldje`,  test:p=>p.t==='tv'},
+    {key:'__bask',cls:'bask',  label:`<img class="tw" src="/iconen/tw/1f3c0.svg" width="13" height="13" alt=""> Basketbal`,   test:p=>p.t==='bb'},
+    {key:'__water',cls:'water',label:`<img class="tw" src="/iconen/tw/1f4a7.svg" width="13" height="13" alt=""> Waterpret`,   test:p=>p.t==='w'},
+    {key:'__dier', cls:'dier',  label:`<img class="tw" src="/iconen/tw/1f410.svg" width="13" height="13" alt=""> Dieren`,      test:p=>p.t==='di'},
+    {key:'__zwem', cls:'zwem',  label:`<img class="tw" src="/iconen/tw/1f4a6.svg" width="13" height="13" alt=""> Zwemplek`,    test:p=>p.t==='zw'},
+  ].map(c=>({...c,lijst:P.filter(c.test)})).filter(c=>c.lijst.length);
+  const catActief=CATS.find(c=>c.key===filter);
+  if(CATS.length){
+    const open=catOpen||!!catActief;
+    const meer=document.createElement('button');
+    meer.className='chip meer'+(open?' on':'');
+    meer.innerHTML=open?'Minder ▴':`Meer <b>${CATS.length}</b> ▾`;
+    meer.onclick=()=>{catOpen=!open;if(!catOpen&&catActief){filter=null;fitAll()}drawChips()};
+    chipsEl.appendChild(meer);
+    if(open)for(const c of CATS){
+      const n=c.lijst.filter(p=>store[p.id]?.v).length;
+      const b=document.createElement('button');
+      b.className='chip '+c.cls+(filter===c.key?' on':'')+(n===c.lijst.length?' klaar':'');
+      b.innerHTML=`${c.label} <b>${n}/${c.lijst.length}</b>`;
+      b.onclick=()=>{filter=(filter===c.key?null:c.key);update();if(filter)zoomTo(c.lijst);else fitAll()};
+      chipsEl.appendChild(b);
+    }
+  }
+  for(const w of Object.keys(wijken).sort()){
+    const lijst=wijken[w], n=lijst.filter(p=>store[p.id]?.v).length;
+    const b=document.createElement('button');
+    b.className='chip'+(filter===w?' on':'')+(n===lijst.length?' klaar':'');
+    b.innerHTML=`${w} <b>${n}/${lijst.length}</b>`;
+    b.onclick=()=>{filter=(filter===w?null:w);update();if(filter)zoomTo(lijst);else fitAll()};
+    chipsEl.appendChild(b);
+  }
+}
+function zoomTo(lijst){
+  map.fitBounds(L.latLngBounds(lijst.map(p=>[p.lat,p.lon])),{padding:[40,40]});
+}
+function update(){
+  const n=PW.filter(p=>store[p.id]?.v).length;
+  document.getElementById('score').textContent=`${n}/${PW.length}`;
+  document.getElementById('bar').style.width=(100*n/PW.length)+'%';
+  // punten: 10 per speeltuin, 50 per complete wijk; titel groeit mee
+  const kl=Object.values(wijken).filter(l=>l.every(p=>store[p.id]?.v)).length;
+  const punten=10*n+50*kl;
+  const titel=n===PW.length?'Speeltuinkampioen':punten>=300?'Speeltuinbaas':punten>=100?'Ontdekker':punten>0?'Beginner':'';
+  document.getElementById('punten').innerHTML=punten?`${/*WIL*/TW('⭐')||/*/WIL*/'⭐'} ${punten} punten · ${titel}`:'';
+  document.getElementById('punten').title='10 punten per speeltuin, 50 extra per complete wijk';
+  if(typeof updateNear==='function'&&typeof me!=='undefined')updateNear();
+  checkComplete(n);
+  P.forEach(p=>refreshPin(p.id));
+  drawChips();
+}
+
+// kaart-detail
+const card=document.getElementById('card');
+let cur=null;
+function openCard(p){
+  cur=p;
+  const d=(typeof distTo==='function')?distTo(p):null;
+  document.getElementById('cw').textContent=p.w+(d!=null?` · ${fmtDist(d)} hiervandaan`:'');
+  document.getElementById('cs').textContent=p.nm?p.nm:'Speeltuin '+p.s;
+  document.getElementById('cnav').href=
+    `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=bicycling`;
+  paintCard();
+  if(typeof startFeed==='function')startFeed(p);
+  card.classList.add('open');
+  document.getElementById('hint').style.display='none';
+  if(!map.getBounds().contains([p.lat,p.lon]))map.panTo([p.lat,p.lon]);
+}
+const RNAAM={1:'niet leuk',2:'ging wel',3:'leuk',4:'heel leuk',5:'super'}, REMO={1:'😕',2:'😐',3:'🙂',4:'😃',5:'😍'};
+function paintCard(){
+  const st=store[cur.id]||{};
+  const b=document.getElementById('cb');
+  b.textContent=st.v?'✓ Geweest!':'Wij zijn hier geweest';
+  b.classList.toggle('v',!!st.v);
+  const r=document.getElementById('cr');
+  r.hidden=KAART2?false:!st.v;
+  r.classList.toggle('dim',KAART2&&!st.v);
+  r.querySelectorAll('button').forEach(x=>x.classList.toggle('on',st.v&&+x.dataset.r===st.r));
+  document.getElementById('rname').innerHTML=st.r?`Jullie oordeel: <b>${RNAAM[st.r]}</b>`:(KAART2&&!st.v)?'Hier geweest? Tik op een gezichtje, dan telt dat meteen als afgevinkt.':'Schuif of tik op een gezichtje.';
+  /*WIL*/{const wb=document.getElementById('cwil');
+    // vóór het afvinken: waar willen we heen. Daarna: is dit een favoriet?
+    const fav=/*FAV*/!!st.v||/*/FAV*/false;
+    wb.hidden=/*FAV*/false&&/*/FAV*/!!st.v;
+    const aan=fav?!!st.f:!!st.w;
+    wb.classList.toggle('on',aan);
+    wb.innerHTML=`<img class="tw ster" src="/iconen/tw/2b50.svg" width="15" height="15" alt=""> `+(fav?'Favoriet':(aan?'Op ons lijstje':'Hier wil ik heen'));
+    wb.title=fav?'Jullie vaste plek. Zo vind je hem zo terug.':'Bewaar hem, dan wijst de kaart je er straks naartoe.';
+    wb.setAttribute('aria-pressed',String(aan))}/*/WIL*/
+}
+function toggleGeweest(){
+  const st=store[cur.id]||(store[cur.id]={});
+  st.v=!st.v; if(!st.v)delete st.r;
+  /*WIL*/if(st.v)delete st.w;/*FAV*/ if(!st.v)delete st.f;/*/FAV*//*/WIL*/
+  save(); refreshPin(cur.id); paintCard(); update();
+  if(typeof renderWie==='function')renderWie(cur);
+  if(st.v&&cur.id===hotId&&typeof toast==='function'){hotN++;toast(`🔥 Jij ook! Deze week al ${hotN} keer gevonden.`)}
+  stat(st.v?'checkin':'uncheck', st.v?{id:String(cur.id),n:cur.s}:undefined);
+  /*PUSH*/if(st.v)pushNaCheckin();/*/PUSH*/
+}
+document.getElementById('cb').onclick=toggleGeweest;
+/*WIL*/document.getElementById('cwil').onclick=()=>{
+  const st=store[cur.id]||(store[cur.id]={});
+  const veld=/*FAV*/st.v?'f':/*/FAV*/'w';
+  if(st[veld])delete st[veld];else st[veld]=true;
+  save();refreshPin(cur.id);paintCard();update();
+  if(st[veld]){stat(veld==='f'?'fav':'wil',{id:String(cur.id),n:cur.s});toast(veld==='f'?'Favoriet! Je vindt hem terug onder het sterretje.':'Bewaard op jullie lijstje.')}
+};/*/WIL*/
+const ssum=document.getElementById('ssum'); const smileyCache={};
+function renderSmiley(p,m){
+  if(cur!==p)return; if(m)smileyCache[p.id]=m; m=smileyCache[p.id]||{};
+  let tot=0,som=0; for(let i=1;i<=5;i++){tot+=m[i]||0;som+=i*(m[i]||0)}
+  if(!tot){ssum.hidden=true;return}
+  const gem=som/tot;
+  ssum.hidden=false;
+  ssum.innerHTML=`<span class="em">${REMO[Math.round(gem)]}</span> ${gem.toFixed(1).replace('.',',')} <small>van 5 · ${tot} ${tot===1?'kind':'kinderen'}</small>`;
+}
+async function kiesOordeel(r,tik){
+  if(!cur)return;
+  if(!store[cur.id]?.v){
+    if(!KAART2||!tik)return;
+    toggleGeweest(); stat('ck_q'); toast('✓ Afgevinkt als geweest');
+  }
+  const p=cur, prev=store[p.id].r||null; if(prev===r)return;
+  store[p.id].r=r; save(); paintCard();
+  stat('q'+r);
+  const m=smileyCache[p.id]||(smileyCache[p.id]={}); if(prev)m[prev]=Math.max(0,(m[prev]||0)-1); m[r]=(m[r]||0)+1; renderSmiley(p);
+  if(API)try{const res=await fetch(`${API}/${SLUG}/${p.id}/smiley`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({r,prev})});
+    if(res.ok){const d=await res.json(); if(d.smiley)renderSmiley(p,d.smiley)}}catch(x){}
+}
+// tikken of schuiven over de vijf gezichtjes
+const rtrack=document.querySelector('#cr .rtrack');
+function stapBijX(x){const rc=rtrack.getBoundingClientRect();return Math.min(5,Math.max(1,Math.ceil((x-rc.left)/rc.width*5)))}
+let slepen=false, tikX=null;
+rtrack.addEventListener('pointerdown',e=>{slepen=true;tikX=e.clientX;rtrack.setPointerCapture(e.pointerId);kiesOordeel(stapBijX(e.clientX))});
+rtrack.addEventListener('pointermove',e=>{if(slepen){if(tikX!==null&&Math.abs(e.clientX-tikX)>12)tikX=null;kiesOordeel(stapBijX(e.clientX))}});
+rtrack.addEventListener('pointerup',e=>{slepen=false;if(tikX!==null)kiesOordeel(stapBijX(e.clientX),true);tikX=null});
+rtrack.addEventListener('pointercancel',()=>slepen=false);
+rtrack.addEventListener('keydown',e=>{const b=e.target.closest('button');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();kiesOordeel(+b.dataset.r,true)}});
+document.getElementById('cx').onclick=closeCard;
+function closeCard(){
+  card.classList.remove('open');
+  if(typeof stopFeed==='function')stopFeed();
+}
+
+// gedeelde foto's en opmerkingen (db-capability; werkt alleen in de gepubliceerde versie)
+let db=null, dbTried=false, unsubs=[];
+async function getDb(){
+  if(dbTried)return db;
+  dbTried=true;
+  if(DEMO)return null;
+  try{ if(window.claude?.use) db=await claude.use('db'); }catch(e){ db=null; }
+  return db;
+}
+function stopFeed(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[]}
+const secF=document.getElementById('secF'), secN=document.getElementById('secN');
+const fotosEl=document.getElementById('fotos'), notesEl=document.getElementById('notes');
+const dbmsg=document.getElementById('dbmsg'), fpick=document.getElementById('fpick');
+const ntext=document.getElementById('ntext'), nadd=document.getElementById('nadd');
+function msg(t){dbmsg.hidden=!t;dbmsg.textContent=t||''}
+function fmtT(t){
+  try{return new Date(t).toLocaleDateString('nl-NL',{day:'numeric',month:'short'})}catch(e){return ''}
+}
+function renderPhotos(p,list){
+  if(cur!==p)return;
+  fotosEl.innerHTML='';
+  const add=document.createElement('button');
+  add.className='addfoto'; add.innerHTML='<span>📷</span>foto erbij';
+  add.onclick=()=>{/*FOTO2*/fpick.multiple=true;/*/FOTO2*/fpick.click()};
+  fotosEl.appendChild(add);
+  for(const b of list){
+    if(!b||typeof b.img!=='string'||!b.img.startsWith('data:image/'))continue;
+    const im=document.createElement('img');
+    im.src=b.img; im.alt='Foto van deze speeltuin'; im.loading='lazy';
+    im.onclick=()=>lightbox(b.img);
+    fotosEl.appendChild(im);
+  }
+}
+function renderNotes(p,list){
+  if(cur!==p)return;
+  notesEl.innerHTML='';
+  if(!list.length){
+    const x=document.createElement('div');x.className='note';
+    x.textContent='Nog geen opmerkingen. Iets kapot of juist super? Zet het erbij!';
+    notesEl.appendChild(x);return;
+  }
+  for(const b of list){
+    if(!b||typeof b.text!=='string')continue;
+    const x=document.createElement('div');x.className='note';
+    const tm=document.createElement('time');tm.textContent=fmtT(b.t);
+    x.appendChild(tm);x.appendChild(document.createTextNode(b.text.slice(0,200)));
+    notesEl.appendChild(x);
+  }
+}
+// "voor wie?": lokale keuze in store[id].w, telling van iedereen komt van de server
+const secW=document.getElementById('secW'), wsum=document.getElementById('wsum'), wchips=document.getElementById('wchips');
+const WIE_LABEL={a0:'0 tot 2',a2:'2 tot 5',a6:'6 plus'};
+const EIG_LABEL={bs:'babyschommel',kb:'kabelbaan',zb:'zandbak',wa:'water',sc:'schaduw',sb:'speelbos'/*BANKJE*/,bk:'bankje'/*/BANKJE*/};
+const wieCache={};
+function renderWie(p,w){
+  if(cur!==p)return;
+  if(w)wieCache[p.id]=w; w=wieCache[p.id]||{};
+  const st=store[p.id]||{}, mine=st.w||{};
+  const n=w.n||0;
+  // knoppen pas na 'Wij zijn hier geweest'; de telling van anderen is altijd zichtbaar
+  secW.hidden=KAART2?false:!(st.v||n>0);
+  wchips.hidden=!st.v;
+  wchips.querySelectorAll('button').forEach(b=>b.classList.toggle('on',!!mine[b.dataset.w]));
+  const dat=Object.keys(p.e||{}).filter(k=>EIG_LABEL[k]).map(k=>EIG_LABEL[k]);
+  const datTxt=dat.length?`Volgens de kaart: <b>${dat.join('</b>, <b>')}</b>. `:'';
+  if(!n){wsum.innerHTML=datTxt+(st.v?'Weet jij meer? Tik aan wat past.':KAART2?'Nog niemand heeft dit ingevuld. Geweest? Vink af, dan kun je andere ouders helpen.':'Weet jij meer? Tik aan wat past.');return;}
+  const delen=['a0','a2','a6'].filter(k=>w[k]>0).map(k=>`<b>${WIE_LABEL[k]}</b> (${w[k]}×)`);
+  let s=datTxt+`Volgens ${n} ${n===1?'ouder':'ouders'}: `+(delen.length?delen.join(', '):'nog geen leeftijd gekozen');
+  for(const k in EIG_LABEL)if(w[k]>0)s+=` · <b>${EIG_LABEL[k]}</b> (${w[k]}×)`;
+  if(KAART2&&!st.v)s+='. <i>Geweest? Vink af en vul aan.</i>';
+  wsum.innerHTML=s;
+  // genoeg ouders zeggen speelbos: dan wordt de pin ook een boompje
+  if((w.sb||0)>=3&&!p.b){p.b=1;refreshPin(p.id);drawChips()}
+}
+wchips.addEventListener('click',async e=>{
+  const b=e.target.closest('button'); if(!b||!cur)return;
+  const p=cur, st=store[p.id]||(store[p.id]={}), f=b.dataset.w;
+  const first=!st.w; st.w=st.w||{};
+  const aan=!st.w[f]; if(aan)st.w[f]=true; else delete st.w[f];
+  save();
+  const w=wieCache[p.id]||(wieCache[p.id]={});
+  w[f]=Math.max(0,(w[f]||0)+(aan?1:-1)); if(first)w.n=(w.n||0)+1;
+  renderWie(p);
+  try{
+    const r=await fetch(`${API}/${SLUG}/${p.id}/wie`,{method:'POST',
+      headers:{'content-type':'application/json'},
+      body:JSON.stringify({add:aan?[f]:[],del:aan?[]:[f],first})});
+    if(r.ok){const d=await r.json(); if(d.wie){wieCache[p.id]=d.wie; renderWie(p);}}
+  }catch(e){}
+});
+async function loadApi(p){
+  try{
+    const r=await fetch(`${API}/${SLUG}/${p.id}`);
+    if(!r.ok)throw 0;
+    const d=await r.json();
+    renderPhotos(p,d.photos||[]); renderNotes(p,d.notes||[]); renderWie(p,d.wie||{}); renderSmiley(p,d.smiley||{});
+  }catch(e){ if(cur===p)msg('Laden lukt even niet, probeer straks opnieuw.'); }
+}
+async function startFeed(p){
+  stopFeed(); msg('');
+  if(API){
+    secF.hidden=false; secN.hidden=false; renderWie(p,null); renderSmiley(p,null);
+    renderPhotos(p,[]); notesEl.innerHTML='';
+    loadApi(p); return;
+  }
+  const d=await getDb();
+  if(cur!==p)return;
+  if(!d){secF.hidden=true;secN.hidden=true;
+    msg(DEMO?"In de volledige versie kun je hier foto's en opmerkingen met elkaar delen."
+           :"Foto's en opmerkingen doen het alleen in de gedeelde online versie.");return}
+  secF.hidden=false; secN.hidden=false;
+  fotosEl.innerHTML=''; notesEl.innerHTML='';
+  unsubs.push(d.collection(`pg/${p.id}/photos`).orderBy('t','desc').limit(12).onSnapshot(snap=>{
+    renderPhotos(p,snap.docs.map(x=>x.data()));
+  },e=>msg('Foto’s laden lukt even niet.')));
+  unsubs.push(d.collection(`pg/${p.id}/notes`).orderBy('t','desc').limit(20).onSnapshot(snap=>{
+    renderNotes(p,snap.docs.map(x=>x.data()));
+  },e=>msg('Opmerkingen laden lukt even niet.')));
+}
+nadd.onclick=async()=>{
+  const t=ntext.value.trim(); if(!t||!cur)return;
+  const p=cur; nadd.disabled=true;
+  try{
+    if(API){
+      const r=await fetch(`${API}/${SLUG}/${p.id}/note`,{method:'POST',
+        headers:{'content-type':'application/json'},
+        body:JSON.stringify({text:t.slice(0,200)})});
+      if(!r.ok)throw 0;
+      if(cur===p){ntext.value='';await loadApi(p)}
+    }else{
+      await db.collection(`pg/${p.id}/notes`).add({text:t.slice(0,200),t:Date.now()});
+      if(cur===p)ntext.value='';
+    }
+  }catch(e){
+    msg(e?.code==='quota_exceeded'?'De opslag zit vol; er kan even niks bij.':'Plaatsen lukte niet, probeer het nog eens.');
+  }
+  nadd.disabled=false;
+};
+ntext.addEventListener('keydown',e=>{if(e.key==='Enter')nadd.click()});
+function lightbox(src){
+  const o=document.createElement('div');o.className='lb';
+  const im=document.createElement('img');im.src=src;im.alt='Foto van deze speeltuin';
+  o.appendChild(im);o.onclick=()=>o.remove();
+  document.body.appendChild(o);
+}
+// Foto verkleinen tot een jpeg van max ~230 KB. Probeert eerst createImageBitmap (kent de draairichting
+// van de camera en meer formaten), valt terug op <img>. Geeft een leesbare fout terug.
+async function laadBron(file){
+  if(window.createImageBitmap){
+    try{return await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){}
+    try{return await createImageBitmap(file)}catch(e){}
+  }
+  return new Promise((res,rej)=>{
+    const im=new Image(); const url=URL.createObjectURL(file);
+    im.onload=()=>{URL.revokeObjectURL(url);res(im)};
+    im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('formaat'))};
+    im.src=url;
+  });
+}
+async function shrink(file){
+  if(!file||!file.size)throw new Error('leeg');
+  let bron;
+  try{bron=await laadBron(file)}catch(e){throw new Error('formaat')}
+  const w=bron.width||bron.naturalWidth, h=bron.height||bron.naturalHeight;
+  if(!w||!h)throw new Error('formaat');
+  let q=0.72, side=1000;
+  const draw=()=>{
+    const sc=Math.min(1,side/Math.max(w,h));
+    const cv=document.createElement('canvas');
+    cv.width=Math.max(1,Math.round(w*sc)); cv.height=Math.max(1,Math.round(h*sc));
+    cv.getContext('2d').drawImage(bron,0,0,cv.width,cv.height);
+    return cv.toDataURL('image/jpeg',q);
+  };
+  let out=draw();
+  while(out.length>180000&&(q>0.35||side>400)){
+    if(q>0.35)q-=0.1; else side-=150;
+    out=draw();
+  }
+  if(bron.close)bron.close();
+  if(!out.startsWith('data:image/jpeg'))throw new Error('formaat');
+  if(out.length>240000)throw new Error('te groot');
+  return out;
+}
+function fotoFout(e){
+  const m=String(e&&e.message||e);
+  return m==='formaat'?'Dit fototype kan de browser niet lezen. Maak een screenshot van de foto of kies een jpeg.'
+    :m==='te groot'?'Deze foto is te gedetailleerd om te verkleinen. Probeer een andere.'
+    :'Foto verwerken lukte niet, probeer het nog eens.';
+}
+fpick.onchange=async()=>{
+  if(fpick.dataset.voorstel){
+    delete fpick.dataset.voorstel;
+    const f=fpick.files[0]; fpick.value=''; if(!f)return;
+    document.getElementById('vfotoOk').textContent='bezig…';
+    try{voorstelFoto=await shrink(f);document.getElementById('vfotoOk').textContent='foto toegevoegd ✓'}
+    catch(e){voorstelFoto=null;document.getElementById('vfotoOk').textContent='';toast(fotoFout(e),5000)}
+    return;
+  }
+  const files=[...fpick.files]; fpick.value='';
+  if(!files.length||!cur)return;
+  // meerdere foto's tegelijk (11 sep 2026): één voor één verkleinen en plaatsen, na elke foto de lijst verversen
+  const p=cur; card.classList.add('busy'); let geplaatst=0, fout='';
+  for(let i=0;i<files.length;i++){
+    msg(files.length>1?`Foto ${i+1} van ${files.length} wordt geplaatst…`:'Foto wordt verkleind en geplaatst…');
+    try{
+      const img=await shrink(files[i]);
+      if(API){
+        const r=await fetch(`${API}/${SLUG}/${p.id}/photo`,{method:'POST',
+          headers:{'content-type':'application/json'},body:JSON.stringify({img})});
+        if(r.status===409)throw {code:'vol'};
+        if(!r.ok)throw 0;
+        geplaatst++;
+        if(cur===p)await loadApi(p);
+      }else{
+        await db.collection(`pg/${p.id}/photos`).add({img,t:Date.now()}); geplaatst++;
+      }
+    }catch(e){
+      fout=e?.code==='vol'?'Deze speeltuin heeft al 12 foto’s, meer past er even niet bij.'
+        :e?.code==='quota_exceeded'?'De opslag zit vol; er kan even geen foto bij.'
+        :(e instanceof Error)?fotoFout(e):'Foto plaatsen lukte niet, probeer een andere foto.';
+      if(e?.code==='vol'||e?.code==='quota_exceeded')break;
+    }
+  }
+  msg(fout);
+  if(geplaatst&&typeof toast==='function')toast(geplaatst>1?`${geplaatst} foto's geplaatst. Dank je!`:'Foto geplaatst. Dank je!');
+  card.classList.remove('busy');
+};
+
+// ---------- speeltuin voorstellen (door ouders) ----------
+let kiesModus=false, voorstelPos=null, voorstelFoto=null;
+const voorbar=document.getElementById('voorbar'), secV=document.getElementById('secV');
+let mijnVoorstellen=[]; try{mijnVoorstellen=JSON.parse(localStorage.getItem('sj-voorstel-'+SLUG)||'[]')}catch(e){}
+const wachtMarkers={};
+let mijnStemmen={}; try{mijnStemmen=JSON.parse(localStorage.getItem('sj-bevestig-'+SLUG)||'{}')}catch(e){}
+function toonWacht(v){
+  if(wachtMarkers[v.id])return;
+  const eigen=mijnVoorstellen.includes(v.id), gestemd=mijnStemmen[v.id];
+  const naam=(v.s||'Nieuwe speeltuin').replace(/</g,'&lt;');
+  let html=eigen?`<b>${naam}</b><br>Jouw voorstel, wacht op bevestiging door een andere ouder.`:
+    gestemd?`<b>${naam}</b><br>Bedankt voor je bevestiging.`:
+    `<b>${naam}</b><br>Een ouder zegt dat hier een speeltuin is. <b>Klopt dat?</b><br><button class="bev" data-id="${v.id}" data-stem="ja">Ja, ik ken hem</button> <button class="bev" data-id="${v.id}" data-stem="nee">Nee</button>`;
+  /*VOORSTEL2*/const foto=v.foto?`<img class="vfoto" src="${API}/${SLUG}/voorstel/foto?id=${v.id}" alt="Foto van het voorstel" loading="lazy">`:'';
+  html=foto+(eigen?`<b>${naam}</b><br>Jouw voorstel. Zodra één andere ouder hier op <b>Ja</b> tikt, staat hij op de kaart.<br><button class="bev deel" data-id="${v.id}">↗ Vraag een ouder om te bevestigen</button>`:
+    gestemd?`<b>${naam}</b><br>Bedankt voor je bevestiging.`:
+    `<b>${naam}</b><br>Een ouder zegt dat hier een speeltuin is. <b>Klopt dat?</b><br><button class="bev" data-id="${v.id}" data-stem="ja">✓ Ja, klopt</button> <button class="bev" data-id="${v.id}" data-stem="nee">Nee</button>`);/*/VOORSTEL2*/
+  wachtMarkers[v.id]=L.marker([v.lat,v.lon],{icon:L.divIcon({className:'',iconSize:[22,22],iconAnchor:[11,11],html:'<div class="pin2 wacht" title="Voorgesteld, wacht op bevestiging">?</div>'})}).addTo(map).bindPopup(html,{maxWidth:Math.min(260,innerWidth-100),autoPanPadding:[60,70]})
+  /*VOORSTEL2*/wachtMarkers[v.id].on('popupopen',e=>{const im=e.popup.getElement().querySelector('img.vfoto');if(im&&!(im.complete&&im.naturalWidth))im.onload=()=>e.popup.update()});/*/VOORSTEL2*/
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('.bev'); if(!b)return;
+  /*VOORSTEL2*/if(b.classList.contains('deel')){const url=(SHARE||location.href.split('#')[0])+'#v='+b.dataset.id;const data={title:'Klopt deze speeltuin?',text:'Ik heb een speeltuin toegevoegd op Speeltuinjacht. Ken je hem? Tik op Ja.',url};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(url);toast('Link gekopieerd! Stuur hem naar een ouder die de speeltuin kent.')}}catch(x){}return}/*/VOORSTEL2*/
+  const id=b.dataset.id, stem=b.dataset.stem;
+  mijnStemmen[id]=stem; try{localStorage.setItem('sj-bevestig-'+SLUG,JSON.stringify(mijnStemmen))}catch(x){}
+  try{await fetch(`${API}/${SLUG}/voorstel/bevestig`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,stem})})}catch(x){}
+  map.closePopup(); toast(stem==='ja'?'Dank je, dat helpt!':'Dank je, we kijken ernaar.');
+});
+async function laadVoorstellen(){
+  if(!API)return;
+  try{
+    const lijst=await fetch(`${API}/${SLUG}/voorstellen`).then(r=>r.ok?r.json():[]);
+    let nieuw=false;
+    for(const v of lijst){
+      if(v.st==='ok'&&v.nr&&!byId[v.nr]){
+        // goedgekeurd: gewone speeltuin, wijk van de dichtstbijzijnde
+        const dichtst=P.length?P.reduce((a,b)=>Math.hypot(a.lat-v.lat,a.lon-v.lon)<Math.hypot(b.lat-v.lat,b.lon-v.lon)?a:b):null;
+        const p={id:v.nr,lat:v.lat,lon:v.lon,s:v.s||'Nieuwe speeltuin',w:dichtst?dichtst.w:'__PLAATS__',nieuw:1};
+        P.push(p); byId[p.id]=p; PW.push(p); (wijken[p.w]=wijken[p.w]||[]).push(p);
+        markers[p.id]=L.marker([p.lat,p.lon],{icon:pinIcon(p)}).addTo(map).on('click',()=>openCard(p));
+        nieuw=true;
+      }else if(v.st==='wacht') toonWacht(v);
+    }
+    if(nieuw)update();
+    /*VOORSTEL2*/{const m=/[#&]v=([\w-]+)/.exec(location.hash);const wm=m&&wachtMarkers[m[1]];if(wm){hideWhy();map.setView(wm.getLatLng(),17,{animate:false});setTimeout(()=>{map.invalidateSize();wm.openPopup()},700)}}/*/VOORSTEL2*/
+  }catch(e){}
+}
+document.getElementById('zvoor').onclick=()=>{
+  kiesModus=!kiesModus; voorbar.hidden=!kiesModus; document.getElementById('map').classList.toggle('kies',kiesModus);
+  if(kiesModus){closeCard();document.getElementById('hint').style.display='none'}
+};
+document.getElementById('voorstop').onclick=()=>{kiesModus=false;voorbar.hidden=true;document.getElementById('map').classList.remove('kies')};
+map.on('click',e=>{
+  if(!kiesModus){closeCard();return}
+  kiesModus=false; voorbar.hidden=true; document.getElementById('map').classList.remove('kies');
+  voorstelPos=e.latlng; voorstelFoto=null; document.getElementById('vfotoOk').textContent='';
+  // tijdelijke grijze pin + formulier in de kaart-kaart
+  if(wachtMarkers.__tmp)map.removeLayer(wachtMarkers.__tmp);
+  wachtMarkers.__tmp=L.marker([e.latlng.lat,e.latlng.lng],{icon:L.divIcon({className:'',iconSize:[22,22],iconAnchor:[11,11],html:'<div class="pin2 wacht">?</div>'})}).addTo(map);
+  cur=null; document.getElementById('cw').textContent='Nieuwe speeltuin'; document.getElementById('cs').textContent='Klopt de plek?';
+  document.querySelector('.acts').hidden=true; secW.hidden=true; secF.hidden=true; secN.hidden=true; secV.hidden=false;
+  if(typeof ssum!=='undefined')ssum.hidden=true;
+  document.getElementById('vstraat').value='';
+  card.classList.add('open');
+});
+const _closeCard=closeCard;
+closeCard=function(){_closeCard(); secV.hidden=true; document.querySelector('.acts').hidden=false; if(wachtMarkers.__tmp){map.removeLayer(wachtMarkers.__tmp);delete wachtMarkers.__tmp}};
+document.getElementById('vfoto').onclick=()=>{fpick.dataset.voorstel='1';fpick.multiple=false;fpick.click()};
+document.getElementById('vstuur').onclick=async()=>{
+  if(!voorstelPos)return;
+  if(!voorstelFoto){toast('Maak eerst een foto van de speeltuin, dan kunnen we hem controleren.');return}
+  const s=document.getElementById('vstraat').value.trim();
+  const knop=document.getElementById('vstuur'); knop.disabled=true; knop.textContent='Versturen…';
+  try{
+    const r=await fetch(`${API}/${SLUG}/voorstel`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lat:voorstelPos.lat,lon:voorstelPos.lng,s,img:voorstelFoto||undefined})});
+    if(!r.ok)throw 0;
+    const d=await r.json();
+    mijnVoorstellen.push(d.id); try{localStorage.setItem('sj-voorstel-'+SLUG,JSON.stringify(mijnVoorstellen))}catch(e){}
+    if(wachtMarkers.__tmp){map.removeLayer(wachtMarkers.__tmp);delete wachtMarkers.__tmp}
+    toonWacht({id:d.id,lat:voorstelPos.lat,lon:voorstelPos.lng,s:s||'Nieuwe speeltuin'});
+    closeCard(); toast('🙏 Dank je! Je voorstel is verstuurd en wordt bekeken.',5000);
+  }catch(e){toast('Versturen lukte niet, probeer het straks nog eens.')}
+  knop.disabled=false; knop.textContent='Voorstel versturen';
+};
+laadVoorstellen();
+document.getElementById('zin').onclick=()=>map.zoomIn();
+document.getElementById('zout').onclick=()=>map.zoomOut();
+document.getElementById('zfit').onclick=()=>fitAll();
+// GPS: mijn locatie + dichtstbijzijnde speeltuin
+let me=null, meMarker=null, watching=false;
+const nearBtn=document.getElementById('near'), hintEl=document.getElementById('hint');
+function fmtDist(m){return m<950?`${Math.round(m/10)*10} m`:`${(m/1000).toFixed(1)} km`}
+function distTo(p){
+  if(!me)return null;
+  const R=6371000,rad=Math.PI/180;
+  const dLat=(p.lat-me.lat)*rad, dLon=(p.lon-me.lon)*rad;
+  const a=Math.sin(dLat/2)**2+Math.cos(me.lat*rad)*Math.cos(p.lat*rad)*Math.sin(dLon/2)**2;
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+function updateNear(){
+  if(!me){nearBtn.hidden=true;return}
+  let best=null,bd=Infinity,bron=P,vanLijst=false;
+  /*WIL*/{const l=P.filter(p=>!!store[p.id]?.w&&!store[p.id]?.v);if(l.length){bron=l;vanLijst=true}}/*/WIL*/
+  for(const p of bron){
+    if(store[p.id]?.v)continue;
+    const dd=distTo(p);
+    if(dd<bd){bd=dd;best=p}
+  }
+  if(!best){nearBtn.hidden=true;return}
+  nearBtn.hidden=false;
+  nearBtn.innerHTML=`${vanLijst?'Van jullie lijstje':'Dichtstbij (nog niet geweest)'}: <b>${best.s}</b> · ${fmtDist(bd)}`;
+  nearBtn.onclick=()=>{
+    map.fitBounds(L.latLngBounds([[me.lat,me.lon],[best.lat,best.lon]]),{padding:[60,60]});
+    openCard(best);
+  };
+}
+function onPos(pos){
+  me={lat:pos.coords.latitude,lon:pos.coords.longitude};
+  if(!meMarker){
+    meMarker=L.marker([me.lat,me.lon],{interactive:false,zIndexOffset:500,
+      icon:L.divIcon({className:'',iconSize:[18,18],iconAnchor:[9,9],
+        html:'<div class="me2"><div class="ring"></div><div class="dot"></div></div>'})}).addTo(map);
+  }else meMarker.setLatLng([me.lat,me.lon]);
+  updateNear();
+}
+document.getElementById('zloc').onclick=()=>{
+  if(!('geolocation' in navigator)){
+    hintEl.style.display=''; hintEl.textContent='GPS is niet beschikbaar in deze browser'; return;
+  }
+  if(watching&&me){ map.setView([me.lat,me.lon],16); return; }
+  navigator.geolocation.watchPosition(onPos,err=>{
+    hintEl.style.display='';
+    hintEl.textContent=err.code===1?'Locatie geweigerd: zet locatietoegang aan voor deze site':'Kon je locatie niet bepalen';
+  },{enableHighAccuracy:true,maximumAge:10000});
+  watching=true;
+};
+// feestje als een wijk (of alles) compleet is
+let prevComplete=null;
+function toast(t,ms=3500){
+  const el=document.createElement('div');el.className='toast';el.textContent=t;
+  document.querySelector('main').appendChild(el);
+  setTimeout(()=>el.remove(),ms);
+}
+function checkComplete(n){
+  const now=Object.keys(wijken).filter(w=>wijken[w].every(p=>store[p.id]?.v));
+  if(prevComplete!==null){
+    if(n===PW.length&&now.length>prevComplete.length){
+      toast(`🏆 Ongelofelijk: alle ${PW.length} speeltuinen gevonden!`,6000);
+    }else{
+      for(const w of now)if(!prevComplete.includes(w))toast(`🏅 ${w} is compleet!`);
+    }
+    /*STEUN*/
+    if(n===PW.length&&now.length>prevComplete.length)setTimeout(()=>steunKaart('k',`🏆 Speeltuinkampioen!`,`Wat ongelofelijk knap: je hebt alle ${PW.length} speeltuinen van __PLAATS__ ontdekt. Niemand kent ze beter dan jij!`,`Wij hebben alle ${PW.length} speeltuinen van __PLAATS__ gevonden! Hoeveel kent jouw kind er?`),2200);
+    else{const nieuw=now.find(w=>!prevComplete.includes(w));if(nieuw)setTimeout(()=>steunKaart('w',`🏅 ${nieuw} is compleet!`,`Wat knap van je! Je hebt alle speeltuinen van ${nieuw} ontdekt. Op naar de volgende wijk?`,`Wij hebben alle speeltuinen van ${nieuw} in __PLAATS__ gevonden! __PLAATS__ heeft er ${PW.length}. Hoeveel kent jouw kind er?`),2200)}
+    /*/STEUN*/
+  }
+  prevComplete=now;
+}
+/*STEUN*/
+// award en compliment voor het kind bij een complete wijk (één keer) en bij alles compleet (één keer);
+// daarna delen als hoofdknop (netwerkeffect) en steunen als kleine verwijzing voor later thuis
+function steunKaart(soort,kop,kind,deelTekst){
+  const sleutel='sj-steun-'+soort;
+  try{if(localStorage.getItem(sleutel))return}catch(e){return}
+  if(document.querySelector('.steunk'))return;
+  try{localStorage.setItem(sleutel,'1')}catch(e){}
+  const k=document.createElement('div');k.className='steunk';
+  k.innerHTML=`<button class="x" aria-label="Sluiten">✕</button><b>${kop}</b><p class="kind">${kind}</p><p class="ouder"><b>Voor papa en mama:</b> ken je een gezin dat dit ook leuk vindt? Deel de kaart, dan gaan zij ook op jacht. Speeltuinjacht blijft gratis, zonder account en zonder reclame. Wil je het project steunen? <a href="/steun/" target="_blank" rel="noopener" class="steunlink">Klik dan hier</a>.</p><div class="kn"><button class="ja">📤 Deel met vrienden</button><button class="nee">Verder spelen</button></div>`;
+  document.querySelector('main').appendChild(k);
+  stat('steunkaart');
+  k.querySelector('.steunlink').onclick=()=>stat('steun');
+  k.querySelector('.ja').onclick=async()=>{
+    const url=SHARE||location.href;
+    stat('share');
+    try{
+      if(navigator.share){await navigator.share({title:'Speeltuinjacht __PLAATS__',text:deelTekst,url})}
+      else{await navigator.clipboard.writeText(url);toast('Link gekopieerd!')}
+    }catch(e){}
+    k.remove();
+  };
+  k.querySelector('.nee').onclick=()=>k.remove();
+  k.querySelector('.x').onclick=()=>k.remove();
+}
+/*/STEUN*/
+
+/*PUSH*/
+// seintje bij speelweer (proef): webpush zonder inhoud. De server bewaart alleen het meldingsadres, de plaats en of je
+// hulpvragen wilt. De service worker (/sw.js) maakt de tekst zelf met de voortgang op dit toestel; die spiegelen we
+// naar IndexedDB, want een service worker kan localStorage niet lezen.
+const PUSHSOORTEN=['weer','nieuw','hulp'];
+function pushKan(){return !!(API&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window)}
+function pushIOS(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+function pushCfg(){try{return JSON.parse(localStorage.getItem('sj-push')||'null')}catch(e){return null}}
+function pushIdb(sleutel,waarde){
+  return new Promise(res=>{try{
+    const rq=indexedDB.open('sj',1);
+    rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');
+    rq.onsuccess=()=>{const tx=rq.result.transaction('kv','readwrite'),os=tx.objectStore('kv');waarde===undefined?os.delete(sleutel):os.put(waarde,sleutel);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)};
+    rq.onerror=()=>res(false);
+  }catch(e){res(false)}});
+}
+function pushLees(sleutel){
+  return new Promise(res=>{try{
+    const rq=indexedDB.open('sj',1);
+    rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');
+    rq.onsuccess=()=>{const r=rq.result.transaction('kv','readonly').objectStore('kv').get(sleutel);r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)};
+    rq.onerror=()=>res(null);
+  }catch(e){res(null)}});
+}
+function pushSpiegel(){const c=pushCfg();if(c&&c.p===SLUG)pushIdb('voortgang-'+SLUG,JSON.parse(JSON.stringify(store)))}
+let pushSleutel=null;
+async function pushHaalSleutel(){
+  if(!pushSleutel){const r=await fetch(`${API}/push/sleutel`);if(!r.ok)throw new Error('sleutel');pushSleutel=(await r.json()).key}
+  return pushSleutel;
+}
+function pushBytes(s){s=s.replace(/-/g,'+').replace(/_/g,'/');const b=atob(s+'==='.slice((s.length+3)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+async function pushAan(hulp){
+  // toestemming als eerste vragen, direct vanuit de tik (Safari op iPhone eist dat)
+  let perm;
+  try{perm=await Notification.requestPermission()}catch(e){perm='default'}
+  if(perm!=='granted'){pushTeken();return false}
+  try{
+    const [reg,key]=await Promise.all([navigator.serviceWorker.register('/sw.js'),pushHaalSleutel()]);
+    await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushBytes(key)});
+    const oud=pushCfg();
+    const r=await fetch(`${API}/push/aan`,{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({sub:sub.toJSON(),p:SLUG,h:!!hulp,oud:oud&&oud.p!==SLUG?oud.p:undefined,test:SJTEST})});
+    if(!r.ok)throw new Error('api');
+    const cfg={p:SLUG,naam:'__PLAATS__',h:hulp?1:0,x:SJTEST?1:0};
+    localStorage.setItem('sj-push',JSON.stringify(cfg));
+    await pushIdb('push',cfg);
+    await pushIdb('push-uit');
+    await pushIdb('voortgang-'+SLUG,JSON.parse(JSON.stringify(store)));
+    if(oud&&oud.p!==SLUG)await pushIdb('voortgang-'+oud.p);
+    pushTeken();
+    return true;
+  }catch(e){toast('Aanzetten lukte niet. Probeer het later nog eens.');pushTeken();return false}
+}
+async function pushUit(){
+  const c=pushCfg();
+  try{
+    const reg=await navigator.serviceWorker.getRegistration('/');
+    const sub=reg&&await reg.pushManager.getSubscription();
+    if(sub){
+      if(c)await fetch(`${API}/push/uit`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint,p:c.p,test:SJTEST})}).catch(()=>{});
+      await sub.unsubscribe();
+    }
+  }catch(e){}
+  try{localStorage.removeItem('sj-push')}catch(e){}
+  await pushIdb('push');
+  if(c)await pushIdb('voortgang-'+c.p);
+  pushTeken();
+}
+function pushTeken(){
+  const knop=document.getElementById('pushKnop'),hulp=document.getElementById('pushHulp'),rij=document.getElementById('pushHulpRij'),uitleg=document.getElementById('pushUitleg');
+  /*PUSH2*/pushTopTeken();/*/PUSH2*/
+  if(!knop)return;
+  const c=pushCfg();
+  knop.hidden=false;rij.hidden=false;
+  if(!pushKan()){
+    knop.hidden=true;rij.hidden=true;
+    uitleg.textContent=pushIOS()
+      ?'Op een iPhone of iPad werkt dit alleen als de kaart op je beginscherm staat. Tik in Safari op de deelknop, kies Zet op beginscherm en open de kaart daarna vanaf je beginscherm.'
+      :'Deze browser kan helaas geen meldingen ontvangen.';
+    return;
+  }
+  if(Notification.permission==='denied'){
+    knop.hidden=true;rij.hidden=true;
+    uitleg.textContent='Meldingen staan voor deze site uit in de instellingen van je browser. Zet ze daar aan als je toch een seintje wilt.';
+    return;
+  }
+  hulp.checked=!!(c&&c.h);
+  if(c&&c.p===SLUG){knop.textContent='Seintje uitzetten';knop.dataset.actie='uit';uitleg.textContent='Staat aan voor __PLAATS__. Je voortgang blijft op je telefoon.'}
+  else if(c){knop.textContent='Seintje voor __PLAATS__ aanzetten';knop.dataset.actie='aan';uitleg.textContent=`Staat nu aan voor ${c.naam}. Je kunt één plaats tegelijk volgen.`}
+  else{knop.textContent='Seintje aanzetten';knop.dataset.actie='aan';uitleg.textContent='Hooguit één keer per week. Uitzetten kan hier altijd.'}
+}
+document.getElementById('pushKnop').onclick=async e=>{
+  const b=e.currentTarget,actie=b.dataset.actie;
+  b.disabled=true;
+  try{
+    if(actie==='uit'){await pushUit();toast('Het seintje staat uit.')}
+    else if(await pushAan(document.getElementById('pushHulp').checked))toast('Top, je krijgt een seintje als het speelweer is.');
+  }finally{b.disabled=false}
+};
+/*PUSH2*/
+// zelf de regie over het seintje: regel bovenin Uitleg zolang het aan staat, balk na een tik op een melding
+function pushTopTeken(){
+  const el=document.getElementById('pushTop');if(!el)return;
+  const c=pushCfg(),aan=!!(c&&pushKan()&&Notification.permission==='granted');
+  el.hidden=!aan;
+  if(aan)document.getElementById('pushTopTekst').textContent='Seintje aan voor '+c.naam;
+}
+document.getElementById('pushTopUit').onclick=async e=>{e.currentTarget.disabled=true;await pushUit();e.currentTarget.disabled=false;toast('Het seintje staat uit.')};
+function pushBeheer(){
+  showWhy();
+  const knop=document.getElementById('pushKnop'),d=knop.closest('details');
+  if(d)d.open=true;
+  setTimeout(()=>knop.scrollIntoView({block:'center',behavior:'smooth'}),80);
+}
+function pushBalk(){
+  if(document.querySelector('.steunk,.pushk,.pushBar')||!wOverlay.hidden)return;
+  const b=document.createElement('div');b.className='pushBar';b.setAttribute('role','status');
+  b.innerHTML='<span>🔔 Je kreeg een seintje</span><button class="beheer" type="button">Beheren</button><button class="x" type="button" aria-label="Sluiten">✕</button>';
+  document.querySelector('main').appendChild(b);
+  const weg=()=>b.remove();
+  b.querySelector('.beheer').onclick=()=>{weg();pushBeheer()};
+  b.querySelector('.x').onclick=weg;
+  setTimeout(weg,12000);
+}
+/*/PUSH2*/
+document.getElementById('pushHulp').onchange=e=>{const c=pushCfg();if(c&&c.p===SLUG)pushAan(e.target.checked)};
+// na een check-in: telt als check-in na een melding (binnen 3 uur na aantikken), en bij de eerste check-in de vraag
+function pushNaCheckin(){
+  try{
+    const k=JSON.parse(localStorage.getItem('sj-push-klik')||'null');
+    if(k&&PUSHSOORTEN.includes(k.s)&&Date.now()-k.t<3*3600000){stat('pc_'+k.s);localStorage.removeItem('sj-push-klik')}
+  }catch(e){}
+  if(!pushKan()||Notification.permission!=='default'||pushCfg())return;
+  try{if(localStorage.getItem('sj-push-gevraagd'))return}catch(e){return}
+  setTimeout(pushVraag,3000);   // na het medaillekaartje (2,2 s); staat dat er, dan vragen we bij een volgende check-in
+}
+function pushVraag(){
+  if(document.querySelector('.steunk,.pushk')||pushCfg())return;
+  try{localStorage.setItem('sj-push-gevraagd','1')}catch(e){}
+  pushHaalSleutel().catch(()=>{});
+  const k=document.createElement('div');k.className='pushk';k.setAttribute('role','dialog');
+  k.innerHTML=`<button class="x" aria-label="Sluiten">✕</button><b>Seintje bij speelweer?</b><p><b>Voor papa en mama:</b> wil je een melding als het droog en lekker weer is om te spelen? Dan zeggen we erbij welke speeltuinen in __PLAATS__ jullie nog missen.</p><p class="klein">Hooguit één keer per week, op zaterdag, zondag of woensdagmiddag. Je voortgang blijft op je telefoon. Uitzetten kan altijd onder Uitleg.</p><div class="kn"><button class="ja">Ja, graag</button><button class="nee">Nee, dank je</button></div>`;
+  document.querySelector('main').appendChild(k);
+  k.querySelector('.ja').onclick=async()=>{k.remove();if(await pushAan(false))toast('Top, je krijgt een seintje als het speelweer is.')};
+  k.querySelector('.nee').onclick=()=>k.remove();
+  k.querySelector('.x').onclick=()=>k.remove();
+}
+(function(){
+  // binnengekomen via een melding: tellen, onthouden voor de check-in en het adres weer netjes maken
+  const q=new URLSearchParams(location.search),s=q.get('soort');
+  if(q.get('bron')==='push'&&PUSHSOORTEN.includes(s)){
+    stat('pk_'+s);
+    try{localStorage.setItem('sj-push-klik',JSON.stringify({s,t:Date.now()}))}catch(e){}
+    /*PUSH2*/setTimeout(pushBalk,1500);/*/PUSH2*/
+    q.delete('bron');q.delete('soort');
+    history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
+  }
+  // staat het seintje aan voor deze plaats: voortgang spiegelen en een verlopen abonnement stil vernieuwen
+  const c=pushCfg();
+  if(!c||!pushKan()||c.p!==SLUG)return;
+  if(Notification.permission!=='granted'){try{localStorage.removeItem('sj-push')}catch(e){}pushIdb('push');return}
+  const vernieuw=()=>{
+    pushSpiegel();
+    navigator.serviceWorker.getRegistration('/').then(reg=>reg?reg.pushManager.getSubscription():null).then(sub=>{if(!sub)pushAan(!!c.h)}).catch(()=>{});
+  };
+  // uitgezet via de knop in de melding: de service worker liet een vlag achter, dan niet opnieuw aanmelden
+  pushLees('push-uit').then(uit=>{
+    if(!uit)return vernieuw();
+    try{localStorage.removeItem('sj-push')}catch(e){}
+    pushIdb('push-uit');pushIdb('voortgang-'+c.p);pushTeken();
+  });
+})();
+pushTeken();
+/*/PUSH*/
+
+// deelknop
+document.getElementById('wShare').onclick=async()=>{
+  const url=SHARE||location.href;
+  const data={title:'Speeltuinjacht __PLAATS__',
+    text:`__PLAATS__ heeft ${PW.length} speeltuinen. Hoeveel kent jouw kind er?`,url};
+  stat('share');
+  try{
+    if(navigator.share){await navigator.share(data)}
+    else{await navigator.clipboard.writeText(url);toast('Link gekopieerd!')}
+  }catch(e){}
+};
+
+// deel één speeltuin: link met #s=<id> opent de kaart met die speeltuin
+document.getElementById('cshare').onclick=async()=>{
+  if(!cur)return;
+  const url=(SHARE||location.href.split('#')[0])+'#s='+cur.id;
+  const data={title:'Speeltuin '+cur.s+' in __PLAATS__',
+    text:`Speeltuin ${cur.s} in __PLAATS__. Al geweest?`,url};
+  stat('share');
+  try{
+    if(navigator.share){await navigator.share(data)}
+    else{await navigator.clipboard.writeText(url);toast('Link gekopieerd!')}
+  }catch(e){}
+};
+
+// gezinscode: gedeelde voortgang tussen toestellen (zonder account)
+const FAMWOORDEN=['AAP','BEER','VOS','UIL','EGEL','ZWAAN','KIKKER','VLINDER','PANDA','LEEUW','TIJGER','ZEBRA','KOALA','OTTER','DOLFIJN','WOLF','HAAS','MUIS','SPECHT','EEND'];
+let fam=null, famTimer=null;
+try{fam=localStorage.getItem('sj-fam')||null}catch(e){}
+function famMerge(remote){
+  let nieuw=0;
+  for(const [id,x] of Object.entries(remote||{})){
+    if(!x||x.v!==true)continue;
+    const cur=store[id];
+    if(!cur||!cur.v){store[id]={v:true,...(x.r?{r:x.r}:{})};nieuw++;}
+    else if(!cur.r&&x.r){cur.r=x.r;}
+  }
+  return nieuw;
+}
+async function famPull(){
+  if(!fam||!API)return 0;
+  try{
+    const r=await fetch(`${API}/fam/${fam}`);
+    if(!r.ok)return 0;
+    const d=await r.json();
+    const n=famMerge(d[SLUG]);
+    if(n>0){save();P.forEach(p=>{if(store[p.id]?.v)refreshPin(p.id)});update();}
+    return n;
+  }catch(e){return 0}
+}
+function famPush(){
+  if(!fam||!API)return;
+  clearTimeout(famTimer);
+  famTimer=setTimeout(()=>{
+    fetch(`${API}/fam/${fam}/${SLUG}`,{method:'PUT',keepalive:true,
+      headers:{'content-type':'application/json'},body:JSON.stringify(store)}).catch(()=>{});
+  },1500);
+}
+const fOverlay=document.getElementById('fOverlay');
+function paintFam(){
+  document.getElementById('fUit').hidden=!!fam;
+  document.getElementById('fAan').hidden=!fam;
+  if(fam)document.getElementById('fCode').textContent=fam;
+}
+function setFam(code){
+  fam=code;
+  try{code?localStorage.setItem('sj-fam',code):localStorage.removeItem('sj-fam')}catch(e){}
+  paintFam();
+}
+document.getElementById('zfam').onclick=()=>{paintFam();fOverlay.hidden=false};
+document.getElementById('fx').onclick=()=>{fOverlay.hidden=true};
+fOverlay.addEventListener('click',e=>{if(e.target===fOverlay)fOverlay.hidden=true});
+document.getElementById('fMaak').onclick=()=>{
+  const w=()=>FAMWOORDEN[Math.floor(Math.random()*FAMWOORDEN.length)];
+  setFam(`${w()}-${w()}-${w()}-${10+Math.floor(Math.random()*90)}`);
+  famPush();
+  toast('Gezinscode aangemaakt!');
+};
+document.getElementById('fKoppel').onclick=async()=>{
+  const raw=document.getElementById('fIn').value.toUpperCase().trim()
+    .replace(/\s+/g,'-').replace(/[^A-Z0-9-]/g,'');
+  const m=document.getElementById('fMsg');
+  if(raw.length<8){m.textContent='Die code is te kort; check of je hem goed hebt overgetypt.';return}
+  setFam(raw);
+  const n=await famPull();
+  famPush();
+  toast(n>0?`Gekoppeld! ${n} speeltuinen overgenomen.`:'Gekoppeld!');
+  fOverlay.hidden=true;
+};
+document.getElementById('fLos').onclick=()=>{
+  setFam(null);
+  toast('Ontkoppeld. Je voortgang blijft op dit toestel staan.');
+};
+document.getElementById('fDeel').onclick=async()=>{
+  const data={title:'Speeltuinjacht gezinscode',
+    text:`Doe mee met onze Speeltuinjacht! Open ${SHARE||location.href} en voer bij 👪 deze gezinscode in: ${fam}`};
+  try{
+    if(navigator.share){await navigator.share(data)}
+    else{await navigator.clipboard.writeText(data.text);toast('Code gekopieerd!')}
+  }catch(e){}
+};
+if(!API)document.getElementById('zfam').style.display='none';
+if(fam)famPull();
+
+// uitlegpaneel: eerste bezoek automatisch, daarna via de Uitleg-knop
+const wOverlay=document.getElementById('wOverlay');
+function showWhy(){wOverlay.hidden=false;/*PUSH*/pushTeken();/*/PUSH*/}
+document.getElementById('punten').onclick=()=>toast('⭐ 10 punten per speeltuin, 50 extra per complete wijk. Ontdekker vanaf 100, Speeltuinbaas vanaf 300.',5000);
+function hideWhy(){
+  wOverlay.hidden=true;
+  try{localStorage.setItem('sj-why-gezien','1')}catch(e){}
+}
+document.getElementById('whyBtn').onclick=()=>{stat('uitleg');showWhy()};
+document.getElementById('wx').onclick=hideWhy;
+document.getElementById('wGo').onclick=hideWhy;
+// lijst per wijk in het Uitleg-paneel: tik op een straat opent die speeltuin op de kaart
+document.querySelector('.wlijst').addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#s="]'); if(!a)return; e.preventDefault();
+  const p=P.find(x=>x.id===+a.getAttribute('href').slice(3)); if(!p)return;
+  hideWhy(); history.replaceState(null,'',location.pathname+location.search+'#s='+p.id);
+  map.setView([p.lat,p.lon],17); openCard(p);
+});
+wOverlay.addEventListener('click',e=>{if(e.target===wOverlay)hideWhy()});
+const deep=(()=>{const m=/[#&]s=(\d+)/.exec(location.hash);return m?P.find(p=>p.id===+m[1]):null})();
+let whyGezien=false;
+try{whyGezien=!!localStorage.getItem('sj-why-gezien')}catch(e){}
+if(!whyGezien&&!deep)showWhy();
+
+addEventListener('resize',()=>map.invalidateSize());
+const startView=()=>{map.invalidateSize(); if(deep)map.setView([deep.lat,deep.lon],16); else fitAll();};
+startView(); update(); stat('view'); if(deep)stat('deep');
+requestAnimationFrame(startView);
+addEventListener('load',()=>{startView(); if(deep)openCard(deep);});
+</script>

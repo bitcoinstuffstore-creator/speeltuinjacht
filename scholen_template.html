@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FBFCF9">
+<title>Voor scholen en buurtsportcoaches | Speeltuinjacht</title>
+<meta name="description" content="Kant-en-klaar materiaal per plaats: een bericht voor de nieuwsbrief, een QR-code en een verzamelkaart per wijk om af te drukken. Gratis, zonder aanmelden.">
+<link rel="canonical" href="__BASE__/scholen/">
+<link rel="icon" type="image/svg+xml" href="/iconen/favicon.svg?v=2"><link rel="icon" type="image/png" href="/iconen/icon-192.png?v=2"><link rel="apple-touch-icon" href="/iconen/icon-180.png?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&display=swap">
+<style>
+/* Voor scholen en buurtsportcoaches (26 nov 2026, advies Fable spoor C): per plaats een nieuwsbriefbericht, een QR-code
+   (gemaakt bij de bouw, /scholen/qr/<plaats>.svg) en een verzamelkaart per wijk (/scholen/kaart/). Alles werkt in de browser
+   met /plaatsen.json en /<plaats>/data.json; de links dragen ?bron=school, zodat het dashboard dit kanaal apart telt. */
+:root{--bg:#ECEFE7;--surface:#FBFCF9;--line:#D4D9CC;--ink:#242E20;--ink-soft:#5C6656;--accent:#E4572E;--done:#3F9467}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:600 1rem/1.5 'Nunito','Nunito Fallback',system-ui,sans-serif}
+.wrap{max-width:44rem;margin:0 auto;padding:1.2rem 1.1rem 3rem}
+.logo{font:600 1.6rem 'Fredoka','Fredoka Fallback';text-decoration:none;color:var(--ink)}.logo em{font-style:normal;color:var(--accent)}
+.mrk{width:1.3em;height:1.3em;vertical-align:-.3em;margin-right:.18em}
+.terugk{display:inline-flex;align-items:center;min-height:var(--tik,44px);margin-top:var(--s3,12px);font:800 .9375rem 'Nunito','Nunito Fallback';color:var(--ink);text-decoration:none}
+h1{font:600 clamp(1.875rem,1.2rem + 3vw,2.75rem)/1.12 'Fredoka','Fredoka Fallback';margin:1.4rem 0 .4rem;text-wrap:balance}
+h2{font:600 1.375rem/1.25 'Fredoka','Fredoka Fallback';margin:var(--s6,32px) 0 var(--s2,8px)}
+p,li{color:var(--ink-soft);margin-bottom:.75rem;max-width:65ch}
+ul{padding-left:1.2rem}
+a{color:var(--accent-tekst,#13304A)}
+.kaart{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-paneel,16px);padding:1rem 1.1rem;margin:.9rem 0}
+.knoppen{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
+.knop{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:var(--knop-h,48px);font:800 1rem 'Nunito','Nunito Fallback';padding:0 1rem;border-radius:var(--r-knop,12px);cursor:pointer;text-decoration:none;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.knop.p{background:var(--knop,#E4572E);border-color:var(--knop,#E4572E);color:var(--knop-ink,#FFF)}
+.knop:hover{border-color:var(--ink-soft)}.knop.p:hover{background:var(--knop-hover,#EE6538);border-color:var(--knop-hover,#EE6538)}
+label{display:block;font-weight:800;color:var(--ink);margin-bottom:.3rem}
+input[type=text]{width:100%;min-height:48px;font:700 1rem 'Nunito','Nunito Fallback';padding:0 .9rem;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+textarea{width:100%;min-height:9.5rem;font:600 .95rem/1.5 'Nunito','Nunito Fallback';padding:.7rem .8rem;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);resize:vertical}
+.klein{font-size:.875rem}
+.melding{color:var(--ink);font-weight:800}
+.qrrij{display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
+.qrrij img{width:150px;height:150px;background:#fff;border:1px solid var(--line);border-radius:.8rem;padding:.4rem;flex:0 0 auto}
+.qrrij>div{flex:1 1 14rem;min-width:0}
+.wijken{list-style:none;padding:0;display:grid;gap:.4rem;margin-top:.6rem}
+.wijken li{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:0;max-width:none;background:var(--bg);border-radius:12px;padding:.35rem .4rem .35rem .8rem}
+.wijken li b{color:var(--ink)}
+.wijken .knop{min-height:var(--tik,44px);padding:0 .8rem;font-size:.9rem;background:var(--surface)}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--focus,#1E6FA8);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="logo" href="/"><svg class="mrk" viewBox="41 85 430 430" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M130.000 232.000a126.000 126.000 0 1 1 252.000 0c0 37.800 -21.420 75.600 -65.520 128.520L256.000 490.300l-60.480 -129.780C151.420 307.600 130.000 269.800 130.000 232.000z" fill="#E4572E" stroke="#FBFCF9" stroke-width="25.20" stroke-linejoin="round"/><circle cx="215.17" cy="197.00" r="15.75" fill="#FBFCF9"/><circle cx="296.83" cy="197.00" r="15.75" fill="#FBFCF9"/><path d="M202.33 258.83C217.50 283.33 236.17 293.83 256.00 293.83S294.50 283.33 309.67 258.83" fill="none" stroke="#FBFCF9" stroke-width="26.83" stroke-linecap="round"/></svg>Speeltuin<em>jacht</em></a>
+<a class="terugk" href="/">‹ Terug naar de kaart</a>
+<h1>Voor scholen en buurtsportcoaches</h1>
+<p>Speeltuinjacht zet de speeltuinen van een plaats op één kaart. Kinderen vinken samen met hun ouders af waar ze gespeeld hebben en ontdekken zo nieuwe plekken in hun eigen buurt. Gratis, zonder account en zonder reclame.</p>
+<p>Wil je het noemen in een nieuwsbrief, op een ouderavond of bij een beweegactie? Kies hieronder je plaats. Je krijgt een bericht dat je zo kunt overnemen, een QR-code en een verzamelkaart per wijk om af te drukken. Aanmelden is niet nodig.</p>
+
+<div class="kaart">
+  <label for="plaats">Jouw plaats</label>
+  <input type="text" id="plaats" list="plaatsenLijst" autocomplete="off" placeholder="Bijvoorbeeld Meppel">
+  <datalist id="plaatsenLijst"></datalist>
+  <p class="klein" id="status" style="margin:.5rem 0 0">Typ de naam van je plaats en kies hem uit de lijst.</p>
+</div>
+
+<div id="materiaal" hidden>
+  <h2>1. Bericht voor de nieuwsbrief</h2>
+  <p>Neem het over zoals het is of pas het aan. De link telt mee als bezoek via een school, verder niets.</p>
+  <textarea id="bericht" readonly aria-label="Bericht voor de nieuwsbrief"></textarea>
+  <div class="knoppen"><button class="knop p" type="button" id="kopieer">Kopieer bericht</button></div>
+
+  <h2>2. QR-code</h2>
+  <div class="qrrij">
+    <img id="qr" alt="" width="150" height="150">
+    <div>
+      <p>Voor op een poster, in de nieuwsbrief of op het prikbord. Scannen met de camera van een telefoon opent de kaart van <b id="qrPlaats"></b>.</p>
+      <a class="knop" id="qrDownload" download>Download de QR-code</a>
+    </div>
+  </div>
+
+  <h2>3. Verzamelkaart per wijk</h2>
+  <p>Een A4 met de speeltuinen van één wijk als hokjes om af te kruisen. Voor op de koelkast of als opdracht voor de vakantie. Kinderen hoeven er geen telefoon bij te hebben; afvinken op de kaart kan later samen met een ouder.</p>
+  <ul class="wijken" id="wijken"></ul>
+
+  <h2>4. Een jacht met je klas of school</h2>
+  <p>Geef het een begin en een eind, bijvoorbeeld 5 speeltuinen voor de kerstvakantie. Je krijgt een link en een kort adres. Wie via die link meedoet, telt mee in de stand van de groep: hoeveel gezinnen meedoen, hoeveel speeltuinen samen gevonden zijn en hoeveel kinderen het doel haalden. Geen namen, alleen optelsommen.</p>
+  <form class="kaart" id="jachtForm">
+    <label for="jNaam">Naam van de jacht</label>
+    <input type="text" id="jNaam" maxlength="40" placeholder="Bijvoorbeeld Kerstjacht groep 5" required>
+    <div style="display:flex;gap:.8rem;flex-wrap:wrap;margin-top:.7rem">
+      <div style="flex:1 1 8rem"><label for="jDoel">Speeltuinen per kind</label><input type="text" inputmode="numeric" id="jDoel" value="5" required></div>
+      <div style="flex:1 1 10rem"><label for="jEind">Einddatum</label><input type="text" id="jEind" required></div>
+    </div>
+    <p class="klein" id="jMelding" style="margin:.6rem 0 0" role="status"></p>
+    <div class="knoppen"><button class="knop p" type="submit" id="jStart">Start de jacht</button></div>
+  </form>
+  <div class="kaart" id="jKlaar" hidden>
+    <b style="display:block;color:var(--ink)">De jacht staat klaar</b>
+    <p class="klein" style="margin:.2rem 0 .4rem">Zet deze link in de nieuwsbrief. Op papier kun je het korte adres gebruiken. Bewaar de link naar de stand, daar zie je hoe het gaat.</p>
+    <p class="kort" id="jKort" style="font:600 1.25rem 'Fredoka','Fredoka Fallback';color:var(--ink);word-break:break-all;margin:0"></p>
+    <div class="knoppen">
+      <button class="knop p" type="button" id="jKopieer">Kopieer bericht met link</button>
+      <a class="knop" id="jStand">Naar de stand</a>
+      <a class="knop" id="jPapier">Verzamelkaart met jacht</a>
+    </div>
+  </div>
+</div>
+
+<h2>Vragen of een idee?</h2>
+<p>Speeltuinjacht begon in Meppel, waar een basisschool het in de nieuwsbrief zette. Wil je iets anders, zoals een jacht voor de hele school of materiaal in een andere vorm? Mail <a href="mailto:hallo@speeltuinjacht.nl">hallo@speeltuinjacht.nl</a>.</p>
+<p><a href="/">‹ Terug naar de kaart</a></p>
+__VOETTEKST__
+</div>
+<script>
+(function(){
+  const BASE='__BASE__';
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+  let PL=[], gekozen=null;
+  fetch('/plaatsen.json').then(r=>r.json()).then(l=>{
+    PL=l.filter(p=>p.n>0).sort((a,b)=>a.naam.localeCompare(b.naam,'nl'));
+    $('plaatsenLijst').innerHTML=PL.map(p=>`<option value="${esc(p.naam)}"></option>`).join('');
+    const q=new URLSearchParams(location.search).get('p');
+    const p=q&&PL.find(x=>x.slug===q);
+    if(p){$('plaats').value=p.naam;kies(p)}
+  }).catch(()=>{$('status').textContent='De lijst met plaatsen kon niet laden. Probeer het later opnieuw.'});
+  const zoek=v=>{v=v.trim().toLowerCase();return PL.find(p=>p.naam.toLowerCase()===v||(p.a&&p.a.toLowerCase()===v))};
+  $('plaats').addEventListener('input',e=>{const p=zoek(e.target.value);if(p&&p!==gekozen)kies(p)});
+  $('plaats').addEventListener('change',e=>{const p=zoek(e.target.value);if(p)kies(p);else if(e.target.value.trim())$('status').textContent='Die plaats staat niet in de lijst. Kies een naam uit de lijst, of mail ons.'});
+  async function kies(p){
+    gekozen=p;
+    $('status').textContent='Even laden…';
+    let d;
+    try{d=await fetch(`/${p.slug}/data.json`).then(r=>{if(!r.ok)throw 0;return r.json()})}
+    catch(e){$('status').textContent='Het laden lukte niet. Probeer het opnieuw.';return}
+    if(gekozen!==p)return;
+    const sp=d.speeltuinen.filter(x=>!x.t);
+    const n=sp.length, link=`${BASE}/${p.slug}/?bron=school`;
+    history.replaceState(null,'',`?p=${p.slug}`);
+    $('status').innerHTML=`<span class="melding">${esc(p.naam)}: ${n} speeltuinen op de kaart.</span>`;
+    $('bericht').value=
+`Speeltuinjacht: ${n} speeltuinen in ${p.naam} op één kaart
+
+Hoeveel speeltuinen in ${p.naam} kent jouw kind al? Op Speeltuinjacht staan er ${n} op een kaart. Vink samen af waar jullie gespeeld hebben en ontdek nieuwe plekken in de buurt. Gratis, zonder account en zonder reclame.
+
+${link}`;
+    $('qr').src=`/scholen/qr/${p.slug}.svg`; $('qr').alt=`QR-code naar de speeltuinkaart van ${p.naam}`;
+    $('qrPlaats').textContent=p.naam;
+    $('qrDownload').href=`/scholen/qr/${p.slug}.svg`; $('qrDownload').setAttribute('download',`speeltuinjacht-${p.slug}-qr.svg`);
+    // wijken: speeltuinen zonder eigen wijk heten in de data zoals de plaats; die worden "Overige speeltuinen"
+    const per={};
+    for(const x of sp){const w=(x.w===d.naam||x.w===p.naam||x.w===p.a)?'':x.w;(per[w]=per[w]||[]).push(x)}
+    const rijen=Object.entries(per).sort((a,b)=>(a[0]===''?1:b[0]===''?-1:a[0].localeCompare(b[0],'nl')));
+    const knop=(w,label,aantal)=>`<li><span><b>${esc(label)}</b> <span class="klein">(${aantal})</span></span><a class="knop" href="/scholen/kaart/?p=${encodeURIComponent(p.slug)}${w===null?'':'&w='+encodeURIComponent(w)}">Afdrukken</a></li>`;
+    let html='';
+    if(rijen.length>1&&n<=60)html+=knop(null,`Heel ${p.naam}`,n);
+    html+=rijen.map(([w,l])=>knop(w,w||(rijen.length>1?'Overige speeltuinen':p.naam),l.length)).join('');
+    $('wijken').innerHTML=html;
+    $('materiaal').hidden=false;
+  }
+  // jacht met groepscode (26 nov 2026, spoor C): aanmaken via /api/jacht, daarna link, kort adres en stand
+  const morgen=d=>{const x=new Date();x.setDate(x.getDate()+d);return x};
+  const iso=d=>d.toLocaleDateString('sv-SE');
+  const leesDatum=t=>{t=t.trim();let m=/^(\d{1,2})[-\/ .](\d{1,2})[-\/ .](\d{4})$/.exec(t);if(m)return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;m=/^\d{4}-\d{2}-\d{2}$/.exec(t);return m?t:null};
+  const nlDatum=s=>new Date(s+'T12:00:00').toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'});
+  const eind0=morgen(28);$('jEind').value=`${eind0.getDate()}-${eind0.getMonth()+1}-${eind0.getFullYear()}`;
+  let jBericht='';
+  $('jachtForm').addEventListener('submit',async ev=>{
+    ev.preventDefault();
+    if(!gekozen){$('jMelding').textContent='Kies eerst je plaats.';return}
+    const eind=leesDatum($('jEind').value);
+    if(!eind){$('jMelding').textContent='Vul de einddatum in als dag-maand-jaar, bijvoorbeeld 19-12-2026.';return}
+    $('jStart').disabled=true;$('jMelding').textContent='Even bezig…';
+    let o=null;
+    try{o=await fetch('/api/jacht',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({p:gekozen.slug,naam:$('jNaam').value,doel:+$('jDoel').value,eind})}).then(r=>r.json())}catch(e){}
+    $('jStart').disabled=false;
+    if(!o||!o.code){$('jMelding').textContent=(o&&o.error)?`Dat lukte niet: ${o.error}.`:'Dat lukte niet. Controleer je verbinding en probeer het opnieuw.';return}
+    $('jMelding').textContent='';
+    const kort=`speeltuinjacht.nl/j/${o.code}`;
+    $('jKort').textContent=kort;
+    $('jStand').href=`/scholen/jacht/?c=${o.code}`;
+    $('jPapier').href=`/scholen/kaart/?p=${gekozen.slug}&jacht=${o.code}`;
+    jBericht=`${o.naam}: vind ${o.doel} ${o.doel===1?'speeltuin':'speeltuinen'} in ${gekozen.naam} voor ${nlDatum(o.eind)}
+
+Doe mee via de link hieronder. Vink samen af waar jullie gespeeld hebben; elke speeltuin telt mee voor de groep. Gratis, zonder account en zonder reclame. We tellen alleen hoeveel, niet wie.
+
+https://${kort}`;
+    $('jKlaar').hidden=false;$('jKlaar').scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  $('jKopieer').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(jBericht)}catch(e){}$('jKopieer').textContent='Gekopieerd';setTimeout(()=>$('jKopieer').textContent='Kopieer bericht met link',2000)});
+  $('kopieer').addEventListener('click',async()=>{
+    const t=$('bericht');
+    try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}
+    $('kopieer').textContent='Gekopieerd';setTimeout(()=>$('kopieer').textContent='Kopieer bericht',2000);
+  });
+})();
+</script>
+</body>
+</html>

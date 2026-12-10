@@ -1,0 +1,79 @@
+<style>
+/* vervangletters met de maten van Nunito en Fredoka (8 okt 2026, gemeten met tests/browser/fontmeet.cjs): tot de
+   webfont binnen is staat de tekst in Arial met dezelfde breedte en regelhoogte, dus bij de wissel verspringt er niets */
+@font-face{font-family:'Nunito Fallback';src:local('Arial'),local('ArialMT'),local('Helvetica Neue'),local('Roboto');font-weight:400 600;size-adjust:100.67%;ascent-override:100.32%;descent-override:34.77%;line-gap-override:0%}
+@font-face{font-family:'Nunito Fallback';src:local('Arial Bold'),local('Arial-BoldMT'),local('Helvetica Neue Bold'),local('Roboto Bold');font-weight:700 900;size-adjust:100.19%;ascent-override:100.81%;descent-override:34.93%;line-gap-override:0%}
+@font-face{font-family:'Fredoka Fallback';src:local('Arial Bold'),local('Arial-BoldMT'),local('Helvetica Neue Bold'),local('Roboto Bold');size-adjust:93.94%;ascent-override:103.26%;descent-override:25.55%;line-gap-override:0%}
+/* Huisstijl "valtegel" (proef 7 okt 2026, HUISSTIJL=1): witte basis, nachtblauwe tekst, het oranje van het logo,
+   rustig en zonder patronen (de korrels zijn op 7 okt afgekeurd).
+   Komt na de stijl van de pagina zelf, dus deze waarden winnen. */
+:root{
+  --bg:#FFFFFF;--surface:#F8FAFB;--line:#E3E8ED;--track:#E6EBF0;--chip:#FFFFFF;   /* 7 okt avond: vlakken zachter (was #F2F5F8 en #DCE3EA), zodat de kleuren beter uitkomen */
+  --ink:#13304A;--ink-soft:#4C6074;
+  --accent:#E4572E;--accent-ink:#FFFFFF;
+  --done:#2B8A5A;--done-soft:#DCF0E4;--blauw:#1E6FA8;--geel:#FFC23D;
+  --shadow:0 8px 28px rgba(19,48,74,.13);
+  --map-ground:#E6EBF0;--focus:#1E6FA8;--done-ink:#1D6340;
+  --dim:rgba(19,48,74,.28);--overlay:rgba(9,24,38,.5);--pin-wacht:#B4BFCA;--pin-weg:#96A2AE;
+  /* Knoporanje = logo-oranje (Mario, 8 okt 2026: het donkerdere #C74725 uit de bouwbrief was te mat, en de kleur moet overal
+     gelijk zijn). Wit haalt daarop 3,7:1: genoeg voor grote vette tekst (WCAG 1.4.3, vet vanaf 18,66 px), daarom hebben de
+     grote knoppen --knop-tekst (19 px, 800). Kleine witte tekst op oranje (chips, labels, knopjes) haalt de 4,5:1 bewust niet;
+     besluit Mario. tests/contrast.test.js bewaakt dit.
+     Nadruktekst (kopjes, tellers, links) is nachtblauw (Mario, 9 okt 2026: het donkere oranje #C74725 voelde zwaar);
+     oranje is er alleen voor het logo, de knoppen, de balk en het bolletje met het stapnummer. */
+  /* Kleurtaken (screening 9 okt 2026), bewaakt door tests/kleurtaken.test.js:
+     oranje (--knop) = doen en het spel: knoppen, voortgang onderweg, pins van nog te ontdekken
+     groen (--done)  = gedaan: vinkje, Bezocht, bezochte pins, een balk die vol is
+     geel (--geel)   = bewaard: de ster
+     nachtblauw (--ink) = tekst. Grijs = rust (vlakken en randen). */
+  /* aanwijzen maakt de knop lichter, niet donkerder: het gaat om spelen en het moet energie geven (Mario, 9 okt 2026) */
+  --knop:#E4572E;--knop-hover:#EE6538;--knop-ink:#FFFFFF;--accent-tekst:#13304A;--knop-tekst:1.1875rem;
+  --zacht-oranje:#FDEEE8;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+  --r-knop:12px;--r-paneel:16px;--knop-h:48px;--tik:44px;
+  --inhoud:72rem;   /* één inhoudslijn voor kop, spelbalk en knoppen (1152 px) */
+}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+body{background:var(--bg)}
+/*KOP*/
+.sjkop{display:block;height:auto;padding:0;margin:0;border:0;position:sticky;top:0;z-index:1200;background:rgba(255,255,255,.94);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px)}
+.sjkop{box-shadow:0 1px 0 #D3DBE3,0 4px 14px rgba(19,48,74,.10)}   /* duidelijke grens onder de vaste kop, ook in het spel (Mario, 7 okt avond) */
+.sjkop .in{width:100%;max-width:62rem;margin:0 auto;padding:0 1.1rem;min-height:3.6rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 1rem}
+.sjkop nav{flex-wrap:wrap}   /* bij 200% tekst slaat het menu om in plaats van buiten beeld te lopen (8 okt 2026) */
+.sjkop .logo{font:600 1.45rem 'Fredoka','Fredoka Fallback',system-ui,sans-serif;color:var(--ink);text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:0}
+.sjkop .logo em{font-style:normal;color:var(--accent)}
+.sjkop .logo .mrk{width:1.15em;height:1.15em;margin-right:.3rem}
+.sjkop nav{display:flex;gap:.2rem}
+.sjkop nav a{font:800 .9rem 'Nunito','Nunito Fallback',system-ui,sans-serif;color:var(--ink-soft);text-decoration:none;padding:.45rem .7rem;border-radius:.8rem;white-space:nowrap}
+.sjkop nav a:hover{color:var(--ink);background:var(--surface)}
+.sjkop nav a[aria-current="page"]{color:var(--ink);background:var(--surface);box-shadow:inset 0 -3px 0 var(--accent)}
+.sjkop a:focus-visible{outline:3px solid var(--blauw);outline-offset:2px}
+@media (max-width:560px){
+  .sjkop .in{min-height:3.2rem;padding:0 .7rem;gap:0 .4rem}
+  .sjkop .logo{font-size:1.2rem}
+  .sjkop nav a{font-size:.8rem;padding:.4rem .45rem}
+  .sjkop nav a.breed{display:none}
+}
+/* allersmalste telefoons (320 px): logo en menu iets kleiner, zodat Help mee op één regel blijft */
+@media (max-width:359px){.sjkop .logo{font-size:1.02rem}.sjkop nav{gap:0}.sjkop nav a{font-size:.74rem;padding:.4rem .32rem}}
+/* in het spel: kop iets compacter en even breed als de spelbalk; het terugpijltje is dubbel met Kaart en het logo */
+.sjkop.spel .in{max-width:none;min-height:3rem;padding:0 max(1rem,calc((100% - var(--inhoud,72rem))/2))}   /* zelfde inhoudslijn als plaatsnaam en knoppen (8 okt 2026) */
+.sjkop.spel~header .terug{display:none}
+/* in het spel is --surface het witte vlak dat boven de kaart zweeft (kaart van een speeltuin, vensters, knoppen)
+   en --bg het lichtgrijze ingezette vlak (lijst, vakjes), zoals de spelpagina altijd bedoeld is */
+body.spel{--surface:#FFFFFF;--bg:#F8FAFB}
+/* spelbalk en knoppenbalk zijn wit; onder de vaste kop en waar de kaart begint staat een lijn met schaduw */
+.sjkop.spel~header{background:var(--surface);border-bottom:0;padding-top:.3rem}
+.sjkop.spel~.tbar,.sjkop.spel~.chips{background:var(--surface)}
+.sjkop.spel~.tbar{padding-top:.2rem}
+/* grens tussen het witte blok en de kaart: een duidelijke lijn plus een zachte schaduw over de bovenrand van kaart en lijst
+   (op de kaart zelf, boven de kaartlagen en onder knoppen en vensters, zodat Leaflet hem niet bedekt) */
+.sjkop.spel~.tbar,.sjkop.spel~.chips{border-bottom:1px solid #B9C5D1}
+.sjkop.spel~main::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;z-index:1400;pointer-events:none;
+  background:linear-gradient(rgba(19,48,74,.30),rgba(19,48,74,.10) 40%,rgba(19,48,74,0))}
+@media (max-width:560px){.sjkop.spel .in{min-height:2.75rem}}
+/* het eigen kopje van de pagina is vervangen door de vaste kop */
+.wrap>header,.wrap>a.logo{display:none}
+</style>
+<header class="sjkop"><div class="in"><a class="logo" href="/" aria-label="Speeltuinjacht, naar de startpagina"><svg class="mrk" viewBox="41 85 430 430" aria-hidden="true" focusable="false"><path d="M130.000 232.000a126.000 126.000 0 1 1 252.000 0c0 37.800 -21.420 75.600 -65.520 128.520L256.000 490.300l-60.480 -129.780C151.420 307.600 130.000 269.800 130.000 232.000z" fill="#E4572E" stroke="#FFFFFF" stroke-width="25.20" stroke-linejoin="round"/><circle cx="215.17" cy="197.00" r="15.75" fill="#FFFFFF"/><circle cx="296.83" cy="197.00" r="15.75" fill="#FFFFFF"/><path d="M202.33 258.83C217.50 283.33 236.17 293.83 256.00 293.83S294.50 283.33 309.67 258.83" fill="none" stroke="#FFFFFF" stroke-width="26.83" stroke-linecap="round"/></svg>Speeltuin<em>jacht</em></a>
+<nav aria-label="Hoofdmenu"><a href="/">Kaart</a><a href="/over/">Over</a><a href="/nieuw/" class="breed">Nieuw</a><a href="/steun/">Help mee</a></nav></div></header>

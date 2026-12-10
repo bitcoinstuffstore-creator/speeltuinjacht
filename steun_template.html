@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FBFCF9">
+<title>Help mee | Speeltuinjacht</title>
+<meta name="description" content="Speeltuinjacht is gratis, zonder account en zonder reclame. Zo help je mee: delen, feedback geven, opmerkingen achterlaten en beoordelen. Donaties zijn welkom voor de continuïteit.">
+<link rel="canonical" href="__BASE__/steun/">
+<link rel="icon" type="image/svg+xml" href="/iconen/favicon.svg?v=2"><link rel="icon" type="image/png" href="/iconen/icon-192.png?v=2"><link rel="apple-touch-icon" href="/iconen/icon-180.png?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&display=swap">
+<style>
+:root{--bg:#ECEFE7;--surface:#FBFCF9;--line:#D4D9CC;--ink:#242E20;--ink-soft:#5C6656;--accent:#E4572E;--accent-ink:#FFF6F2;--done:#3F9467}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:600 1rem/1.5 'Nunito','Nunito Fallback',system-ui,sans-serif}
+.wrap{max-width:44rem;margin:0 auto;padding:1.2rem 1.1rem 3rem}
+header{display:flex;align-items:center;justify-content:space-between;height:3.2rem}
+.logo{font:600 1.6rem 'Fredoka','Fredoka Fallback';text-decoration:none;color:var(--ink)}.logo em{font-style:normal;color:var(--accent)}
+.terug{font:800 .85rem 'Nunito','Nunito Fallback';color:var(--ink-soft);text-decoration:none}
+h1{font:600 clamp(1.875rem,1.2rem + 3vw,2.75rem)/1.12 'Fredoka','Fredoka Fallback';margin:1.4rem 0 .4rem;text-wrap:balance}
+h2{font:600 1.375rem/1.25 'Fredoka','Fredoka Fallback';margin:var(--s6,32px) 0 var(--s2,8px)}
+p,li{color:var(--ink-soft);margin-bottom:.75rem;max-width:65ch}
+ul{padding-left:1.2rem}
+a{color:var(--accent-tekst,#13304A)}
+.q{border-left:4px solid var(--accent);padding:.2rem 0 .2rem 1rem;margin:1rem 0;font:600 1.15rem 'Fredoka','Fredoka Fallback';color:var(--ink);text-wrap:balance}
+.kaart{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:1.1rem 1.2rem;margin:.9rem 0}
+.kaart b.k{display:block;font:600 1.05rem 'Fredoka','Fredoka Fallback';color:var(--ink);margin-bottom:.3rem}
+.knoppen{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+.knop{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:var(--knop-h,48px);font:800 1rem 'Nunito','Nunito Fallback';padding:0 1rem;border-radius:var(--r-knop,12px);cursor:pointer;text-decoration:none;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.knop.p{background:var(--knop,#E4572E);border-color:var(--knop,#E4572E);color:var(--knop-ink,#FFF);font-size:var(--knop-tekst,1.1875rem)}
+.knop:hover{border-color:var(--ink-soft)}
+.knop.p:hover{background:var(--knop-hover,#EE6538);border-color:var(--knop-hover,#EE6538)}
+.klein{font-size:.875rem}
+.tegels{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.6rem;margin:.8rem 0}
+.tegel{background:var(--surface);border:1px solid var(--line);border-radius:.9rem;padding:.7rem .9rem}
+.tegel b{display:block;font:600 1.5rem/1 'Fredoka','Fredoka Fallback';color:var(--ink);font-variant-numeric:tabular-nums}
+.tegel span{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+small{display:block;margin-top:2rem;font-size:.875rem;color:var(--ink-soft)}
+.btc{margin-top:.8rem;border-top:1px solid var(--line);padding-top:.7rem}
+.btc summary{cursor:pointer;font:800 .9rem 'Nunito','Nunito Fallback';color:var(--ink)}
+.qrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.8rem;margin-top:.7rem}
+.qrkaart{background:var(--bg);border:1px solid var(--line);border-radius:.9rem;padding:.8rem;text-align:center}
+.qrkaart img{background:#fff;border-radius:.6rem;padding:.3rem;width:160px;height:160px}
+.qrkaart b{display:block;margin:.5rem 0 .2rem;color:var(--ink)}
+.qrkaart code{text-align:left;font-size:.68rem}
+.qrkaart .knop{padding:.45rem .8rem;font-size:.8rem}
+.btcrow{display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;margin-top:.7rem}
+.btcrow img{border:1px solid var(--line);border-radius:.8rem;background:#fff;padding:.3rem;flex:0 0 auto}
+.btcrow>div{flex:1 1 14rem;min-width:0}
+code{display:block;font:600 .72rem/1.4 ui-monospace,Menlo,monospace;word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:.6rem;padding:.5rem .6rem;margin:.4rem 0 .6rem;color:var(--ink)}
+.mrk{width:1.3em;height:1.3em;vertical-align:-.3em;margin-right:.18em}
+/* Help mee (8 okt 2026): de manieren om mee te helpen voorop als rustige kaartjes; geldzaken eronder, kleiner en gedempt */
+.manieren{list-style:none;padding:0;display:grid;gap:var(--s2,8px);margin:var(--s3,12px) 0 0}
+.manieren li{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-paneel,16px);padding:var(--s3,12px) var(--s4,16px);margin:0;max-width:none}
+.manieren li b{color:var(--ink)}
+.geld{background:transparent;font-size:.9375rem}
+.knoppen:not(:has(>:not([hidden]))){display:none}   /* geen lege ruimte zolang er geen donatieknop is */
+.geld p{font-size:.9375rem}
+.btc summary{min-height:var(--tik,44px);display:flex;align-items:center;list-style:none}
+.btc summary::-webkit-details-marker{display:none}
+.btc summary::after{content:'▾';margin-left:var(--s2,8px);font-size:1.15rem;line-height:1;transition:transform .2s}
+.btc[open] summary::after{transform:rotate(180deg)}
+/* bouwbrief UI (8 okt 2026): zelfde maten als de startpagina. Tekst 16px/1.5, regels tot 65 tekens, knoppen 48px,
+   wit op het knoporanje (--knop, gelijk aan het logo) en oranje links in --accent-tekst. Terug naar de kaart staat bovenaan. */
+.terugk{display:inline-flex;align-items:center;min-height:var(--tik,44px);margin-top:var(--s3,12px);font:800 .9375rem 'Nunito','Nunito Fallback';color:var(--ink);text-decoration:none}
+.terugk:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--focus,#1E6FA8);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="logo" href="/"><svg class="mrk" viewBox="41 85 430 430" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M130.000 232.000a126.000 126.000 0 1 1 252.000 0c0 37.800 -21.420 75.600 -65.520 128.520L256.000 490.300l-60.480 -129.780C151.420 307.600 130.000 269.800 130.000 232.000z" fill="#E4572E" stroke="#FBFCF9" stroke-width="25.20" stroke-linejoin="round"/><circle cx="215.17" cy="197.00" r="15.75" fill="#FBFCF9"/><circle cx="296.83" cy="197.00" r="15.75" fill="#FBFCF9"/><path d="M202.33 258.83C217.50 283.33 236.17 293.83 256.00 293.83S294.50 283.33 309.67 258.83" fill="none" stroke="#FBFCF9" stroke-width="26.83" stroke-linecap="round"/></svg>Speeltuin<em>jacht</em></a>
+<a class="terugk" href="/">‹ Terug naar de kaart</a>
+__BANNER__
+<h1>Samen buiten, daar draait het om</h1>
+<p>Speeltuinjacht is er voor één ding: een kind en een ouder die samen een leuke tijd hebben buiten. Elke stip op de kaart is een reden om erop uit te gaan.</p>
+<p>Voor gezinnen is het gratis en dat blijft zo. Zonder account, zonder reclame, en we volgen je niet. Je voortgang blijft op je toestel, tenzij je die met je gezin deelt.</p>
+
+<h2>Zo help je het meest</h2>
+<ul class="manieren">
+  <li><b>Deel de kaart</b> met een ander gezin. Elke ouder die meedoet, brengt een kind naar buiten.</li>
+  <li><b>Voeg op de kaart een foto, opmerking of tip toe</b>, bijvoorbeeld voor welke leeftijd een speeltuin is. Zo helpen ouders elkaar.</li>
+  <li><b>Beoordeel</b> met je kind de speeltuinen. Die oordelen maken de kaart beter voor iedereen.</li>
+  <li><b>Geef feedback.</b> Mis je iets, of werkt iets niet? Mail <a href="mailto:hallo@speeltuinjacht.nl">hallo@speeltuinjacht.nl</a>.</li>
+</ul>
+
+<h2 id="doneren">Donaties</h2>
+<p>We maken kosten voor hosting, domein en kaarten. Die zijn laag, maar niet nul. Een donatie is welkom en gaat naar het draaiend houden en verder ontwikkelen van Speeltuinjacht. Het verandert niets aan wat je op de kaart kunt. Op termijn dragen ook rapporten voor gemeenten bij aan de kosten; voor gezinnen blijft alles gratis.</p>
+<div class="kaart geld">
+  <div class="knoppen" id="knoppen">
+    <a class="knop p" id="kIdeal" hidden href="__IDEAL__">Doneren via iDEAL</a>
+    <a class="knop" id="kPetje" hidden href="__PETJEAF__">Maandelijks via Petje.af</a>
+    <span class="klein" id="kBinnenkort">De donatieknoppen komen binnenkort. Tot die tijd: deel de kaart met een ander gezin, dat helpt het meest.</span>
+  </div>
+  <!-- iDEAL: werkt met iedere Nederlandse bank en de gever kiest zelf het bedrag. Verschijnt zodra IDEAL in
+       DONATIES (gen_site.py) is ingevuld; de QR is dan een gewoon webadres, dus ook met de camera te scannen. -->
+  <div class="btc" id="idealBlok" hidden>
+    <b class="k" style="font-size:.95rem">Zit je op een computer?</b>
+    <div class="btcrow">
+      <img id="qrIdeal" src="/iconen/qr-ideal.svg" alt="QR-code naar de donatiepagina van Speeltuinjacht" width="130" height="130">
+      <div><p class="klein" style="margin:0">Scan deze code met de camera van je telefoon, dan opent de betaalpagina daar. Je kiest zelf het bedrag en je eigen bank. Op je telefoon gebruik je gewoon de knop <b>Doneren via iDEAL</b> hierboven.</p></div>
+    </div>
+  </div>
+  <!-- Geen QR-code meer bij de bankoverschrijving (16 sep 2026). De girocode (EPC069-12) wordt door de ING-app wel
+       gelezen, maar die laat je geen bedrag invullen als de code er geen bedrag in heeft, dus scannen geeft daar een
+       betaalscherm waarmee je niets kunt. Een code met een vast bedrag werkt wel, maar de keuze beperken wil Mario niet
+       (vrij bedrag). Het plaatje en maak_qr_iban.py blijven in de projectmap voor een poster of een latere poging; de
+       vrije keuze loopt via het rekeningnummer, en straks via een iDEAL-betaallink (zet_donatielink.py). -->
+  <div class="btc" id="ibanBlok" hidden>
+    <b class="k" style="font-size:.95rem">Doneren via bankoverschrijving</b>
+    <p class="klein">Werkt met iedere bank en je kiest zelf het bedrag. Maak over naar <code id="iban" style="display:inline;padding:.15rem .4rem;margin:0">__IBAN__</code> t.n.v. __TNV__, onder vermelding van Speeltuinjacht. <button class="knop" type="button" id="kopieerIban" style="padding:.35rem .7rem;font-size:.8rem">Kopieer IBAN</button></p>
+  </div>
+  <!-- 8 okt 2026: de technische gegevens voor bitcoin staan ingeklapt, zodat de manieren om mee te helpen voorop staan -->
+  <details class="btc">
+    <summary>₿ Doneren met bitcoin</summary>
+    <p class="klein">Ook mogelijk. Scan met je wallet of kopieer het adres. Lightning voor kleine bedragen, on-chain voor grotere.</p>
+    <div class="qrs">
+      <div class="qrkaart">
+        <img src="/iconen/qr-lightning.svg" alt="QR-code Lightning-adres" width="160" height="160">
+        <b>⚡ Lightning</b>
+        <code id="lnaddr">speeltuinjacht@blink.sv</code>
+        <button class="knop" type="button" data-copy="speeltuinjacht@blink.sv">Kopieer adres</button>
+      </div>
+      <div class="qrkaart">
+        <img src="/iconen/qr-onchain.svg" alt="QR-code Bitcoin-adres" width="160" height="160">
+        <b>On-chain</b>
+        <code id="btcaddr">bc1plmlhhg6s8etswzv6nl5pvmyrg83a44qpqsjeatlfw3v0cj59ej4qdjpu8t</code>
+        <button class="knop" type="button" data-copy="bc1plmlhhg6s8etswzv6nl5pvmyrg83a44qpqsjeatlfw3v0cj59ej4qdjpu8t">Kopieer adres</button>
+      </div>
+    </div>
+  </details>
+  <p class="klein" style="margin-top:.7rem;margin-bottom:0">Sponsor je liever als lokale ondernemer een hele plaats? Mail <a href="mailto:hallo@speeltuinjacht.nl">hallo@speeltuinjacht.nl</a>.</p>
+</div>
+
+<p><a href="/">‹ Terug naar de kaart</a></p>
+__VOETTEKST__
+</div>
+<script>
+// knoppen alleen tonen als er een echte link is ingevuld
+const links={kIdeal:'__IDEAL__',kPetje:'__PETJEAF__'};
+document.getElementById('kBinnenkort').hidden=true;
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Gekopieerd!'}catch(e){}});
+let n=0;for(const [id,u] of Object.entries(links)){const a=document.getElementById(id);if(u&&!u.startsWith('__')){a.hidden=false;n++}}
+// iDEAL-blok met de camerascanbare QR alleen bij een echte link; ontbreekt het plaatje, dan blijft de knop over
+if(links.kIdeal&&!links.kIdeal.startsWith('__')){
+  document.getElementById('idealBlok').hidden=false;
+  const q=document.getElementById('qrIdeal');
+  q.onerror=()=>{q.hidden=true};
+}
+if(n)document.getElementById('kBinnenkort').hidden=true;
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Gekopieerd!'}catch(e){}});
+const iban='__IBAN__';
+if(iban&&!iban.startsWith('__')){
+  document.getElementById('ibanBlok').hidden=false; document.getElementById('kBinnenkort').hidden=true;
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Gekopieerd!'}catch(e){}});
+  document.getElementById('kopieerIban').onclick=async()=>{try{await navigator.clipboard.writeText(iban.replace(/\s/g,''));document.getElementById('kopieerIban').textContent='Gekopieerd!'}catch(e){}};
+}
+</script>
+</body></html>

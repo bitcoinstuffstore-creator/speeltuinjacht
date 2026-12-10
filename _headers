@@ -1,0 +1,29 @@
+# Bewaartijden (17 sep 2026). Cloudflare Pages gaf standaard alles max-age=0 (pagina's) of 4 uur (de rest)
+# en stuurt geen ETag mee, dus een terugkerende bezoeker haalde elke pagina en elk bestand opnieuw op.
+#
+# Let op: Pages voegt de regels die matchen SAMEN in één Cache-Control in plaats van de laatste te laten
+# winnen. Een algemene regel /* naast /lib/* geeft dus "max-age=300, max-age=2592000", en de eerste wint.
+# Daarom staat hier geen /* maar /:plaats/, dat precies één laag diep matcht: alle kaart- en tekstpagina's
+# (/meppel/, /over/, /steun/) maar niet /lib/leaflet.js of /iconen/favicon.svg. Getest op proto 17 sep 2026.
+#
+# Bij het verversen van Leaflet in lib/: geef zo'n bestand een nieuwe naam, anders houdt een bezoeker tot
+# een maand lang de oude versie.
+
+/
+  Cache-Control: public, max-age=300
+
+/:plaats/
+  Cache-Control: public, max-age=300
+
+/lib/*
+  Cache-Control: public, max-age=2592000
+
+/iconen/*
+  Cache-Control: public, max-age=2592000
+
+/og/*
+  Cache-Control: public, max-age=604800
+
+# de service worker moet meteen kunnen veranderen
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate

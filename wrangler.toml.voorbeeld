@@ -1,0 +1,22 @@
+# Kopieer naar wrangler.toml en vul je eigen waarden in.
+name = "speeltuinjacht"
+pages_build_output_dir = "./site"
+compatibility_date = "2026-09-01"
+
+[[kv_namespaces]]
+binding = "SJDATA"
+id = "<id van je KV-namespace>"
+
+[vars]
+CF_ACCOUNT_ID = "<je Cloudflare account-id>"
+NOTIFY_TO = "<adres voor meldingen>"
+
+# Preview-deploys met een eigen database, zodat testen geen echte gegevens raakt.
+[env.preview]
+[[env.preview.kv_namespaces]]
+binding = "SJDATA"
+id = "<id van je KV-namespace voor preview>"
+
+[env.preview.vars]
+CF_ACCOUNT_ID = "<je Cloudflare account-id>"
+NOTIFY_TO = "<adres voor meldingen>"
