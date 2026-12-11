@@ -781,6 +781,51 @@ def scholen_bouwen(plaatsen):
     os.makedirs(f"{SITE}/scholen/jacht"); open(f"{SITE}/scholen/jacht/index.html",'w').write(huisstijl(open(f"{SP}/jacht_template.html").read(),'/scholen/'))
     print(f"[scholen] pagina, verzamelkaart en {sum(1 for p in plaatsen if p.get('n'))} QR-codes")
 
+def materiaal_bouwen(plaatsen, groepen):
+    """Materiaal voor gemeenten (11 dec 2026): /gemeente/materiaal/ met teksten per gemeente, logo's en een zip.
+    /gemeenten.json: per gemeente het aantal speelplekken (ook kleine woonplaatsen zonder eigen kaart) en de plaatsen met een kaart."""
+    import shutil, zipfile, io
+    gem={}
+    for p in plaatsen:
+        g=p.get('gemeente') or (groepen.get(p['slug']) or {}).get('gemeente') or {'nijeveen':'Meppel','veeningen':'De Wolden'}.get(p['slug'])   # handmatige plaatsen staan niet in de landelijke groepen
+        if not g or not p.get('n'): continue
+        x=gem.setdefault(g,{'n':0,'plaatsen':[]}); x['n']+=p['n']; x['plaatsen'].append({'slug':p['slug'],'naam':p['naam'],'n':p['n']})
+    for k in KLEIN:
+        if k['gemeente'] in gem: gem[k['gemeente']]['n']+=k['n']
+    for g,x in gem.items():
+        x['plaatsen'].sort(key=lambda p:-p['n'])
+        x['hoofd']=next((p['slug'] for p in x['plaatsen'] if p['naam']==g),x['plaatsen'][0]['slug'])
+    json.dump(dict(sorted(gem.items())),open(f"{SITE}/gemeenten.json",'w'),ensure_ascii=False,separators=(',',':'))
+    # logo's naast de banner in /pers/logo/, en alles in één zip met een leesmij
+    os.makedirs(f"{SITE}/pers/logo",exist_ok=True)
+    logos=['wordmark.svg','wordmark-1622.png','wordmark-transparant.svg','wordmark-transparant-1622.png','wordmark-wit.svg','wordmark-wit-1622.png','merk.svg','merk-1024.png','merk-transparant.svg','merk-transparant-1024.png']
+    for f in logos: shutil.copy(f"{SP}/logo/{f}",f"{SITE}/pers/logo/{f}")
+    leesmij=("Speeltuinjacht: materiaal voor gemeenten\n========================================\n\n"
+        "Vrij te gebruiken, in te korten en aan te passen. Een link naar https://speeltuinjacht.nl stellen we op prijs.\n"
+        f"Teksten met de aantallen van uw gemeente: {BASE_URL}/gemeente/materiaal/\n\n"
+        "Alternatieve teksten\n--------------------\n"
+        "logo/* en beeldmerk/*: Speeltuinjacht\n"
+        "speeltuinjacht-banner-1584x396.png: Speeltuinjacht. Welke speeltuin ontdekken jullie vandaag? Ruim 28.000 speelplekken in heel Nederland. Gratis, zonder account. speeltuinjacht.nl\n"
+        "scherm-kaart.jpg: Telefoonscherm van Speeltuinjacht met een kaart van Meppel en 112 speeltuinen\n"
+        "scherm-speeltuin.jpg: Telefoonscherm van Speeltuinjacht met de gegevens van één speeltuin\n\n"
+        "Logo\n----\n"
+        "wordmark: op wit of licht. wordmark-transparant: zonder vlak. wordmark-wit: witte letters op nachtblauw, voor een donkere achtergrond.\n"
+        "merk: alleen de pin, voor kleine plekken en profielfoto's.\n"
+        "Kleuren: oranje #E4572E, nachtblauw #13304A, wit #FFFFFF.\n"
+        "Niet uitrekken, niet van kleur veranderen, het gezichtje niet weglaten. Vrije ruimte rondom: minstens de helft van de hoogte van de pin.\n\n"
+        "Kaartgegevens: (c) OpenStreetMap-bijdragers.\nVragen of ander beeld: hallo@speeltuinjacht.nl\n")
+    buf=io.BytesIO()
+    with zipfile.ZipFile(buf,'w',zipfile.ZIP_DEFLATED) as z:
+        z.writestr('LEESMIJ.txt',leesmij)
+        for f in logos: z.write(f"{SP}/logo/{f}",f"{'beeldmerk' if f.startswith('merk') else 'logo'}/speeltuinjacht-{f}")
+        z.write(f"{SP}/pers/speeltuinjacht-banner-1584x396.png",'speeltuinjacht-banner-1584x396.png')
+        for f in ('scherm-kaart.jpg','scherm-speeltuin.jpg'): z.write(f"{SP}/iconen/{f}",f"schermafbeeldingen/speeltuinjacht-{f}")
+    open(f"{SITE}/pers/speeltuinjacht-materiaal.zip",'wb').write(buf.getvalue())
+    os.makedirs(f"{SITE}/gemeente/materiaal",exist_ok=True)
+    o=open(f"{SP}/materiaal_template.html").read().replace('__BASE__',BASE_URL).replace('__ZIPKB__',str(round(len(buf.getvalue())/1024)))
+    open(f"{SITE}/gemeente/materiaal/index.html",'w').write(huisstijl(og_standaard(voettekst(o),'/gemeente/'),'/gemeente/').replace('</head>',ANALYTICS+'\n</head>'))
+    print(f"[materiaal] {len(gem)} gemeenten, zip {round(len(buf.getvalue())/1024)} kB")
+
 def main():
     os.makedirs(SITE,exist_ok=True)
     import glob as _gl
@@ -879,7 +924,7 @@ def main():
     if SITEMAP_ALLE: urls+=[f"{BASE_URL}/{p['slug']}/" for p in plaatsen if not p.get('live')]
     # vaste pagina's horen in dezelfde lijst, zodat het logaantal gelijk is aan wat er echt in sitemap.xml staat
     # (19 sep 2026: de log zei 848 terwijl de sitemap 852 urls had, omdat over/steun/privacy/nieuw niet werden meegeteld)
-    urls+=[f"{BASE_URL}/over/",f"{BASE_URL}/steun/",f"{BASE_URL}/privacy/",f"{BASE_URL}/gemeente/"]+([f"{BASE_URL}/scholen/"] if SCHOLEN else [])+([f"{BASE_URL}/nieuw/"] if NIEUWS else [])+([f"{BASE_URL}/ontdek/"] if ONTDEK_LIVE else [])
+    urls+=[f"{BASE_URL}/over/",f"{BASE_URL}/steun/",f"{BASE_URL}/privacy/",f"{BASE_URL}/gemeente/",f"{BASE_URL}/gemeente/materiaal/"]+([f"{BASE_URL}/scholen/"] if SCHOLEN else [])+([f"{BASE_URL}/nieuw/"] if NIEUWS else [])+([f"{BASE_URL}/ontdek/"] if ONTDEK_LIVE else [])
     # eigen adres per speeltuin (25 nov 2026, advies Fable spoor A): alleen de speeltuinen van geopende plaatsen, in een eigen sitemap
     sp_urls=[]
     if SPEELTUIN_ADRES:
@@ -914,6 +959,7 @@ def main():
         f"- [Over Speeltuinjacht]({BASE_URL}/over/): waarom het bestaat, hoe het werkt en waar de gegevens vandaan komen\n"
         f"- [Wat is er nieuw]({BASE_URL}/nieuw/): veranderingen en nieuwe woonplaatsen\n"
         f"- [Voor gemeenten]({BASE_URL}/gemeente/): wat ouders en kinderen over speelplekken delen\n"
+        f"- [Materiaal voor gemeenten]({BASE_URL}/gemeente/materiaal/): teksten per gemeente, logo's en beeld om over te nemen\n"
         +(f"- [Voor scholen en buurtsportcoaches]({BASE_URL}/scholen/): speeltuinjacht met een groep\n" if SCHOLEN else '')+
         f"- [Privacy en licenties]({BASE_URL}/privacy/): wat er wel en niet bewaard wordt, bronnen en licenties\n"
         "- [Broncode op GitHub](https://github.com/bitcoinstuffstore-creator/speeltuinjacht)\n\n"
@@ -1002,6 +1048,7 @@ def main():
         os.makedirs(f"{SITE}/gemeente",exist_ok=True)
         open(f"{SITE}/gemeente/index.html",'w').write(huisstijl(og_standaard(voettekst(open(f"{SP}/gemeente_template.html").read()),'/gemeente/'),'/gemeente/').replace('__BASE__',BASE_URL).replace('</head>',ANALYTICS+'\n</head>'))
     if SCHOLEN: scholen_bouwen(plaatsen)
+    materiaal_bouwen(plaatsen, groepen)
     # statistiekenpagina (STATS_V2=1 bouwt het nieuwe dashboard op /stats/ en de oude weergave op /stats-oud/)
     STATS_V2=os.environ.get('STATS_V2','1')=='1'   # sinds 7 sep 2026 standaard het nieuwe dashboard (akkoord Mario); STATS_V2=0 bouwt alleen de oude weergave
     os.makedirs(f"{SITE}/stats",exist_ok=True)
