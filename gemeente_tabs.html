@@ -1,0 +1,15 @@
+<style>
+/* Tabbladen voor gemeenten (11 dec 2026, vraag Mario): Rapport (/gemeente/) en Teksten en logo's (/gemeente/materiaal/),
+   zodat het materiaal niet alleen via een link onderaan te vinden is. Eén bron, via gemeente_tabs() in gen_site.py. */
+.gtabs{display:flex;gap:.25rem 1rem;flex-wrap:wrap;margin:.4rem 0 1.2rem;padding:0;list-style:none;border-bottom:1px solid var(--line,#D4D9CC)}
+.gtabs li{margin:0 0 -1px;max-width:none}
+.gtabs a{display:inline-flex;align-items:center;min-height:var(--tik,44px);padding:.35rem .15rem;font:800 1.0625rem/1.2 'Nunito','Nunito Fallback',system-ui,sans-serif;color:var(--ink-soft,#5C6656);text-decoration:none;border-bottom:3px solid transparent}
+.gtabs a:hover{color:var(--ink,#242E20);border-bottom-color:var(--line,#D4D9CC)}
+.gtabs a[aria-current="page"]{color:var(--ink,#242E20);border-bottom-color:var(--accent,#E4572E)}
+.gtabs a:focus-visible{outline:3px solid var(--focus,#1E6FA8);outline-offset:2px}
+@media print{.gtabs{display:none!important}}
+</style>
+<nav aria-label="Voor gemeenten"><ul class="gtabs">
+  <li><a href="/gemeente/">Rapport</a></li>
+  <li><a href="/gemeente/materiaal/">Teksten en logo's</a></li>
+</ul></nav>

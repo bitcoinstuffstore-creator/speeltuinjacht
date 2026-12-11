@@ -272,6 +272,13 @@ def voettekst(h):
     if not NIEUWS: markup=_re.sub(r'\s*<li id="vNieuw">.*?</li>','',markup)
     return h.replace('</head>',stijl+'</style>\n</head>',1).replace('__VOETTEKST__',markup.strip())
 
+def gemeente_tabs(h, pad):
+    """Tabbladen Inzicht en rapport / Teksten en logo's (gemeente_tabs.html) op de plek van __GEMEENTE_TABS__; stijl naar de head (11 dec 2026)."""
+    if '__GEMEENTE_TABS__' not in h: return h
+    stijl,markup=open(f"{SP}/gemeente_tabs.html").read().split('</style>',1)
+    markup=markup.strip().replace(f'<a href="{pad}">',f'<a href="{pad}" aria-current="page">',1)
+    return h.replace('</head>',stijl+'</style>\n</head>',1).replace('__GEMEENTE_TABS__',markup)
+
 def banner(h):
     """Gedeelde banner (banner.html, zelfde beeld als de LinkedIn-banner) op de plek van __BANNER__; stijl gaat naar de head (10 okt 2026)."""
     if '__BANNER__' not in h: return h
@@ -823,7 +830,7 @@ def materiaal_bouwen(plaatsen, groepen):
     open(f"{SITE}/pers/speeltuinjacht-materiaal.zip",'wb').write(buf.getvalue())
     os.makedirs(f"{SITE}/gemeente/materiaal",exist_ok=True)
     o=open(f"{SP}/materiaal_template.html").read().replace('__BASE__',BASE_URL).replace('__ZIPKB__',str(round(len(buf.getvalue())/1024)))
-    open(f"{SITE}/gemeente/materiaal/index.html",'w').write(huisstijl(og_standaard(voettekst(o),'/gemeente/'),'/gemeente/').replace('</head>',ANALYTICS+'\n</head>'))
+    open(f"{SITE}/gemeente/materiaal/index.html",'w').write(huisstijl(og_standaard(gemeente_tabs(voettekst(o),'/gemeente/materiaal/'),'/gemeente/materiaal/'),'/gemeente/').replace('</head>',ANALYTICS+'\n</head>'))
     print(f"[materiaal] {len(gem)} gemeenten, zip {round(len(buf.getvalue())/1024)} kB")
 
 def main():
@@ -1046,7 +1053,7 @@ def main():
     # openbare deel vindbaar: geen noindex, niet meer in robots.txt, wel in de sitemap, met de vaste kop. De gegevens achter de code blijven afgeschermd.
     if os.path.exists(f"{SP}/gemeente_template.html"):
         os.makedirs(f"{SITE}/gemeente",exist_ok=True)
-        open(f"{SITE}/gemeente/index.html",'w').write(huisstijl(og_standaard(voettekst(open(f"{SP}/gemeente_template.html").read()),'/gemeente/'),'/gemeente/').replace('__BASE__',BASE_URL).replace('</head>',ANALYTICS+'\n</head>'))
+        open(f"{SITE}/gemeente/index.html",'w').write(huisstijl(og_standaard(gemeente_tabs(voettekst(open(f"{SP}/gemeente_template.html").read()),'/gemeente/'),'/gemeente/'),'/gemeente/').replace('__BASE__',BASE_URL).replace('</head>',ANALYTICS+'\n</head>'))
     if SCHOLEN: scholen_bouwen(plaatsen)
     materiaal_bouwen(plaatsen, groepen)
     # statistiekenpagina (STATS_V2=1 bouwt het nieuwe dashboard op /stats/ en de oude weergave op /stats-oud/)
