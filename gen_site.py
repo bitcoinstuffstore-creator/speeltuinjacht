@@ -112,7 +112,7 @@ MIN_SPEELTUINEN = 5
 # donatielinks voor /over/; leeg = knop verborgen. Invullen zodra Mario ze aanlevert.
 # IBAN: leeg sinds 10 dec 2026 (was de priverekening van Mario); doneren loopt via de Mollie-betaallink in IDEAL.
 # TNV = tenaamstelling. Leeg = blok verborgen.
-DONATIES = {'IBAN': '', 'TNV': '', 'IDEAL': 'https://payment-links.mollie.com/payment/FkKM3nDKLmvu7teSuozm8', 'PETJEAF': '', 'LIGHTNING': ''}
+DONATIES = {'IBAN': '', 'TNV': '', 'IDEAL': 'https://payment-links.mollie.com/payment/U29BFWk5VP3E3goVHgGFr', 'PETJEAF': '', 'LIGHTNING': ''}
 
 GEMEENTES = [
     {'slug':'meppel','naam':'Meppel','data':'meppel_data.json'},
@@ -1040,6 +1040,11 @@ def main():
         os.makedirs(f"{SITE}/steun",exist_ok=True)
         o=open(f"{SP}/steun_template.html").read().replace('__BASE__',BASE_URL)
         for k,v in DONATIES.items(): o=o.replace('__'+k+'__',v)
+        # QR-bestanden krijgen een versie uit hun inhoud: Cloudflare cachet /iconen 30 dagen, dus een nieuwe link moet een nieuw adres hebben
+        for qr in ('qr-ideal.svg','qr-iban.svg'):
+            if os.path.exists(f"{SP}/iconen/{qr}"):
+                import hashlib as _hl
+                o=o.replace(f'/iconen/{qr}"',f'/iconen/{qr}?v={_hl.md5(open(f"{SP}/iconen/{qr}","rb").read()).hexdigest()[:8]}"')
         open(f"{SITE}/steun/index.html",'w').write(huisstijl(og_standaard(voettekst(banner(o)),'/steun/'),'/steun/').replace('</head>',ANALYTICS+'\n</head>'))
     # privacy en licenties
     if os.path.exists(f"{SP}/privacy_template.html"):
