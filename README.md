@@ -16,6 +16,7 @@ met een paar Functions voor de API en een Worker voor geplande taken.
 | `*_template.html`, `template.html` | Pagina's: kaart, plaatsoverzicht, privacy, nieuws, gemeenten |
 | `*_data.json`, `nl/` | Speelplekken per plaats en de landelijke set uit OpenStreetMap |
 | `ids/` | Vaste nummers per speelplek, zodat afvinken blijft kloppen als OSM verandert |
+| `gewijzigd.json` | Per pagina wanneer de inhoud voor het laatst veranderde, voor de datums in de sitemaps; de bouw maakt en onderhoudt het |
 | `functions/` | Cloudflare Pages Functions: API, korte links, deelplaatjes |
 | `cron/` | Cloudflare Worker voor het weekoverzicht en pushmeldingen |
 | `deploy.py` | Zet een bouw op Cloudflare Pages en controleert of hij echt staat |
