@@ -102,7 +102,7 @@ NIEUWS = os.environ.get('NIEUWS','1') == '1'   # 14 sep 2026, live sinds 14 sep 
 SITEMAP_ALLE = os.environ.get('SITEMAP_ALLE','1') == '1'   # 16 sep 2026, LIVE (akkoord Mario): ook de ruim 800 klaarstaande woonplaatsen in de sitemap en zonder noindex, voor zoekverkeer op 'speeltuinen <plaats>'. SITEMAP_ALLE=0 bouwt alleen de geopende plaatsen in de sitemap en zet noindex op de rest
 STIJL_A = os.environ.get('STIJL_A','1') == '1'   # 8 dec 2026, LIVE na 'zet live' van Mario: stijl A uit stijl_a.html (koppen Nunito, pillen, feestkaart Gevonden). STIJL_A=0 bouwt de vorige stijl
 HUISSTIJL = os.environ.get('HUISSTIJL','1') == '1'   # 7 okt 2026, LIVE na akkoord Mario: witte huisstijl met vaste kop (ook compact in het spel, voetbalk daar weg), witte app-iconen, og-afbeeldingen, manifest en 404 mee. HUISSTIJL=0 bouwt de oude groengrijze stijl
-AEO = os.environ.get('AEO','1') == '1'   # 14 dec 2026, gebouwd op verzoek van Mario na de AEO-scan (vindbaarheid in zoekmachines en AI-antwoorden), nog niet live: Mario zet het zelf live. Wijzigingsdatum per pagina uit gewijzigd.json (lastmod in beide sitemaps, dateModified in de JSON-LD). AEO=0 bouwt de site zoals daarvoor en laat gewijzigd.json met rust
+AEO = os.environ.get('AEO','1') == '1'   # 14 dec 2026, gebouwd op verzoek van Mario na de AEO-scan (vindbaarheid in zoekmachines en AI-antwoorden), nog niet live: Mario zet het zelf live. Wijzigingsdatum per pagina uit gewijzigd.json (lastmod in beide sitemaps, dateModified in de JSON-LD); echte adressen in de speeltuinlijst en de ItemList van een geopende plaats. AEO=0 bouwt de site zoals daarvoor en laat gewijzigd.json met rust
 V2 = os.environ.get('V2','1') == '1'   # 15 sep 2026, LIVE sinds 15 sep (akkoord Mario 'ziet er goed uit'); V2=0 bouwt de oude versie. Feedbackronde: template_v2/landing_template_v2/kies_kaart_v2/privacy_template_v2, kiezen voor registreren op de speeltuinkaart, kaartgroepen, kaart/lijst, startdoel, goedgekeurde voorstellen in de telling, natuurlijker namen, geen 'alle'-claims. V2=0 (standaard) bouwt de huidige site
 GEMEENTE_CTA = False  # blok 'Werkt u bij een gemeente?' op de startpagina (gemeente_cta.html); aanzetten rond oktober 2026 als er genoeg data is
 # PROTO=1 python3 gen_site.py  → bouwt de proefversie (speelbossen, extra eigenschappen, waterpret, proefplaatsen)
@@ -643,6 +643,7 @@ def build_page(g, tmpl):
     h=tmpl
     if not STEUNKAART: h=_re.sub(r'/\*STEUN\*/[\s\S]*?/\*/STEUN\*/','',h)
     h=push_blok(h)
+    h=blok(h,'AEO',AEO)
     h=blok(h,'PUSH2',PUSH2 and PUSH); h=blok(h,'WIL',WIL); h=blok(h,'VOORSTEL2',VOORSTEL2); h=blok(h,'FOTO2',FOTO2); h=blok(h,'BANKJE',BANKJE); h=blok(h,'FAV',FAV); h=blok(h,'KAARTEERST',KAARTEERST); h=blok(h,'UITLEGAUTO',not KAARTEERST)
     h=_re.sub(r'\s*<!--UITLEG1-->[\s\S]*?<!--/UITLEG1-->' if UITLEG2 else r'\s*<!--UITLEG2-->[\s\S]*?<!--/UITLEG2-->','',h)
     h=_re.sub(r'\s*<!--/?UITLEG[12]-->','',h)
@@ -665,13 +666,22 @@ def build_page(g, tmpl):
     sp_lijst=[p for p in pgs if not p.get('t')]
     wijken={}
     for p in sp_lijst: wijken.setdefault(p['w'],[]).append(p)
-    def _li(p): return '<li><a href="#s=%d">%s</a></li>' % (p['id'], _esc(_naam(p)))
+    # AEO (14 dec 2026): in een geopende plaats wijzen de lijst en de ItemList naar het eigen adres van elke speeltuin
+    # (/speeltuin/<plaats>/<nr>-<naam>/, dezelfde adressen als in sitemap-speeltuinen.xml). De scan telde 112 links '#s=N' op
+    # /meppel/: de ruim 25.000 speeltuinpagina's kregen daardoor vrijwel geen interne links. Het nummer staat in data-s, zodat een
+    # tik in het spel hetzelfde doet als voorheen (template_v2.html). Klaarstaande plaatsen houden '#s=N': hun speeltuinen staan
+    # ook niet in de sitemap.
+    eigen_adres=AEO and SPEELTUIN_ADRES and not g.get('verborgen')
+    def _adres(p): return f"/speeltuin/{g['slug']}/{p['id']}-{slugify(speeltuin_naam(p))}/"
+    def _li(p):
+        if eigen_adres: return '<li><a href="%s" data-s="%d">%s</a></li>' % (_adres(p), p['id'], _esc(_naam(p)))
+        return '<li><a href="#s=%d">%s</a></li>' % (p['id'], _esc(_naam(p)))
     lijst_html=''.join('<h4>%s <span>(%d)</span></h4><ul>%s</ul>' % (_esc(w), len(ps), ''.join(_li(p) for p in ps)) for w,ps in wijken.items())
     if LIJST: h=h.replace('__LIJST__',lijst_html)
     else: h=_re.sub(r'\s*(<h3 class="wkop">Alle __COUNT__ speeltuinen[\s\S]*?</details>|<details class="wmeer wlijst">[\s\S]*?</details>)','',h)
     # ItemList beperkt tot 120 items (Amsterdam heeft 1081; de volledige lijst staat als tekst in de HTML)
     itemlist=json.dumps({"@type":"ItemList","name":f"Speeltuinen in {naam}","numberOfItems":len(sp_lijst),"itemListElement":[
-        {"@type":"ListItem","position":i+1,"item":{"@type":"Place","name":(_naam(p) if V2 else f"Speeltuin {_naam(p)}"),"url":f"{BASE_URL}/{g['slug']}/#s={p['id']}",
+        {"@type":"ListItem","position":i+1,"item":{"@type":"Place","name":(_naam(p) if V2 else f"Speeltuin {_naam(p)}"),"url":(BASE_URL+_adres(p) if eigen_adres else f"{BASE_URL}/{g['slug']}/#s={p['id']}"),
          "address":{"@type":"PostalAddress","streetAddress":p['s'],"addressLocality":g['naam'],"addressCountry":"NL"},
          "geo":{"@type":"GeoCoordinates","latitude":p['lat'],"longitude":p['lon']}}} for i,p in enumerate(sp_lijst[:120])]},ensure_ascii=False,separators=(',',':'))
     n_sp=len([p for p in pgs if not p.get('t')])
