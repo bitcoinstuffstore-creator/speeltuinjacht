@@ -87,6 +87,20 @@ function alinea(p, d) {
   else if (n >= 2) erbij(`In ${d.naam} staan ${n} speeltuinen op de kaart van Speeltuinjacht.`);
   return zinnen.join(' ');
 }
+// Titel van de pagina (AEO, 14 dec 2026): de scan mat 49 tekens waar 50 tot 60 gangbaar is. Is er ruimte, dan komt erbij
+// wat de pagina biedt; de langste vorm die binnen de 60 tekens past wint. Een lange naam blijft zoals hij was.
+function paginaTitel(naam, plaats) {
+  const vormen = [': kaart en fietsroute', ' op de kaart', ': kaart', ''].map((t) => `${naam} in ${plaats}${t} | Speeltuinjacht`);
+  return vormen.find((t) => t.length <= 60) || vormen[vormen.length - 1];
+}
+// Beschrijving voor zoekmachines (AEO, 14 dec 2026): tot ongeveer 155 tekens, opgebouwd uit hele zinsdelen en nooit afgekapt.
+// Past de volledige vorm niet, dan vervalt eerst de fietsroute in het slot, dan wat er staat, dan de wijk.
+function paginaBeschrijving(wie, wijk, wat) {
+  const lang = '. Bekijk hem op de kaart, met fietsroute, en vink af als jullie er waren. Gratis en zonder account.';
+  const kort = '. Bekijk hem op de kaart en vink af als jullie er waren. Gratis en zonder account.';
+  const vormen = [wie + wijk + wat + lang, wie + wijk + wat + kort, wie + wijk + lang, wie + wijk + kort, wie + lang, wie + kort];
+  return vormen.find((t) => t.length <= 155) || vormen[vormen.length - 1];
+}
 function infoBlok(p, d, plaats) {
   const e = esc, over = alinea(p, d);
   const alle = d.speeltuinen || [];
@@ -125,8 +139,8 @@ export async function onRequest({ request, env, params }) {
   if (p.g) wat.push(GROOTTE[p.g]);
   const ts = toestellen(p, 4);
   if (ts.length) wat.push('met ' + (ts.length > 1 ? ts.slice(0, -1).join(', ') + ' en ' + ts[ts.length - 1] : ts[0]));
-  const titel = `${naam} in ${d.naam} | Speeltuinjacht`;
-  const beschrijving = `${naam} in ${d.naam}${wijk}${wat.length ? ': ' + wat.join(', ') : ''}. Bekijk hem op de kaart, met fietsroute, en vink af als jullie er waren. Gratis en zonder account.`;
+  const titel = paginaTitel(naam, d.naam);
+  const beschrijving = paginaBeschrijving(`${naam} in ${d.naam}`, wijk, wat.length ? ': ' + wat.join(', ') : '');
   const ld = {
     '@context': 'https://schema.org', '@type': 'WebPage', name: naam, url: adres, description: beschrijving, inLanguage: 'nl',
     mainEntity: { '@type': 'Place', name: naam, description: alinea(p, d),

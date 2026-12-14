@@ -11,6 +11,8 @@ const kaart = lees('template_v2.html');
 const blok = (h, naam, aan) => aan ? h.replace(new RegExp('/\\*/?' + naam + '\\*/|<!--/?' + naam + '-->', 'g'), '')
   : h.replace(new RegExp('/\\*' + naam + '\\*/[\\s\\S]*?/\\*/' + naam + '\\*/', 'g'), '').replace(new RegExp('<!--' + naam + '-->[\\s\\S]*?<!--/' + naam + '-->', 'g'), '');
 const bouw = (h, aeo) => blok(h, 'AEO', aeo);
+// de sjablonen van de vaste pagina's: nieuwe tekst tussen <!--AEO-->, oude tussen <!--AEO0--> (aeo_blok in gen_site.py)
+const bouw2 = (h, aeo) => blok(blok(h, 'AEO', aeo), 'AEO0', !aeo);
 
 test('schakelaar AEO staat standaard aan en is met AEO=0 uit te zetten', () => {
   assert.ok(gen.includes("AEO = os.environ.get('AEO','1') == '1'   # 14 dec 2026, gebouwd op verzoek van Mario na de AEO-scan"));
@@ -72,5 +74,59 @@ test('/gemeente/: niets van achter de gemeentecode in de HTML, en met een code m
   for (const t of ['Deel 1.', 'Deel 2.', 'Gebruik per week', 'Volledige rapportage', 'printkop', '/api/gemeente/data', 'Naar mijn omgeving']) assert.ok(!vast.includes(t), t);
   assert.ok(h.includes(`if(code)el.innerHTML='<p class="leeg">Laden…</p>';`));
   assert.ok(h.includes("fetch('/api/gemeente/data?code='+encodeURIComponent(code))"), 'het rapport komt nog steeds uit de API');
-  assert.ok(gen.includes("gemeente_statisch(open(f\"{SP}/gemeente_template.html\").read()) if AEO else open(f\"{SP}/gemeente_template.html\").read()"), 'AEO=0 laat de pagina zoals hij was');
+  assert.ok(gen.includes('gemeente_statisch(aeo_blok(open(f"{SP}/gemeente_template.html").read())) if AEO else aeo_blok(open(f"{SP}/gemeente_template.html").read())'), 'AEO=0 laat de pagina zoals hij was');
+});
+
+// ---- titels en beschrijvingen op lengte (scan: titel 50 tot 60 tekens, beschrijving 120 tot 155) ----
+const kop = (h) => ({ titel: /<title>(.*?)<\/title>/.exec(h)[1], beschrijving: /<meta name="description" content="([^"]*)"/.exec(h)[1] });
+
+test('vaste pagina\'s: titel binnen 50 tot 60 tekens, en AEO=0 geeft de oude titel terug', () => {
+  const oud = { 'landing_template_v2.html': 'Speeltuinjacht: de speeltuinen van je woonplaats op één kaart', 'over_template.html': 'Over Speeltuinjacht',
+    'nieuws_template.html': 'Wat is er nieuw | Speeltuinjacht', 'gemeente_template.html': 'Voor gemeenten: wat ouders en kinderen over speelplekken delen | Speeltuinjacht' };
+  for (const [f, was] of Object.entries(oud)) {
+    const t = kop(bouw2(lees(f), true)).titel;
+    assert.ok(t.length >= 50 && t.length <= 60, `${f}: ${t.length} tekens (${t})`);
+    assert.equal(kop(bouw2(lees(f), false)).titel, was, f);
+    assert.equal((bouw2(lees(f), true).split('</head>')[0].match(/<title>/g) || []).length, 1, f + ': precies één titel');
+  }
+  // /over/: de titel deelt nu woorden met de kop op de pagina
+  assert.ok(/speeltuinen/.test(kop(bouw2(lees('over_template.html'), true)).titel) && /<h1>De speeltuinen van je woonplaats/.test(lees('over_template.html')));
+});
+
+test('startpagina: beschrijving binnen 155 tekens en dezelfde titel voor het deelvoorbeeld', () => {
+  const h = bouw2(lees('landing_template_v2.html'), true), k = kop(h);
+  assert.ok(k.beschrijving.length >= 120 && k.beschrijving.length <= 155, String(k.beschrijving.length));
+  assert.ok(h.includes(`<meta property="og:title" content="${k.titel}">`));
+  assert.equal(kop(bouw2(lees('landing_template_v2.html'), false)).beschrijving.length, 180, 'AEO=0: de oude tekst');
+});
+
+test('plaatspagina: beschrijving uit hele zinsdelen, nooit afgekapt, en een kortere titel bij een lange plaatsnaam', () => {
+  assert.ok(gen.includes('beschrijving_t=next((v for v in vormen if len(v)<=155),vormen[-1])'));
+  assert.ok(gen.includes('vormen=[begin+w+\'.\'+s for s in (lang,kort) for w in wijk_vormen]+[begin+\'.\'+lang,begin+\'.\'+kort]'));
+  assert.ok(gen.includes('titel=f"Speeltuinen in {naam} ({n_sp}) | Speeltuinjacht"'));
+  assert.ok(!/beschrijving_t\[:\d+\]/.test(gen), 'niet afkappen op een vast aantal tekens');
+});
+
+const fnBron = lees('functions/speeltuin/[[path]].js');
+const FN = new Function(/\/\*INFO\*\/([\s\S]*?)\/\*\/INFO\*\//.exec(fnBron)[1].replace(/function infoBlok[\s\S]*$/, '') + '; return {paginaTitel,paginaBeschrijving};')();
+
+test('speeltuinpagina: de langste titel die binnen 60 tekens past', () => {
+  assert.equal(FN.paginaTitel('Speeltuin Tulpenstraat', 'Meppel'), 'Speeltuin Tulpenstraat in Meppel: kaart | Speeltuinjacht');   // was 49 tekens
+  assert.equal(FN.paginaTitel('Speeltuin Ereprijs', 'Meppel'), 'Speeltuin Ereprijs in Meppel op de kaart | Speeltuinjacht');
+  assert.equal(FN.paginaTitel('Skatebaan', 'Meppel'), 'Skatebaan in Meppel: kaart en fietsroute | Speeltuinjacht');
+  const lang = FN.paginaTitel('Natuurspeeltuin Burgemeester Visserpark', 'Alphen aan den Rijn');
+  assert.equal(lang, 'Natuurspeeltuin Burgemeester Visserpark in Alphen aan den Rijn | Speeltuinjacht', 'een lange naam blijft heel');
+  for (const [n, p] of [['Speeltuin Tulpenstraat', 'Meppel'], ['Speeltuin Ereprijs', 'Meppel'], ['Skatebaan', 'Meppel'], ['Speeltuin A', 'Ee']]) {
+    const t = FN.paginaTitel(n, p); assert.ok(t.length <= 60 && t.endsWith(' | Speeltuinjacht') && t.startsWith(`${n} in ${p}`), t);
+  }
+});
+
+test('speeltuinpagina: beschrijving tot 155 tekens, wat niet past vervalt in hele zinsdelen', () => {
+  const kort = FN.paginaBeschrijving('Speeltuin Tulpenstraat in Meppel', '', '');
+  assert.equal(kort, 'Speeltuin Tulpenstraat in Meppel. Bekijk hem op de kaart, met fietsroute, en vink af als jullie er waren. Gratis en zonder account.');
+  const vol = FN.paginaBeschrijving('Speeltuin Ereprijs in Meppel', ', wijk Berggierslanden', ': grote speeltuin, met 3 schommels, een glijbaan en een zandbak');
+  assert.ok(vol.length <= 155, vol.length + ': ' + vol);
+  assert.ok(vol.startsWith('Speeltuin Ereprijs in Meppel, wijk Berggierslanden') && vol.endsWith('Gratis en zonder account.'), vol);
+  assert.equal(FN.paginaBeschrijving('Speeltuin Ereprijs in Meppel', ', wijk Berggierslanden', ': grote speeltuin'),
+    'Speeltuin Ereprijs in Meppel, wijk Berggierslanden: grote speeltuin. Bekijk hem op de kaart en vink af als jullie er waren. Gratis en zonder account.');
 });
