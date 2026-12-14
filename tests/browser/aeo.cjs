@@ -2,6 +2,7 @@
 //   node tests/browser/aeo.cjs <basis-url> [uitmap voor schermafbeeldingen]
 // 1. Speeltuinlijst op een plaatspagina: een gewone tik doet wat hij altijd deed (speeltuin opent op de kaart, adres krijgt
 //    #s=<nr>, geen nieuwe pagina); zonder script, met Ctrl of met de middelste muisknop geldt het echte adres van de speeltuin.
+// 2. /gemeente/ zonder script: kop, tussenkoppen en tekst staan in de HTML (de scan telde 27 woorden en geen koppen).
 // Schrijft niets weg. Zelfde uitvoer op een bouw met AEO=0 laat zien wat er wel en niet veranderd is.
 const pw = (() => { try { return require('playwright-core'); } catch (e) { return require('playwright'); } })();
 const log = (t, x) => console.log(t.padEnd(34), JSON.stringify(x));
@@ -44,6 +45,16 @@ const log = (t, x) => console.log(t.padEnd(34), JSON.stringify(x));
       return { links: l.length, eigenAdres: l.filter((h) => /^\/speeltuin\/meppel\/\d+-[a-z0-9-]+\/$/.test(h)).length, hash: l.filter((h) => h.startsWith('#s=')).length, eerste: l[0] }; }));
     log('zonder script, klaarstaande plaats', await (async () => { await q.goto(base + '/aalden/', { waitUntil: 'domcontentloaded' });
       return q.evaluate(() => { const l = [...document.querySelectorAll('.wlijst li a')].map((a) => a.getAttribute('href')); return { links: l.length, hash: l.filter((h) => h.startsWith('#s=')).length }; }); })());
+    await kaal.close();
+  }
+  // ---- 2. /gemeente/ zonder script ----
+  {
+    const kaal = await b.newContext({ javaScriptEnabled: false }); const q = await kaal.newPage();
+    await kaal.route((u) => !u.href.startsWith(base), (r) => r.abort());
+    await q.goto(base + '/gemeente/', { waitUntil: 'domcontentloaded' });
+    log('/gemeente/ zonder script', await q.evaluate(() => { const i = document.getElementById('inhoud');
+      return { woorden: i.innerText.trim().split(/\s+/).filter(Boolean).length, h1: [...i.querySelectorAll('h1')].map((h) => h.textContent), h2: i.querySelectorAll('h2').length, laden: /Laden…/.test(i.innerText) }; }));
+    if (uit) await q.screenshot({ path: uit + '/gemeente-zonder-script.png', fullPage: true });
     await kaal.close();
   }
   log('fouten', fouten); await b.close();

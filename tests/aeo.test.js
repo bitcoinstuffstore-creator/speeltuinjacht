@@ -40,3 +40,37 @@ test('tik in de lijst: het spel opent de speeltuin zelf, Ctrl/Cmd/Shift laat de 
   assert.ok(stuk(oud).includes(`{\n  const a=e.target.closest('a[href^="#s="]'); if(!a)return; e.preventDefault();\n  const p=P.find(x=>x.id===+a.getAttribute('href').slice(3)); if(!p)return;\n  hideWhy();`));
   assert.ok(!stuk(oud).includes('data-s') && !/AEO/.test(stuk(oud)));
 });
+
+// ---- /gemeente/ zonder script ----
+const { execFileSync } = require('child_process');
+function gemeenteStatisch() {
+  const stuk = /#TESTBAAR-GEMEENTE[^\n]*\n([\s\S]*?)#\/TESTBAAR-GEMEENTE/.exec(gen);
+  assert.ok(stuk, 'blok #TESTBAAR-GEMEENTE ontbreekt in gen_site.py');
+  const py = 'import re as _re, sys\n' + stuk[1] + '\nsys.stdout.write(gemeente_statisch(open(sys.argv[1], encoding="utf-8").read()))';
+  return execFileSync('python3', ['-c', py, path.join(__dirname, '..', 'gemeente_template.html')], { maxBuffer: 1 << 24 }).toString();
+}
+
+test('/gemeente/: het openbare deel staat in de HTML, met één h1 en de kaartkoppen als h2', () => {
+  const bron = lees('gemeente_template.html'), h = gemeenteStatisch();
+  const vast = /<div id="inhoud">([\s\S]*?)<\/div>\n  <p class="bron">/.exec(h)[1];
+  assert.ok(!vast.includes('Laden…'));
+  assert.equal((vast.match(/<h1>/g) || []).length, 1);
+  assert.deepEqual([...vast.matchAll(/<h2>([^<]*)<\/h2>/g)].map((m) => m[1]),
+    ['Wat de bijdragen laten zien', 'Voorbeeld: Meppel', 'Vraag een rapport aan', 'Speeltuinjacht delen met inwoners', 'Heeft u al een code?']);
+  assert.ok(!vast.includes('${') && !vast.includes('`'), 'geen scriptcode in de vaste HTML');
+  const woorden = vast.replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+  assert.ok(woorden > 300, 'was 27 woorden zonder script; nu ' + woorden);
+  // dezelfde tekst als het script neerzet: één bron (login() in het sjabloon), alleen h3 werd h2
+  const login = /function login\(msg\)\{\n  el\.innerHTML=`([\s\S]*?)`;\n  voorbeeldMeppel\(\);/.exec(bron)[1];
+  const kaal = (t) => t.replace(/\$\{(bewaard|msg)\?`[^`]*`:''\}/g, '').replace(/<(\/?)h3>/g, '<$1h2>').replace('Even laden…', '');
+  assert.equal(vast, kaal(login));
+});
+
+test('/gemeente/: niets van achter de gemeentecode in de HTML, en met een code meteen weer Laden…', () => {
+  const h = gemeenteStatisch();
+  const vast = /<div id="inhoud">([\s\S]*?)<\/div>\n  <p class="bron">/.exec(h)[1];
+  for (const t of ['Deel 1.', 'Deel 2.', 'Gebruik per week', 'Volledige rapportage', 'printkop', '/api/gemeente/data', 'Naar mijn omgeving']) assert.ok(!vast.includes(t), t);
+  assert.ok(h.includes(`if(code)el.innerHTML='<p class="leeg">Laden…</p>';`));
+  assert.ok(h.includes("fetch('/api/gemeente/data?code='+encodeURIComponent(code))"), 'het rapport komt nog steeds uit de API');
+  assert.ok(gen.includes("gemeente_statisch(open(f\"{SP}/gemeente_template.html\").read()) if AEO else open(f\"{SP}/gemeente_template.html\").read()"), 'AEO=0 laat de pagina zoals hij was');
+});

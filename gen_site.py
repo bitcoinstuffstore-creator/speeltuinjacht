@@ -102,7 +102,7 @@ NIEUWS = os.environ.get('NIEUWS','1') == '1'   # 14 sep 2026, live sinds 14 sep 
 SITEMAP_ALLE = os.environ.get('SITEMAP_ALLE','1') == '1'   # 16 sep 2026, LIVE (akkoord Mario): ook de ruim 800 klaarstaande woonplaatsen in de sitemap en zonder noindex, voor zoekverkeer op 'speeltuinen <plaats>'. SITEMAP_ALLE=0 bouwt alleen de geopende plaatsen in de sitemap en zet noindex op de rest
 STIJL_A = os.environ.get('STIJL_A','1') == '1'   # 8 dec 2026, LIVE na 'zet live' van Mario: stijl A uit stijl_a.html (koppen Nunito, pillen, feestkaart Gevonden). STIJL_A=0 bouwt de vorige stijl
 HUISSTIJL = os.environ.get('HUISSTIJL','1') == '1'   # 7 okt 2026, LIVE na akkoord Mario: witte huisstijl met vaste kop (ook compact in het spel, voetbalk daar weg), witte app-iconen, og-afbeeldingen, manifest en 404 mee. HUISSTIJL=0 bouwt de oude groengrijze stijl
-AEO = os.environ.get('AEO','1') == '1'   # 14 dec 2026, gebouwd op verzoek van Mario na de AEO-scan (vindbaarheid in zoekmachines en AI-antwoorden), nog niet live: Mario zet het zelf live. Wijzigingsdatum per pagina uit gewijzigd.json (lastmod in beide sitemaps, dateModified in de JSON-LD); echte adressen in de speeltuinlijst en de ItemList van een geopende plaats. AEO=0 bouwt de site zoals daarvoor en laat gewijzigd.json met rust
+AEO = os.environ.get('AEO','1') == '1'   # 14 dec 2026, gebouwd op verzoek van Mario na de AEO-scan (vindbaarheid in zoekmachines en AI-antwoorden), nog niet live: Mario zet het zelf live. Wijzigingsdatum per pagina uit gewijzigd.json (lastmod in beide sitemaps, dateModified in de JSON-LD); echte adressen in de speeltuinlijst en de ItemList van een geopende plaats; het openbare deel van /gemeente/ ook zonder script in de HTML. AEO=0 bouwt de site zoals daarvoor en laat gewijzigd.json met rust
 V2 = os.environ.get('V2','1') == '1'   # 15 sep 2026, LIVE sinds 15 sep (akkoord Mario 'ziet er goed uit'); V2=0 bouwt de oude versie. Feedbackronde: template_v2/landing_template_v2/kies_kaart_v2/privacy_template_v2, kiezen voor registreren op de speeltuinkaart, kaartgroepen, kaart/lijst, startdoel, goedgekeurde voorstellen in de telling, natuurlijker namen, geen 'alle'-claims. V2=0 (standaard) bouwt de huidige site
 GEMEENTE_CTA = False  # blok 'Werkt u bij een gemeente?' op de startpagina (gemeente_cta.html); aanzetten rond oktober 2026 als er genoeg data is
 # PROTO=1 python3 gen_site.py  → bouwt de proefversie (speelbossen, extra eigenschappen, waterpret, proefplaatsen)
@@ -361,6 +361,31 @@ def gemeente_tabs(h, pad):
     stijl,markup=open(f"{SP}/gemeente_tabs.html").read().split('</style>',1)
     markup=markup.strip().replace(f'<a href="{pad}">',f'<a href="{pad}" aria-current="page">',1)
     return h.replace('</head>',stijl+'</style>\n</head>',1).replace('__GEMEENTE_TABS__',markup)
+
+#TESTBAAR-GEMEENTE (tests/aeo.test.js voert dit blok los uit)
+def gemeente_statisch(h):
+    """AEO (14 dec 2026): het openbare deel van /gemeente/ staat ook zonder script in de HTML. De scan vond in de kale HTML
+    27 woorden en geen enkele kop: alles kwam uit login() in het script. De bouw neemt de opmaak uit die functie over (één bron,
+    dus de tekst kan niet uit elkaar lopen) en zet hem op de plek van 'Laden…'; het script zet daarna dezelfde opmaak neer en
+    hangt de formulieren en het voorbeeld van Meppel eraan. De kaartkoppen worden h2 in plaats van h3. Wat achter een
+    gemeentecode zit (het rapport) komt nog steeds alleen uit de API: met een code in het adres staat er meteen weer 'Laden…'."""
+    begin="function login(msg){\n  el.innerHTML=`"; eind="`;\n  voorbeeldMeppel();"
+    assert h.count(begin)==1,'login() in gemeente_template.html niet gevonden'
+    a=h.index(begin)+len(begin); b=h.index(eind,a)
+    opmaak=h[a:b].replace('<h3>','<h2>').replace('</h3>','</h2>')
+    assert opmaak.count('<h2>')==5 and opmaak.count('<h1>')==1,'verwacht 1 h1 en 5 kaartkoppen in login()'
+    # wat per bezoeker verschilt (link naar de eigen omgeving, foutmelding) hoort niet in de vaste HTML
+    vast,n1=_re.subn(r"\$\{bewaard\?`[^`]*`:''\}",'',opmaak); vast,n2=_re.subn(r"\$\{msg\?`[^`]*`:''\}",'',vast)
+    assert n1==1 and n2==1 and '${' not in vast and '`' not in vast and '\\' not in vast,'onverwachte code in de opmaak van login()'
+    vast=vast.replace('<div id="vbMeppel" class="uitleg">Even laden…</div>','<div id="vbMeppel" class="uitleg"></div>')   # het voorbeeld vult het script
+    h=h[:a]+opmaak+h[b:]
+    leeg='<div id="inhoud"><p class="leeg">Laden…</p></div>'; assert h.count(leeg)==1,'plek voor de inhoud niet gevonden'
+    h=h.replace(leeg,'<div id="inhoud">'+vast+'</div>')
+    lees="try{ if(code) localStorage.setItem('sj-gemcode',code); else bewaard=localStorage.getItem('sj-gemcode')||''; }catch(e){}\n"; assert h.count(lees)==1,'begin van het script niet gevonden'
+    h=h.replace(lees,lees+"if(code)el.innerHTML='<p class=\"leeg\">Laden…</p>';   // AEO: de openbare tekst staat al in de HTML; met een code komt hier het rapport\n")
+    # de kaartkoppen zijn nu h2 en houden het uiterlijk van de h3 die ze waren (stijl_a.html zet .card h2 voor het spel op 1.4rem)
+    return h.replace('</style>',"#inhoud .card>h2{font:600 1rem 'Fredoka','Fredoka Fallback';font-size:1rem!important;line-height:normal;margin:0 0 .5rem}\n</style>",1)
+#/TESTBAAR-GEMEENTE
 
 def banner(h):
     """Gedeelde banner (banner.html, zelfde beeld als de LinkedIn-banner) op de plek van __BANNER__; stijl gaat naar de head (10 okt 2026)."""
@@ -1169,7 +1194,7 @@ def main():
     # openbare deel vindbaar: geen noindex, niet meer in robots.txt, wel in de sitemap, met de vaste kop. De gegevens achter de code blijven afgeschermd.
     if os.path.exists(f"{SP}/gemeente_template.html"):
         os.makedirs(f"{SITE}/gemeente",exist_ok=True)
-        open(f"{SITE}/gemeente/index.html",'w').write(huisstijl(og_standaard(gemeente_tabs(voettekst(aeo_ld(open(f"{SP}/gemeente_template.html").read(),'/gemeente/')),'/gemeente/'),'/gemeente/'),'/gemeente/').replace('__BASE__',BASE_URL).replace('</head>',ANALYTICS+'\n</head>'))
+        open(f"{SITE}/gemeente/index.html",'w').write(huisstijl(og_standaard(gemeente_tabs(voettekst(aeo_ld(gemeente_statisch(open(f"{SP}/gemeente_template.html").read()) if AEO else open(f"{SP}/gemeente_template.html").read(),'/gemeente/')),'/gemeente/'),'/gemeente/'),'/gemeente/').replace('__BASE__',BASE_URL).replace('</head>',ANALYTICS+'\n</head>'))
     if SCHOLEN: scholen_bouwen(plaatsen)
     materiaal_bouwen(plaatsen, groepen)
     # statistiekenpagina (STATS_V2=1 bouwt het nieuwe dashboard op /stats/ en de oude weergave op /stats-oud/)
