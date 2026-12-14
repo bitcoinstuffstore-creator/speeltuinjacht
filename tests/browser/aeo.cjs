@@ -3,6 +3,8 @@
 // 1. Speeltuinlijst op een plaatspagina: een gewone tik doet wat hij altijd deed (speeltuin opent op de kaart, adres krijgt
 //    #s=<nr>, geen nieuwe pagina); zonder script, met Ctrl of met de middelste muisknop geldt het echte adres van de speeltuin.
 // 2. /gemeente/ zonder script: kop, tussenkoppen en tekst staan in de HTML (de scan telde 27 woorden en geen koppen).
+// 3. Vragen en antwoorden op de startpagina en /over/: zichtbaar, en de FAQPage in de JSON-LD heeft letterlijk dezelfde tekst.
+//    Met een uitmap: schermafbeeldingen van het blok op 390 en 1280 px breed.
 // Schrijft niets weg. Zelfde uitvoer op een bouw met AEO=0 laat zien wat er wel en niet veranderd is.
 const pw = (() => { try { return require('playwright-core'); } catch (e) { return require('playwright'); } })();
 const log = (t, x) => console.log(t.padEnd(34), JSON.stringify(x));
@@ -56,6 +58,25 @@ const log = (t, x) => console.log(t.padEnd(34), JSON.stringify(x));
       return { woorden: i.innerText.trim().split(/\s+/).filter(Boolean).length, h1: [...i.querySelectorAll('h1')].map((h) => h.textContent), h2: i.querySelectorAll('h2').length, laden: /Laden…/.test(i.innerText) }; }));
     if (uit) await q.screenshot({ path: uit + '/gemeente-zonder-script.png', fullPage: true });
     await kaal.close();
+  }
+  // ---- 3. vragen en antwoorden ----
+  for (const pad of ['/', '/over/']) for (const breed of [390, 1280]) {
+    const ctx = await b.newContext({ viewport: { width: breed, height: 900 } });
+    await ctx.route((u) => !u.href.startsWith(base), (r) => r.abort());
+    const p = await ctx.newPage(); p.on('pageerror', (e) => fouten.push(pad + ': ' + e.message));
+    await p.goto(base + pad, { waitUntil: 'load' });
+    const m = await p.evaluate(() => {
+      const s = document.querySelector('section.faq'); if (!s) return { blok: false };
+      const zicht = [...s.querySelectorAll('h3')].map((h) => [h.innerText.trim(), h.nextElementSibling.innerText.trim()]);
+      const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].map((x) => JSON.parse(x.textContent)).find((x) => x['@type'] === 'FAQPage');
+      const uitLd = ld ? ld.mainEntity.map((q) => [q.name, q.acceptedAnswer.text]) : [];
+      const r = s.getBoundingClientRect();
+      return { blok: true, vragen: zicht.length, zichtbaar: r.height > 0 && getComputedStyle(s).display !== 'none', gelijkAanJsonLd: JSON.stringify(zicht) === JSON.stringify(uitLd),
+        woorden: zicht.map((x) => x[1].split(/\s+/).length), bredeRegel: Math.round(s.querySelector('p').getBoundingClientRect().width), paginaBreedte: document.documentElement.scrollWidth };
+    });
+    log(`vragen ${pad} ${breed}px`, m);
+    if (uit && m.blok) await p.locator('section.faq').screenshot({ path: `${uit}/vragen-${pad === '/' ? 'start' : 'over'}-${breed}.png` });
+    await ctx.close();
   }
   log('fouten', fouten); await b.close();
 })();

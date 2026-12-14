@@ -123,6 +123,8 @@ h2{font:600 1.5rem/1.2 'Fredoka','Fredoka Fallback';margin-bottom:var(--s3,12px)
 .cta.gem{border:2px solid var(--knop,#E4572E)}
 .cta .knop{margin-top:var(--s3,12px);background:var(--knop,#E4572E);color:var(--knop-ink,#FFF);font-size:var(--knop-tekst,1.1875rem)}
 .cta .knop:hover{background:var(--knop-hover,#EE6538)}
+/*AEO*/.faq h3{font:800 1.0625rem/1.3 'Nunito','Nunito Fallback';margin:var(--s4,16px) 0 var(--s1,4px)}
+.faq p{max-width:65ch;margin-bottom:var(--s3,12px)}/*/AEO*/
 .mrk{width:1.3em;height:1.3em;vertical-align:-.3em;margin-right:.18em}
 a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--focus,#1E6FA8);outline-offset:2px}
 .kies input:focus-visible{outline-offset:0}
@@ -195,6 +197,22 @@ __KIESKAART__
   <p class="steun">Speeltuinjacht is gratis, zonder account en zonder reclame, en dat blijft zo.
   <a href="/steun/" id="steunLink">Help mee ›</a></p>
 </section>
+
+<!--AEO--><!-- AEO (14 dec 2026): korte vragen en antwoorden, elk antwoord op zichzelf te lezen. Alleen wat elders op de site al staat
+     (deze pagina, /over/ en /privacy/). gen_site.py maakt hier de FAQPage in de JSON-LD van, met letterlijk dezelfde tekst. -->
+<section class="faq" id="vragen">
+  <h2>Veelgestelde vragen</h2>
+  <h3>Wat is Speeltuinjacht?</h3>
+  <p>Speeltuinjacht is een gratis verzamelspel dat de speeltuinen en andere speelplekken van je woonplaats op één kaart zet, zodat je kind kan afvinken waar het gespeeld heeft. Met elk bezoek groeit jullie verzameling. Een complete wijk levert een medaille op, en wie alles in de woonplaats gevonden heeft, is Speeltuinkampioen.</p>
+  <h3>Wat kost Speeltuinjacht?</h3>
+  <p>Speeltuinjacht kost niets: het is gratis voor gezinnen, je hebt er geen account voor nodig, er staat geen reclame op en dat blijft zo. De kosten worden gedragen door giften en, op termijn, door rapporten die gemeenten kunnen aanvragen. Die opbrengst gaat naar de doorontwikkeling van de site.</p>
+  <h3>Heb ik een account nodig?</h3>
+  <p>Nee, je hebt geen account nodig: je voortgang, zoals de afgevinkte speeltuinen en het cijfer van je kind, staat in de browser van je eigen telefoon of computer. Wil je die voortgang met je gezin delen, dan maak je zelf een gezinscode aan. Daar hoort geen naam bij.</p>
+  <h3>Waar komen de speeltuinen vandaan?</h3>
+  <p>De speeltuinen komen uit OpenStreetMap, de kaart die vrijwilligers wereldwijd bijhouden, en worden aangevuld door ouders die een ontbrekende speelplek aandragen. Zo'n speelplek komt na bevestiging op de kaart en zetten we ook terug in OpenStreetMap. De kaart is nog niet overal compleet.</p>
+  <h3>Staat mijn woonplaats erbij?</h3>
+  <p>Bijna elke woonplaats in Nederland staat klaar: op dit moment zijn dat __NPLAATSEN__ woonplaatsen met samen __NSPEELTUINEN__ speelplekken uit OpenStreetMap. Typ je woonplaats in het zoekveld bovenaan of tik op de landkaart en je kunt meteen beginnen. Bij een kleine woonplaats zonder eigen kaart wijst het zoekveld de dichtstbijzijnde kaarten aan.</p>
+</section><!--/AEO-->
 
 __GEMEENTE_CTA__
 <script>

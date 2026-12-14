@@ -102,7 +102,7 @@ NIEUWS = os.environ.get('NIEUWS','1') == '1'   # 14 sep 2026, live sinds 14 sep 
 SITEMAP_ALLE = os.environ.get('SITEMAP_ALLE','1') == '1'   # 16 sep 2026, LIVE (akkoord Mario): ook de ruim 800 klaarstaande woonplaatsen in de sitemap en zonder noindex, voor zoekverkeer op 'speeltuinen <plaats>'. SITEMAP_ALLE=0 bouwt alleen de geopende plaatsen in de sitemap en zet noindex op de rest
 STIJL_A = os.environ.get('STIJL_A','1') == '1'   # 8 dec 2026, LIVE na 'zet live' van Mario: stijl A uit stijl_a.html (koppen Nunito, pillen, feestkaart Gevonden). STIJL_A=0 bouwt de vorige stijl
 HUISSTIJL = os.environ.get('HUISSTIJL','1') == '1'   # 7 okt 2026, LIVE na akkoord Mario: witte huisstijl met vaste kop (ook compact in het spel, voetbalk daar weg), witte app-iconen, og-afbeeldingen, manifest en 404 mee. HUISSTIJL=0 bouwt de oude groengrijze stijl
-AEO = os.environ.get('AEO','1') == '1'   # 14 dec 2026, gebouwd op verzoek van Mario na de AEO-scan (vindbaarheid in zoekmachines en AI-antwoorden), nog niet live: Mario zet het zelf live. Wijzigingsdatum per pagina uit gewijzigd.json (lastmod in beide sitemaps, dateModified in de JSON-LD); echte adressen in de speeltuinlijst en de ItemList van een geopende plaats; het openbare deel van /gemeente/ ook zonder script in de HTML; titels en beschrijvingen op lengte (titel 50 tot 60 tekens, beschrijving tot 155). AEO=0 bouwt de site zoals daarvoor en laat gewijzigd.json met rust
+AEO = os.environ.get('AEO','1') == '1'   # 14 dec 2026, gebouwd op verzoek van Mario na de AEO-scan (vindbaarheid in zoekmachines en AI-antwoorden), nog niet live: Mario zet het zelf live. Wijzigingsdatum per pagina uit gewijzigd.json (lastmod in beide sitemaps, dateModified in de JSON-LD); echte adressen in de speeltuinlijst en de ItemList van een geopende plaats; het openbare deel van /gemeente/ ook zonder script in de HTML; titels en beschrijvingen op lengte (titel 50 tot 60 tekens, beschrijving tot 155); vragen en antwoorden op de startpagina en /over/, met FAQPage in de JSON-LD. AEO=0 bouwt de site zoals daarvoor en laat gewijzigd.json met rust
 V2 = os.environ.get('V2','1') == '1'   # 15 sep 2026, LIVE sinds 15 sep (akkoord Mario 'ziet er goed uit'); V2=0 bouwt de oude versie. Feedbackronde: template_v2/landing_template_v2/kies_kaart_v2/privacy_template_v2, kiezen voor registreren op de speeltuinkaart, kaartgroepen, kaart/lijst, startdoel, goedgekeurde voorstellen in de telling, natuurlijker namen, geen 'alle'-claims. V2=0 (standaard) bouwt de huidige site
 GEMEENTE_CTA = False  # blok 'Werkt u bij een gemeente?' op de startpagina (gemeente_cta.html); aanzetten rond oktober 2026 als er genoeg data is
 # PROTO=1 python3 gen_site.py  → bouwt de proefversie (speelbossen, extra eigenschappen, waterpret, proefplaatsen)
@@ -254,12 +254,27 @@ def zichtbare_tekst(h):
     h = _re.sub(r'<(script|style)\b[\s\S]*?</\1>', ' ', h)
     return _re.sub(r'\s+', ' ', _re.sub(r'<[^>]+>', ' ', h)).strip()
 #/TESTBAAR-GW
+def faq_ld(h, pad):
+    """AEO (14 dec 2026): maakt van het blok <section class="faq"> op de pagina (h3 = vraag, p = antwoord) een FAQPage in de
+    JSON-LD. De tekst komt uit de pagina zelf, dus wat een bezoeker leest en wat een zoekmachine krijgt is letterlijk gelijk."""
+    import html as _h
+    sec = _re.search(r'<section class="faq"[^>]*>([\s\S]*?)</section>', h)
+    if not sec: return h
+    kaal = lambda t: _h.unescape(_re.sub(r'<[^>]+>', '', t)).strip()
+    paren = [(kaal(v), kaal(a)) for v, a in _re.findall(r'<h3>([\s\S]*?)</h3>\s*<p>([\s\S]*?)</p>', sec.group(1))]
+    assert paren and len(paren) == sec.group(1).count('<h3>'), f'vragenblok op {pad}: elke vraag (h3) moet één antwoord (p) hebben'
+    ld = {'@context': 'https://schema.org', '@type': 'FAQPage', '@id': f'{BASE_URL}{pad}#vragen', 'url': BASE_URL + pad, 'inLanguage': 'nl',
+          'isPartOf': {'@id': f'{BASE_URL}/#site'},
+          'mainEntity': [{'@type': 'Question', 'name': v, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for v, a in paren]}
+    script = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>\n'
+    return h.replace('</head>', script + '</head>', 1)
 def aeo_ld(h, pad, datum=None):
     """AEO (14 dec 2026): legt de wijzigingsdatum van een vaste pagina vast (voor de sitemap) en zet hem als dateModified in de
     JSON-LD. Aanroepen op de pagina zelf, vóór de gedeelde kop en voettekst erbij komen. datum: een echte datum uit de
     gegevens gaat voor (bij /nieuw/ de datum van het laatste bericht)."""
     if not AEO: return h
     d = datum or gw_datum('/', pad, zichtbare_tekst(h)); LASTMOD[BASE_URL + pad] = d
+    h = faq_ld(h, pad)
     m = _re.search(r'<script type="application/ld\+json">([\s\S]*?)</script>', h)
     if not m: return h
     ld = json.loads(m.group(1))

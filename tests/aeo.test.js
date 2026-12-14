@@ -130,3 +130,31 @@ test('speeltuinpagina: beschrijving tot 155 tekens, wat niet past vervalt in hel
   assert.equal(FN.paginaBeschrijving('Speeltuin Ereprijs in Meppel', ', wijk Berggierslanden', ': grote speeltuin'),
     'Speeltuin Ereprijs in Meppel, wijk Berggierslanden: grote speeltuin. Bekijk hem op de kaart en vink af als jullie er waren. Gratis en zonder account.');
 });
+
+// ---- vragen en antwoorden op de startpagina en /over/ ----
+const vragen = (f) => { const s = /<section class="faq"[^>]*>([\s\S]*?)<\/section>/.exec(bouw2(lees(f), true));
+  return s ? [...s[1].matchAll(/<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map((m) => [m[1], m[2]]) : []; };
+const tel = (t) => t.split(/\s+/).filter(Boolean).length;
+
+test('vragenblok: 3 tot 5 vragen, antwoord van 40 tot 60 woorden dat begint met een rechtstreeks antwoord van 20 tot 40 woorden', () => {
+  for (const f of ['landing_template_v2.html', 'over_template.html']) {
+    const v = vragen(f);
+    assert.ok(v.length >= 3 && v.length <= 5, `${f}: ${v.length} vragen`);
+    for (const [vraag, antwoord] of v) {
+      assert.ok(vraag.endsWith('?'), vraag);
+      assert.ok(tel(antwoord) >= 40 && tel(antwoord) <= 60, `${vraag} ${tel(antwoord)} woorden`);
+      const eerste = antwoord.split(/(?<=[.!?])\s/)[0];
+      assert.ok(tel(eerste) >= 20 && tel(eerste) <= 40, `${vraag} eerste zin ${tel(eerste)} woorden`);
+      assert.ok(!/<|&[a-z]+;/.test(antwoord), 'platte tekst: dan is de JSON-LD letterlijk gelijk aan wat er staat');
+      assert.ok(!/\balle speeltuinen\b/i.test(antwoord), "geen 'alle'-claims");
+    }
+    assert.equal(vragen(f).length, (bouw2(lees(f), true).match(/<section class="faq"[\s\S]*?<\/section>/)[0].match(/<h3>/g) || []).length, 'elke vraag heeft een antwoord');
+    assert.ok(!bouw2(lees(f), false).includes('class="faq"') && !bouw2(lees(f), false).includes('.faq '), f + ': met AEO=0 geen blok en geen stijl');
+  }
+});
+
+test('vragenblok: de FAQPage in de JSON-LD komt uit de zichtbare tekst', () => {
+  assert.ok(gen.includes(`sec = _re.search(r'<section class="faq"[^>]*>([\\s\\S]*?)</section>', h)`));
+  assert.ok(gen.includes("'mainEntity': [{'@type': 'Question', 'name': v, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for v, a in paren]"));
+  assert.ok(gen.includes("assert paren and len(paren) == sec.group(1).count('<h3>')"));
+});
