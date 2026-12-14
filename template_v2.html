@@ -3704,7 +3704,18 @@ card.addEventListener('keydown',e=>{if(e.key==='Escape'&&card.classList.contains
 document.getElementById('wGo').onclick=hideWhy;
 // lijst per wijk in het Uitleg-paneel: tik op een straat opent die speeltuin op de kaart
 document.querySelector('.wlijst').addEventListener('click',e=>{
-  const a=e.target.closest('a[href^="#s="]'); if(!a)return; e.preventDefault();
+  /*AEO*/// AEO (14 dec 2026): in een geopende plaats wijst de link naar het eigen adres van de speeltuin (voor zoekmachines, voor wie
+  // zonder script leest en voor openen in een nieuw tabblad) en staat het nummer in data-s. Een gewone tik doet wat hij altijd deed.
+  const eigen=e.target.closest('a[data-s]');
+  if(eigen){
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;   // nieuw tabblad of venster: de browser volgt het echte adres
+    e.preventDefault();
+    const q=P.find(x=>x.id===+eigen.dataset.s); if(!q)return;
+    hideWhy(); history.replaceState(null,'',location.pathname+location.search+'#s='+q.id);
+    map.setView([q.lat,q.lon],17); openCard(q);
+    return;
+  }
+  /*/AEO*/const a=e.target.closest('a[href^="#s="]'); if(!a)return; e.preventDefault();
   const p=P.find(x=>x.id===+a.getAttribute('href').slice(3)); if(!p)return;
   hideWhy(); history.replaceState(null,'',location.pathname+location.search+'#s='+p.id);
   map.setView([p.lat,p.lon],17); openCard(p);

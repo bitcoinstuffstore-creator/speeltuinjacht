@@ -102,6 +102,7 @@ NIEUWS = os.environ.get('NIEUWS','1') == '1'   # 14 sep 2026, live sinds 14 sep 
 SITEMAP_ALLE = os.environ.get('SITEMAP_ALLE','1') == '1'   # 16 sep 2026, LIVE (akkoord Mario): ook de ruim 800 klaarstaande woonplaatsen in de sitemap en zonder noindex, voor zoekverkeer op 'speeltuinen <plaats>'. SITEMAP_ALLE=0 bouwt alleen de geopende plaatsen in de sitemap en zet noindex op de rest
 STIJL_A = os.environ.get('STIJL_A','1') == '1'   # 8 dec 2026, LIVE na 'zet live' van Mario: stijl A uit stijl_a.html (koppen Nunito, pillen, feestkaart Gevonden). STIJL_A=0 bouwt de vorige stijl
 HUISSTIJL = os.environ.get('HUISSTIJL','1') == '1'   # 7 okt 2026, LIVE na akkoord Mario: witte huisstijl met vaste kop (ook compact in het spel, voetbalk daar weg), witte app-iconen, og-afbeeldingen, manifest en 404 mee. HUISSTIJL=0 bouwt de oude groengrijze stijl
+AEO = os.environ.get('AEO','1') == '1'   # 14 dec 2026, gebouwd op verzoek van Mario na de AEO-scan (vindbaarheid in zoekmachines en AI-antwoorden), nog niet live: Mario zet het zelf live. Wijzigingsdatum per pagina uit gewijzigd.json (lastmod in beide sitemaps, dateModified in de JSON-LD); echte adressen in de speeltuinlijst en de ItemList van een geopende plaats; het openbare deel van /gemeente/ ook zonder script in de HTML; titels en beschrijvingen op lengte (titel 50 tot 60 tekens, beschrijving tot 155); vragen en antwoorden op de startpagina en /over/, met FAQPage in de JSON-LD; de plaatsenlijst van de startpagina als lijst in een nav; een WebPage in de JSON-LD van de vaste pagina's die er geen hadden. AEO=0 bouwt de site zoals daarvoor en laat gewijzigd.json met rust
 V2 = os.environ.get('V2','1') == '1'   # 15 sep 2026, LIVE sinds 15 sep (akkoord Mario 'ziet er goed uit'); V2=0 bouwt de oude versie. Feedbackronde: template_v2/landing_template_v2/kies_kaart_v2/privacy_template_v2, kiezen voor registreren op de speeltuinkaart, kaartgroepen, kaart/lijst, startdoel, goedgekeurde voorstellen in de telling, natuurlijker namen, geen 'alle'-claims. V2=0 (standaard) bouwt de huidige site
 GEMEENTE_CTA = False  # blok 'Werkt u bij een gemeente?' op de startpagina (gemeente_cta.html); aanzetten rond oktober 2026 als er genoeg data is
 # PROTO=1 python3 gen_site.py  → bouwt de proefversie (speelbossen, extra eigenschappen, waterpret, proefplaatsen)
@@ -184,6 +185,115 @@ def ids_schrijven(pad,m):
     with open(tmp,'w') as f:
         json.dump(m,f,indent=0); f.flush(); os.fsync(f.fileno())
     os.replace(tmp,pad)
+
+# Wijzigingsdatum per pagina (14 dec 2026, AEO). De scan vond nergens een datum: geen lastmod in de sitemaps en geen
+# dateModified in de JSON-LD. De brongegevens (OpenStreetMap-uittreksel, voorstellen van ouders) hebben geen datum per
+# speeltuin, en de bouwdatum op elke pagina zetten zegt niets. Daarom houdt de bouw zelf bij wanneer de inhoud van een
+# pagina voor het laatst veranderde: gewijzigd.json bewaart per pagina een kenmerk (hash) van de inhoud en een datum, en
+# de datum schuift alleen op als het kenmerk verandert. De eerste keer dat een pagina wordt vastgelegd krijgt hij de datum
+# van die bouw; dat klopt voor de eerste AEO-bouw, want die verandert de inhoud van elke soort pagina. De bouw maakt het
+# bestand zelf. Net als ids/ hoort het daarna in git: raakt het kwijt, dan krijgt elke pagina opnieuw de datum van die bouw.
+# Wat telt als inhoud: plaatspagina = de speelplekken, de naam en de plaatsen in de buurt; speeltuinpagina = de gegevens
+# van die ene speelplek; vaste pagina = de leesbare tekst (zonder stijl, script en de gedeelde kop en voettekst).
+# Vorm, compact voor ruim 25.000 speeltuinen: {"/": {pad: "kenmerk datum"}, slug: {"p": "kenmerk datum", "s": {datum: {nr: kenmerk}}}}.
+# Speeltuinen worden alleen bijgehouden voor geopende plaatsen (dezelfde als in sitemap-speeltuinen.xml). Een plaats die in
+# deze bouw niet meedoet, blijft ongemoeid staan, zodat een bouw zonder .stats_key.txt geen datums weggooit.
+#TESTBAAR-GW (tests/gewijzigd.test.js voert dit blok los uit)
+GW_PAD = os.path.join(SP, 'gewijzigd.json')
+LASTMOD = {}   # adres -> datum, voor de sitemaps; gevuld tijdens de bouw
+_GW = None
+_GW_VUIL = False
+def _gw():
+    global _GW
+    if _GW is None:
+        _GW = json.load(open(GW_PAD, encoding='utf-8')) if os.path.exists(GW_PAD) else {}
+    return _GW
+def _gw_vandaag():
+    import datetime as _dt
+    return _dt.date.today().isoformat()
+def gw_kenmerk(inhoud):
+    import hashlib
+    if not isinstance(inhoud, str): inhoud = json.dumps(inhoud, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+    return hashlib.sha1(inhoud.encode('utf-8')).hexdigest()[:6]
+def gw_datum(groep, sleutel, inhoud):
+    """Datum waarop deze pagina voor het laatst veranderde; legt een nieuw kenmerk vast met de datum van vandaag."""
+    global _GW_VUIL
+    g = _gw().setdefault(groep, {}); k = gw_kenmerk(inhoud)
+    oud = g.get(sleutel, '').split(' ')
+    if len(oud) == 2 and oud[0] == k: return oud[1]
+    g[sleutel] = f"{k} {_gw_vandaag()}"; _GW_VUIL = True
+    return _gw_vandaag()
+def gw_speeltuinen(slug, pgs):
+    """Per speelplek van een geopende plaats de datum van de laatste wijziging: {nr: datum}. Nummers die niet meer bestaan vervallen."""
+    global _GW_VUIL
+    g = _gw().setdefault(slug, {})
+    oud = {int(nr): (k, d) for d, m in g.get('s', {}).items() for nr, k in m.items()}
+    uit = {}; nieuw = {}
+    for p in pgs:
+        # een nummer dat twee keer voorkomt (twee plekken vlak bij elkaar): de eerste telt, want die toont functions/speeltuin
+        if p['id'] in uit: continue
+        k = gw_kenmerk(p); o = oud.get(p['id'])
+        d = o[1] if o and o[0] == k else _gw_vandaag()
+        uit[p['id']] = d; nieuw.setdefault(d, {})[str(p['id'])] = k
+    nieuw = {d: dict(sorted(m.items(), key=lambda x: int(x[0]))) for d, m in sorted(nieuw.items())}
+    if nieuw != g.get('s'): g['s'] = nieuw; _GW_VUIL = True
+    return uit
+def gw_schrijven():
+    """Eén regel per plaats, op volgorde, zodat een wijziging in git alleen de regels van de veranderde plaatsen raakt."""
+    if not _GW_VUIL: return
+    regels = [json.dumps(k, ensure_ascii=False) + ':' + json.dumps(v, ensure_ascii=False, separators=(',', ':')) for k, v in sorted(_gw().items())]
+    tmp = f"{GW_PAD}.tmp{os.getpid()}"
+    with open(tmp, 'w', encoding='utf-8') as f:
+        f.write('{\n' + ',\n'.join(regels) + '\n}\n'); f.flush(); os.fsync(f.fileno())
+    os.replace(tmp, GW_PAD)
+def gw_groepen(datums):
+    """{nr: datum} als {datum: [nrs]}: zo staat het compact in <plaats>/data.json voor functions/speeltuin."""
+    uit = {}
+    for nr, d in sorted(datums.items()): uit.setdefault(d, []).append(nr)
+    return dict(sorted(uit.items()))
+def zichtbare_tekst(h):
+    """Leesbare tekst van een pagina, zonder stijl, script en opmaak: het kenmerk van een vaste pagina."""
+    h = _re.sub(r'<(script|style)\b[\s\S]*?</\1>', ' ', h)
+    return _re.sub(r'\s+', ' ', _re.sub(r'<[^>]+>', ' ', h)).strip()
+#/TESTBAAR-GW
+def faq_ld(h, pad):
+    """AEO (14 dec 2026): maakt van het blok <section class="faq"> op de pagina (h3 = vraag, p = antwoord) een FAQPage in de
+    JSON-LD. De tekst komt uit de pagina zelf, dus wat een bezoeker leest en wat een zoekmachine krijgt is letterlijk gelijk."""
+    import html as _h
+    sec = _re.search(r'<section class="faq"[^>]*>([\s\S]*?)</section>', h)
+    if not sec: return h
+    kaal = lambda t: _h.unescape(_re.sub(r'<[^>]+>', '', t)).strip()
+    paren = [(kaal(v), kaal(a)) for v, a in _re.findall(r'<h3>([\s\S]*?)</h3>\s*<p>([\s\S]*?)</p>', sec.group(1))]
+    assert paren and len(paren) == sec.group(1).count('<h3>'), f'vragenblok op {pad}: elke vraag (h3) moet één antwoord (p) hebben'
+    ld = {'@context': 'https://schema.org', '@type': 'FAQPage', '@id': f'{BASE_URL}{pad}#vragen', 'url': BASE_URL + pad, 'inLanguage': 'nl',
+          'isPartOf': {'@id': f'{BASE_URL}/#site'},
+          'mainEntity': [{'@type': 'Question', 'name': v, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for v, a in paren]}
+    script = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>\n'
+    return h.replace('</head>', script + '</head>', 1)
+def aeo_ld(h, pad, datum=None):
+    """AEO (14 dec 2026): legt de wijzigingsdatum van een vaste pagina vast (voor de sitemap) en zet hem als dateModified in de
+    JSON-LD. Aanroepen op de pagina zelf, vóór de gedeelde kop en voettekst erbij komen. datum: een echte datum uit de
+    gegevens gaat voor (bij /nieuw/ de datum van het laatste bericht)."""
+    if not AEO: return h
+    d = datum or gw_datum('/', pad, zichtbare_tekst(h)); LASTMOD[BASE_URL + pad] = d
+    # een pagina zonder eigen WebPage in de JSON-LD (/nieuw/, /gemeente/, /scholen/ en de andere vaste pagina's) krijgt een
+    # eenvoudige, uit zijn eigen titel en beschrijving en in dezelfde vorm als de plaatspagina's; de startpagina in haar @graph
+    import html as _h
+    t = _re.search(r'<title>(.*?)</title>', h); b = _re.search(r'<meta name="description" content="([^"]*)"', h)
+    assert t and b, f'titel of beschrijving ontbreekt op {pad}'
+    eigen = {'@type': 'WebPage', 'name': _h.unescape(t.group(1)).replace(' | Speeltuinjacht', ''), 'url': BASE_URL + pad,
+             'description': _h.unescape(b.group(1)), 'inLanguage': 'nl', 'isPartOf': {'@id': f'{BASE_URL}/#site'}}
+    m = _re.search(r'<script type="application/ld\+json">([\s\S]*?)</script>', h)
+    if not m:
+        script = '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', **eigen, 'dateModified': d}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>\n'
+        return faq_ld(h.replace('</head>', script + '</head>', 1), pad)
+    ld = json.loads(m.group(1))
+    pagina = next((x for x in ld.get('@graph', [ld]) if x.get('@type') in ('WebPage', 'AboutPage')), None)
+    if pagina is None:
+        assert '@graph' in ld, f'onverwachte JSON-LD op {pad}'
+        pagina = {**eigen, '@id': f'{BASE_URL}{pad}#pagina'}; ld['@graph'].append(pagina)
+    pagina['dateModified'] = d
+    return faq_ld(h[:m.start(1)] + json.dumps(ld, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + h[m.end(1):], pad)
 
 def stabiele_ids(g, lijst):
     """Vast nummer per speeltuin, bewaard in <slug>_ids.json (sleutel = coördinaten).
@@ -278,6 +388,31 @@ def gemeente_tabs(h, pad):
     stijl,markup=open(f"{SP}/gemeente_tabs.html").read().split('</style>',1)
     markup=markup.strip().replace(f'<a href="{pad}">',f'<a href="{pad}" aria-current="page">',1)
     return h.replace('</head>',stijl+'</style>\n</head>',1).replace('__GEMEENTE_TABS__',markup)
+
+#TESTBAAR-GEMEENTE (tests/aeo.test.js voert dit blok los uit)
+def gemeente_statisch(h):
+    """AEO (14 dec 2026): het openbare deel van /gemeente/ staat ook zonder script in de HTML. De scan vond in de kale HTML
+    27 woorden en geen enkele kop: alles kwam uit login() in het script. De bouw neemt de opmaak uit die functie over (één bron,
+    dus de tekst kan niet uit elkaar lopen) en zet hem op de plek van 'Laden…'; het script zet daarna dezelfde opmaak neer en
+    hangt de formulieren en het voorbeeld van Meppel eraan. De kaartkoppen worden h2 in plaats van h3. Wat achter een
+    gemeentecode zit (het rapport) komt nog steeds alleen uit de API: met een code in het adres staat er meteen weer 'Laden…'."""
+    begin="function login(msg){\n  el.innerHTML=`"; eind="`;\n  voorbeeldMeppel();"
+    assert h.count(begin)==1,'login() in gemeente_template.html niet gevonden'
+    a=h.index(begin)+len(begin); b=h.index(eind,a)
+    opmaak=h[a:b].replace('<h3>','<h2>').replace('</h3>','</h2>')
+    assert opmaak.count('<h2>')==5 and opmaak.count('<h1>')==1,'verwacht 1 h1 en 5 kaartkoppen in login()'
+    # wat per bezoeker verschilt (link naar de eigen omgeving, foutmelding) hoort niet in de vaste HTML
+    vast,n1=_re.subn(r"\$\{bewaard\?`[^`]*`:''\}",'',opmaak); vast,n2=_re.subn(r"\$\{msg\?`[^`]*`:''\}",'',vast)
+    assert n1==1 and n2==1 and '${' not in vast and '`' not in vast and '\\' not in vast,'onverwachte code in de opmaak van login()'
+    vast=vast.replace('<div id="vbMeppel" class="uitleg">Even laden…</div>','<div id="vbMeppel" class="uitleg"></div>')   # het voorbeeld vult het script
+    h=h[:a]+opmaak+h[b:]
+    leeg='<div id="inhoud"><p class="leeg">Laden…</p></div>'; assert h.count(leeg)==1,'plek voor de inhoud niet gevonden'
+    h=h.replace(leeg,'<div id="inhoud">'+vast+'</div>')
+    lees="try{ if(code) localStorage.setItem('sj-gemcode',code); else bewaard=localStorage.getItem('sj-gemcode')||''; }catch(e){}\n"; assert h.count(lees)==1,'begin van het script niet gevonden'
+    h=h.replace(lees,lees+"if(code)el.innerHTML='<p class=\"leeg\">Laden…</p>';   // AEO: de openbare tekst staat al in de HTML; met een code komt hier het rapport\n")
+    # de kaartkoppen zijn nu h2 en houden het uiterlijk van de h3 die ze waren (stijl_a.html zet .card h2 voor het spel op 1.4rem)
+    return h.replace('</style>',"#inhoud .card>h2{font:600 1rem 'Fredoka','Fredoka Fallback';font-size:1rem!important;line-height:normal;margin:0 0 .5rem}\n</style>",1)
+#/TESTBAAR-GEMEENTE
 
 def banner(h):
     """Gedeelde banner (banner.html, zelfde beeld als de LinkedIn-banner) op de plek van __BANNER__; stijl gaat naar de head (10 okt 2026)."""
@@ -390,6 +525,10 @@ def voorstellen_ok(slug):
     except Exception as e:
         print(f"[{slug}] voorstellen ophalen mislukt ({e}); cache gebruikt"); return _VCACHE.get(slug,[])
 _VCACHE=None
+
+def aeo_blok(h):
+    """AEO (14 dec 2026): in de sjablonen staat de nieuwe tekst tussen <!--AEO--> en de oude tussen <!--AEO0-->; de schakelaar kiest."""
+    return blok(blok(h,'AEO',AEO),'AEO0',not AEO)
 
 def blok(h, naam, aan):
     """Proefblokken /*NAAM*/.../*/NAAM*/ en <!--NAAM-->...<!--/NAAM--> weghalen als de schakelaar uit staat."""
@@ -560,6 +699,7 @@ def build_page(g, tmpl):
     h=tmpl
     if not STEUNKAART: h=_re.sub(r'/\*STEUN\*/[\s\S]*?/\*/STEUN\*/','',h)
     h=push_blok(h)
+    h=blok(h,'AEO',AEO)
     h=blok(h,'PUSH2',PUSH2 and PUSH); h=blok(h,'WIL',WIL); h=blok(h,'VOORSTEL2',VOORSTEL2); h=blok(h,'FOTO2',FOTO2); h=blok(h,'BANKJE',BANKJE); h=blok(h,'FAV',FAV); h=blok(h,'KAARTEERST',KAARTEERST); h=blok(h,'UITLEGAUTO',not KAARTEERST)
     h=_re.sub(r'\s*<!--UITLEG1-->[\s\S]*?<!--/UITLEG1-->' if UITLEG2 else r'\s*<!--UITLEG2-->[\s\S]*?<!--/UITLEG2-->','',h)
     h=_re.sub(r'\s*<!--/?UITLEG[12]-->','',h)
@@ -582,13 +722,22 @@ def build_page(g, tmpl):
     sp_lijst=[p for p in pgs if not p.get('t')]
     wijken={}
     for p in sp_lijst: wijken.setdefault(p['w'],[]).append(p)
-    def _li(p): return '<li><a href="#s=%d">%s</a></li>' % (p['id'], _esc(_naam(p)))
+    # AEO (14 dec 2026): in een geopende plaats wijzen de lijst en de ItemList naar het eigen adres van elke speeltuin
+    # (/speeltuin/<plaats>/<nr>-<naam>/, dezelfde adressen als in sitemap-speeltuinen.xml). De scan telde 112 links '#s=N' op
+    # /meppel/: de ruim 25.000 speeltuinpagina's kregen daardoor vrijwel geen interne links. Het nummer staat in data-s, zodat een
+    # tik in het spel hetzelfde doet als voorheen (template_v2.html). Klaarstaande plaatsen houden '#s=N': hun speeltuinen staan
+    # ook niet in de sitemap.
+    eigen_adres=AEO and SPEELTUIN_ADRES and not g.get('verborgen')
+    def _adres(p): return f"/speeltuin/{g['slug']}/{p['id']}-{slugify(speeltuin_naam(p))}/"
+    def _li(p):
+        if eigen_adres: return '<li><a href="%s" data-s="%d">%s</a></li>' % (_adres(p), p['id'], _esc(_naam(p)))
+        return '<li><a href="#s=%d">%s</a></li>' % (p['id'], _esc(_naam(p)))
     lijst_html=''.join('<h4>%s <span>(%d)</span></h4><ul>%s</ul>' % (_esc(w), len(ps), ''.join(_li(p) for p in ps)) for w,ps in wijken.items())
     if LIJST: h=h.replace('__LIJST__',lijst_html)
     else: h=_re.sub(r'\s*(<h3 class="wkop">Alle __COUNT__ speeltuinen[\s\S]*?</details>|<details class="wmeer wlijst">[\s\S]*?</details>)','',h)
     # ItemList beperkt tot 120 items (Amsterdam heeft 1081; de volledige lijst staat als tekst in de HTML)
     itemlist=json.dumps({"@type":"ItemList","name":f"Speeltuinen in {naam}","numberOfItems":len(sp_lijst),"itemListElement":[
-        {"@type":"ListItem","position":i+1,"item":{"@type":"Place","name":(_naam(p) if V2 else f"Speeltuin {_naam(p)}"),"url":f"{BASE_URL}/{g['slug']}/#s={p['id']}",
+        {"@type":"ListItem","position":i+1,"item":{"@type":"Place","name":(_naam(p) if V2 else f"Speeltuin {_naam(p)}"),"url":(BASE_URL+_adres(p) if eigen_adres else f"{BASE_URL}/{g['slug']}/#s={p['id']}"),
          "address":{"@type":"PostalAddress","streetAddress":p['s'],"addressLocality":g['naam'],"addressCountry":"NL"},
          "geo":{"@type":"GeoCoordinates","latitude":p['lat'],"longitude":p['lon']}}} for i,p in enumerate(sp_lijst[:120])]},ensure_ascii=False,separators=(',',':'))
     n_sp=len([p for p in pgs if not p.get('t')])
@@ -597,6 +746,12 @@ def build_page(g, tmpl):
     h=h.replace('__DEMO__','true').replace('__SHAREURL__',f"{BASE_URL}/{g['slug']}/")
     h=h.replace('__API__','/api').replace('__SLUG__',g['slug']).replace('__KAART2__','true' if KAART2 else 'false')
     url=f"{BASE_URL}/{g['slug']}/"
+    # AEO (14 dec 2026): wijzigingsdatum van de plaatspagina en, voor geopende plaatsen, van elke speeltuinpagina (zie gewijzigd.json)
+    gw=None
+    if AEO:
+        gw={'p':gw_datum(g['slug'],'p',{'naam':naam,'speeltuinen':pgs,'buurt':BUURT.get(g['slug'],[])})}
+        LASTMOD[url]=gw['p']
+        if not g.get('verborgen'): gw['s']=gw_groepen(gw_speeltuinen(g['slug'],pgs))
     ogbeeld=''
     if OG and not g.get('verborgen'):
         og_beeld(naam, n_sp, f"{SITE}/og/{g['slug']}.png", zonder_alle=V2)
@@ -604,6 +759,11 @@ def build_page(g, tmpl):
                  '\n<meta property="og:image:width" content="1200">'
                  '\n<meta property="og:image:height" content="630">') % (BASE_URL, g['slug'])
     titel=f"Speeltuinen in {naam}: {n_sp} op de kaart | Speeltuinjacht" if V2 else f"Speeltuinen in {naam}: alle {n_sp} op de kaart | Speeltuinjacht"
+    # AEO (14 dec 2026): met een lange plaatsnaam liep de titel tot 74 tekens. Boven de 60 eerst een kortere vorm, en past ook
+    # die niet, dan vervalt de sitenaam erachter
+    if AEO and V2 and len(titel)>60:
+        titel=f"Speeltuinen in {naam} ({n_sp}) | Speeltuinjacht"
+        if len(titel)>60: titel=f"Speeltuinen in {naam}: {n_sp} op de kaart"
     # beschrijving per plaats (25 nov 2026, advies Fable): de grootste wijken erin, zodat elke plaats een eigen tekst heeft
     tel_w={}
     for p in sp_lijst:
@@ -617,6 +777,17 @@ def build_page(g, tmpl):
     else:
         beschrijving_t=(f"Ontdek alle {n_sp} speeltuinen in {naam} op één kaart. "
           "Vink af waar je was, geef een smiley, bekijk foto's en vind de dichtstbijzijnde speeltuin met route. Gratis en zonder account.")
+    if AEO and V2:
+        # AEO (14 dec 2026): de scan mat 223 tekens op /meppel/; zoekmachines tonen er ongeveer 155. De tekst wordt daarom uit hele
+        # zinsdelen opgebouwd en nooit afgekapt: eerst zoveel mogelijk wijken (die maken de tekst eigen aan de plaats), dan het
+        # lange of het korte slot. Past niets binnen de 155 tekens (heel lange namen), dan de kortste vorm.
+        begin=f"{n_sp} speeltuinen in {naam}{officieel} op één kaart"
+        wijk_vormen=list(dict.fromkeys(', onder meer in '+', '.join(w[:-1])+' en '+w[-1] for w in (top_w[:3],top_w[:2]) if len(w)>=2))
+        if len(top_w)>=2: wijk_vormen.append(', onder meer in '+top_w[0])
+        lang=" Vink af waar je kind speelde en vind de dichtstbijzijnde met fietsroute. Gratis en zonder account."
+        kort=" Vink af waar je kind speelde. Gratis en zonder account."
+        vormen=[begin+w+'.'+s for s in (lang,kort) for w in wijk_vormen]+[begin+'.'+lang,begin+'.'+kort]
+        beschrijving_t=next((v for v in vormen if len(v)<=155),vormen[-1])
     beschrijving=_esc(beschrijving_t)
     beschrijving_ld=json.dumps(beschrijving_t,ensure_ascii=False)[1:-1]
     # plaatsen in de buurt als gewone links (interne links voor Google, en handig voor wie op familiebezoek is)
@@ -635,7 +806,7 @@ def build_page(g, tmpl):
 <meta name="twitter:card" content="{'summary_large_image' if OG else 'summary'}">
 <script type="application/ld+json">
 {{"@context":"https://schema.org","@type":"WebPage","name":"Speeltuinen in {naam}","url":"{url}",
- "description":"{beschrijving_ld}","inLanguage":"nl","isPartOf":{{"@id":"{BASE_URL}/#site"}},
+ "description":"{beschrijving_ld}","inLanguage":"nl","isPartOf":{{"@id":"{BASE_URL}/#site"}},{(f'"dateModified":"{gw["p"]}",' if gw else '')}
  "about":{{"@type":"Place","name":"{naam}, Nederland"}},
 {(' "mainEntity":'+itemlist+',') if LIJST else ''}
  "breadcrumb":{{"@type":"BreadcrumbList","itemListElement":[
@@ -649,7 +820,8 @@ def build_page(g, tmpl):
     os.makedirs(f"{SITE}/{g['slug']}",exist_ok=True)
     open(f"{SITE}/{g['slug']}/index.html",'w').write(spel_los(huisstijl(h,'/',spel=True)))
     # kale speeltuinlijst voor de gemeente-omgeving (/gemeente/) en andere hergebruikers
-    json.dump({'naam':naam,'slug':g['slug'],'n':n_sp,'speeltuinen':pgs},open(f"{SITE}/{g['slug']}/data.json",'w'),ensure_ascii=False,separators=(',',':'))
+    # gw (AEO): wijzigingsdatum van de pagina (p) en per speelplek ({datum: [nrs]}), voor dateModified in functions/speeltuin
+    json.dump({'naam':naam,'slug':g['slug'],'n':n_sp,'speeltuinen':pgs,**({'gw':gw} if gw else {})},open(f"{SITE}/{g['slug']}/data.json",'w'),ensure_ascii=False,separators=(',',':'))
     return n_sp
 
 AUTO_PLAATSEN = True   # zelf geopende plaatsen (aanvraag via het zoekveld) bij de bouw als volwaardige plaats meenemen
@@ -735,7 +907,8 @@ def nieuws_bouwen(stats):
     laatst=max(d for d,*_ in rss)
     ld=_dt.date.fromisoformat(laatst)
     os.makedirs(f"{SITE}/nieuw",exist_ok=True)
-    o=open(f"{SP}/nieuws_template.html").read().replace('__BASE__',BASE_URL).replace('__LAATST__',f"{ld.day} {MAANDEN[ld.month-1]} {ld.year}").replace('__INHOUD__','\n'.join(out))
+    o=aeo_blok(open(f"{SP}/nieuws_template.html").read()).replace('__BASE__',BASE_URL).replace('__LAATST__',f"{ld.day} {MAANDEN[ld.month-1]} {ld.year}").replace('__INHOUD__','\n'.join(out))
+    o=aeo_ld(o,'/nieuw/',laatst)   # hier is een echte datum bekend: die van het laatste bericht of de laatste nieuwe plaats
     open(f"{SITE}/nieuw/index.html",'w').write(huisstijl(og_standaard(voettekst(o),'/nieuw/'),'/nieuw/').replace('</head>',ANALYTICS+'\n</head>'))
     from email.utils import format_datetime as _fd
     feed=''.join(f"<item><title>{_h.escape(t)}</title><link>{u}</link><guid isPermaLink=\"false\">sj-{d}-{__import__('hashlib').md5(t.encode()).hexdigest()[:8]}</guid><pubDate>{_fd(_dt.datetime.fromisoformat(d+'T09:00:00+02:00'))}</pubDate><description>{_h.escape(b)}</description></item>" for d,t,b,u in sorted(rss,reverse=True)[:40])
@@ -781,7 +954,7 @@ def scholen_bouwen(plaatsen):
         qr=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,border=2,image_factory=qrcode.image.svg.SvgPathFillImage)
         qr.add_data(f"{BASE_URL}/{p['slug']}/?bron=school"); qr.make(fit=True)
         qr.make_image().save(f"{SITE}/scholen/qr/{p['slug']}.svg")
-    o=open(f"{SP}/scholen_template.html").read().replace('__BASE__',BASE_URL)
+    o=aeo_ld(open(f"{SP}/scholen_template.html").read().replace('__BASE__',BASE_URL),'/scholen/')
     open(f"{SITE}/scholen/index.html",'w').write(huisstijl(og_standaard(voettekst(o),'/scholen/'),'/scholen/').replace('</head>',ANALYTICS+'\n</head>'))
     open(f"{SITE}/scholen/kaart/index.html",'w').write(open(f"{SP}/verzamelkaart_template.html").read())
     # stand van een jacht met groepscode (26 nov 2026): /scholen/jacht/?c=CODE, noindex
@@ -829,7 +1002,7 @@ def materiaal_bouwen(plaatsen, groepen):
         for f in ('scherm-kaart.jpg','scherm-speeltuin.jpg'): z.write(f"{SP}/iconen/{f}",f"schermafbeeldingen/speeltuinjacht-{f}")
     open(f"{SITE}/pers/speeltuinjacht-materiaal.zip",'wb').write(buf.getvalue())
     os.makedirs(f"{SITE}/gemeente/materiaal",exist_ok=True)
-    o=open(f"{SP}/materiaal_template.html").read().replace('__BASE__',BASE_URL).replace('__ZIPKB__',str(round(len(buf.getvalue())/1024)))
+    o=aeo_ld(open(f"{SP}/materiaal_template.html").read().replace('__BASE__',BASE_URL).replace('__ZIPKB__',str(round(len(buf.getvalue())/1024))),'/gemeente/materiaal/')
     open(f"{SITE}/gemeente/materiaal/index.html",'w').write(huisstijl(og_standaard(gemeente_tabs(voettekst(o),'/gemeente/materiaal/'),'/gemeente/materiaal/'),'/gemeente/').replace('</head>',ANALYTICS+'\n</head>'))
     print(f"[materiaal] {len(gem)} gemeenten, zip {round(len(buf.getvalue())/1024)} kB")
 
@@ -895,7 +1068,7 @@ def main():
     # kleine woonplaatsen (25 nov 2026, advies Fable punt 7): alleen geladen als een getypte plaats niet in plaatsen.json staat
     json.dump(KLEIN,open(f"{SITE}/kleine-plaatsen.json",'w'),ensure_ascii=False,separators=(',',':'))
     # landing
-    landing=open(f"{SP}/landing_template_v2.html" if V2 else f"{SP}/landing_template.html").read()
+    landing=aeo_blok(open(f"{SP}/landing_template_v2.html" if V2 else f"{SP}/landing_template.html").read())
     kaarten="".join(
         f'<a class="gcard" href="{g["slug"]}/"><b>{roepnaam(g)}</b>'
         f'<span>{n} speelplekken</span><i>Start de jacht ›</i></a>'
@@ -905,7 +1078,9 @@ def main():
         # alle klaarstaande plaatsen werken hetzelfde; aantallen op de startpagina gaan over wat een bezoeker echt kan openen
         alle_n=sum(p['n'] for p in plaatsen)
         links=' · '.join(f'<a href="{g["slug"]}/">{roepnaam(g)}</a>' for g,_ in sorted(stats,key=lambda x:roepnaam(x[0])))
-        landing=landing.replace('__KIESKAART__',open(f"{SP}/kies_kaart_v2.html").read().replace('__LINKS__',links))
+        # AEO (14 dec 2026): dezelfde links als lijst in een nav. De scan vond 248 van de 249 interne links van de startpagina in één alinea van 276 woorden
+        links_lijst=''.join(f'<li><a href="{g["slug"]}/">{roepnaam(g)}</a></li>' for g,_ in sorted(stats,key=lambda x:roepnaam(x[0])))
+        landing=landing.replace('__KIESKAART__',aeo_blok(open(f"{SP}/kies_kaart_v2.html").read()).replace('__LINKS__',links).replace('__LINKS_LIJST__',links_lijst))
         landing=landing.replace('__NPLAATSEN__',f"{len(plaatsen):,}".replace(',','.')).replace('__NSPEELTUINEN__',f"{alle_n:,}".replace(',','.'))
         landing=landing.replace('</head>','<link rel="stylesheet" href="/lib/leaflet.css?v=1.9.4">\n<script src="/lib/leaflet.js?v=1.9.4"></script>\n</head>',1)
     elif LANDING_KAART and os.path.exists(f"{SP}/kies_kaart.html"):
@@ -925,7 +1100,7 @@ def main():
         landing=landing.replace('__OGBEELD__','')
     landing=landing.replace('__KAARTEN__',kaarten).replace('__TOTAAL__',str(tot)).replace('__NGEM__',str(len(stats))).replace('__MEPPEL__',str(meppel_n))
     if not NIEUWS: landing=_re.sub(r'\s*<li id="vNieuw">.*?</li>','',landing)
-    open(f"{SITE}/index.html",'w').write(huisstijl(voettekst(landing),'/'))
+    open(f"{SITE}/index.html",'w').write(huisstijl(voettekst(aeo_ld(landing,'/')),'/'))
     # sitemap + robots
     urls=[f"{BASE_URL}/"]+[f"{BASE_URL}/{g['slug']}/" for g,_ in stats]
     if SITEMAP_ALLE: urls+=[f"{BASE_URL}/{p['slug']}/" for p in plaatsen if not p.get('live')]
@@ -933,16 +1108,24 @@ def main():
     # (19 sep 2026: de log zei 848 terwijl de sitemap 852 urls had, omdat over/steun/privacy/nieuw niet werden meegeteld)
     urls+=[f"{BASE_URL}/over/",f"{BASE_URL}/steun/",f"{BASE_URL}/privacy/",f"{BASE_URL}/gemeente/",f"{BASE_URL}/gemeente/materiaal/"]+([f"{BASE_URL}/scholen/"] if SCHOLEN else [])+([f"{BASE_URL}/nieuw/"] if NIEUWS else [])+([f"{BASE_URL}/ontdek/"] if ONTDEK_LIVE else [])
     # eigen adres per speeltuin (25 nov 2026, advies Fable spoor A): alleen de speeltuinen van geopende plaatsen, in een eigen sitemap
-    sp_urls=[]
-    if SPEELTUIN_ADRES:
-        for g_,_ in stats:
-            for p in json.load(open(f"{SITE}/{g_['slug']}/data.json"))['speeltuinen']:
-                sp_urls.append(f"{BASE_URL}/speeltuin/{g_['slug']}/{p['id']}-{slugify(speeltuin_naam(p))}/")
-        open(f"{SITE}/sitemap-speeltuinen.xml",'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f"  <url><loc>{u}</loc></url>\n" for u in sp_urls)+'</urlset>\n')
-        print(f"[speeltuin] {len(sp_urls)} eigen adressen in sitemap-speeltuinen.xml")
-    sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    sm+="".join(f"  <url><loc>{u}</loc></url>\n" for u in urls)+'</urlset>\n'
-    open(f"{SITE}/sitemap.xml",'w').write(sm)
+    # AEO (14 dec 2026): met <lastmod> uit LASTMOD (alleen waar een datum bekend is). De vaste pagina's worden pas verderop
+    # gebouwd, daarom schrijft main() de sitemaps aan het eind; zonder AEO is de inhoud gelijk aan voorheen.
+    def _sm_regel(u): return f"  <url><loc>{u}</loc>"+(f"<lastmod>{LASTMOD[u]}</lastmod>" if AEO and u in LASTMOD else '')+"</url>\n"
+    def sitemaps_schrijven():
+        sp_urls=[]
+        if SPEELTUIN_ADRES:
+            for g_,_ in stats:
+                d_=json.load(open(f"{SITE}/{g_['slug']}/data.json"))
+                datum={nr:dd for dd,nrs in ((d_.get('gw') or {}).get('s') or {}).items() for nr in nrs}
+                for p in d_['speeltuinen']:
+                    sp_urls.append(f"{BASE_URL}/speeltuin/{g_['slug']}/{p['id']}-{slugify(speeltuin_naam(p))}/")
+                    if p['id'] in datum: LASTMOD[sp_urls[-1]]=datum[p['id']]
+            open(f"{SITE}/sitemap-speeltuinen.xml",'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(_sm_regel(u) for u in sp_urls)+'</urlset>\n')
+            print(f"[speeltuin] {len(sp_urls)} eigen adressen in sitemap-speeltuinen.xml")
+        sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        sm+="".join(_sm_regel(u) for u in urls)+'</urlset>\n'
+        open(f"{SITE}/sitemap.xml",'w').write(sm)
+        if AEO: print(f"[aeo] lastmod bij {sum(1 for u in urls+sp_urls if u in LASTMOD)} van de {len(urls)+len(sp_urls)} adressen in de sitemaps")
     # roepnamen als adres (25 nov 2026): /den-haag/ -> /s-gravenhage/ enz., permanent
     open(f"{SITE}/_redirects",'w').write(''.join(f"/{a} /{b}/ 301\n/{a}/* /{b}/:splat 301\n" for a,b in REDIRECTS.items()))
     # www -> apex: NIET via _redirects (Pages negeert host-regels, getest 11 sep 2026); Mario zet een Redirect Rule in het Cloudflare-dashboard van de zone
@@ -1030,10 +1213,11 @@ def main():
     # over + meehelpen
     if os.path.exists(f"{SP}/over_template.html"):
         os.makedirs(f"{SITE}/over",exist_ok=True)
-        o=open(f"{SP}/over_template.html").read().replace('__BASE__',BASE_URL).replace('__TOTAAL__',str(tot)).replace('__NGEM__',str(len(stats))).replace('__MEPPEL__',str(meppel_n))
+        o=aeo_blok(open(f"{SP}/over_template.html").read()).replace('__BASE__',BASE_URL).replace('__TOTAAL__',str(tot)).replace('__NGEM__',str(len(stats))).replace('__MEPPEL__',str(meppel_n))
         # zelfde aantallen en definitie als op de startpagina: alle klaarstaande woonplaatsen en hun speelplekken uit OpenStreetMap (15 sep 2026)
         o=o.replace('__NPLAATSEN__',f"{len(plaatsen):,}".replace(',','.')).replace('__NSPEELTUINEN__',f"{sum(p['n'] for p in plaatsen):,}".replace(',','.'))
         for k,v in DONATIES.items(): o=o.replace('__'+k+'__',v)
+        o=aeo_ld(o,'/over/')
         open(f"{SITE}/over/index.html",'w').write(huisstijl(og_standaard(voettekst(banner(o)),'/over/'),'/over/').replace('</head>',ANALYTICS+'\n</head>'))
     # steun het project (korte pagina met de donatiemogelijkheden)
     if os.path.exists(f"{SP}/steun_template.html"):
@@ -1045,11 +1229,12 @@ def main():
             if os.path.exists(f"{SP}/iconen/{qr}"):
                 import hashlib as _hl
                 o=o.replace(f'/iconen/{qr}"',f'/iconen/{qr}?v={_hl.md5(open(f"{SP}/iconen/{qr}","rb").read()).hexdigest()[:8]}"')
+        o=aeo_ld(o,'/steun/')
         open(f"{SITE}/steun/index.html",'w').write(huisstijl(og_standaard(voettekst(banner(o)),'/steun/'),'/steun/').replace('</head>',ANALYTICS+'\n</head>'))
     # privacy en licenties
     if os.path.exists(f"{SP}/privacy_template.html"):
         os.makedirs(f"{SITE}/privacy",exist_ok=True)
-        open(f"{SITE}/privacy/index.html",'w').write(huisstijl(og_standaard(voettekst(push_blok(open(f"{SP}/privacy_template_v2.html" if V2 else f"{SP}/privacy_template.html").read())),'/privacy/')).replace('__BASE__',BASE_URL).replace('</head>',ANALYTICS+'\n</head>'))
+        open(f"{SITE}/privacy/index.html",'w').write(huisstijl(og_standaard(voettekst(aeo_ld(push_blok(open(f"{SP}/privacy_template_v2.html" if V2 else f"{SP}/privacy_template.html").read()),'/privacy/')),'/privacy/')).replace('__BASE__',BASE_URL).replace('</head>',ANALYTICS+'\n</head>'))
     if NIEUWS and os.path.exists(f"{SP}/nieuws_template.html"): nieuws_bouwen(stats)
     elif os.path.isdir(f"{SITE}/nieuw"): __import__("shutil").rmtree(f"{SITE}/nieuw")
     # nette 404 (anders geeft Pages de startpagina terug op onbekende adressen)
@@ -1058,7 +1243,7 @@ def main():
     # openbare deel vindbaar: geen noindex, niet meer in robots.txt, wel in de sitemap, met de vaste kop. De gegevens achter de code blijven afgeschermd.
     if os.path.exists(f"{SP}/gemeente_template.html"):
         os.makedirs(f"{SITE}/gemeente",exist_ok=True)
-        open(f"{SITE}/gemeente/index.html",'w').write(huisstijl(og_standaard(gemeente_tabs(voettekst(open(f"{SP}/gemeente_template.html").read()),'/gemeente/'),'/gemeente/'),'/gemeente/').replace('__BASE__',BASE_URL).replace('</head>',ANALYTICS+'\n</head>'))
+        open(f"{SITE}/gemeente/index.html",'w').write(huisstijl(og_standaard(gemeente_tabs(voettekst(aeo_ld(gemeente_statisch(aeo_blok(open(f"{SP}/gemeente_template.html").read())) if AEO else aeo_blok(open(f"{SP}/gemeente_template.html").read()),'/gemeente/')),'/gemeente/'),'/gemeente/'),'/gemeente/').replace('__BASE__',BASE_URL).replace('</head>',ANALYTICS+'\n</head>'))
     if SCHOLEN: scholen_bouwen(plaatsen)
     materiaal_bouwen(plaatsen, groepen)
     # statistiekenpagina (STATS_V2=1 bouwt het nieuwe dashboard op /stats/ en de oude weergave op /stats-oud/)
@@ -1100,6 +1285,8 @@ def main():
     if (PUSH or OFFLINE) and os.path.exists(f"{SP}/sw.js"): open(f"{SITE}/sw.js",'w').write(open(f"{SP}/sw.js").read().replace('const OFFLINE = false;','const OFFLINE = true;' if OFFLINE else 'const OFFLINE = false;').replace('const BEHEER = false;','const BEHEER = true;' if PUSH2 else 'const BEHEER = false;').replace('/iconen/icon-192.png?v=2','/iconen/icon-192-wit.png?v=3' if HUISSTIJL else '/iconen/icon-192.png?v=2'))
     elif os.path.exists(f"{SITE}/sw.js"): os.remove(f"{SITE}/sw.js")
     eigen_letters()
+    sitemaps_schrijven()
+    if AEO: gw_schrijven()
     print(f"og: {'aan' if OG else 'uit'} | bankje: {'aan' if BANKJE else 'uit'} | fav: {'aan' if FAV else 'uit'} | foto2: {'aan' if FOTO2 else 'uit'} | wil: {'aan' if WIL else 'uit'} | voorstel2: {'aan' if VOORSTEL2 else 'uit'} | uitleg2: {'aan (proef)' if UITLEG2 else 'uit'} | lijst: {'aan' if LIJST else 'uit'} | push: {'aan (proef)' if PUSH else 'uit'} | kaart2: {'aan (proef)' if KAART2 else 'uit'} | kaarteerst: {'aan' if KAARTEERST else 'uit'}")
     print(f"site klaar: {len(stats)} plaatsen, {tot} speelplekken totaal, sitemap {len(urls)} urls")
 
