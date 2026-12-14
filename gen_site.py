@@ -102,7 +102,7 @@ NIEUWS = os.environ.get('NIEUWS','1') == '1'   # 14 sep 2026, live sinds 14 sep 
 SITEMAP_ALLE = os.environ.get('SITEMAP_ALLE','1') == '1'   # 16 sep 2026, LIVE (akkoord Mario): ook de ruim 800 klaarstaande woonplaatsen in de sitemap en zonder noindex, voor zoekverkeer op 'speeltuinen <plaats>'. SITEMAP_ALLE=0 bouwt alleen de geopende plaatsen in de sitemap en zet noindex op de rest
 STIJL_A = os.environ.get('STIJL_A','1') == '1'   # 8 dec 2026, LIVE na 'zet live' van Mario: stijl A uit stijl_a.html (koppen Nunito, pillen, feestkaart Gevonden). STIJL_A=0 bouwt de vorige stijl
 HUISSTIJL = os.environ.get('HUISSTIJL','1') == '1'   # 7 okt 2026, LIVE na akkoord Mario: witte huisstijl met vaste kop (ook compact in het spel, voetbalk daar weg), witte app-iconen, og-afbeeldingen, manifest en 404 mee. HUISSTIJL=0 bouwt de oude groengrijze stijl
-AEO = os.environ.get('AEO','1') == '1'   # 14 dec 2026, gebouwd op verzoek van Mario na de AEO-scan (vindbaarheid in zoekmachines en AI-antwoorden), nog niet live: Mario zet het zelf live. Wijzigingsdatum per pagina uit gewijzigd.json (lastmod in beide sitemaps, dateModified in de JSON-LD); echte adressen in de speeltuinlijst en de ItemList van een geopende plaats; het openbare deel van /gemeente/ ook zonder script in de HTML; titels en beschrijvingen op lengte (titel 50 tot 60 tekens, beschrijving tot 155); vragen en antwoorden op de startpagina en /over/, met FAQPage in de JSON-LD; de plaatsenlijst van de startpagina als lijst in een nav. AEO=0 bouwt de site zoals daarvoor en laat gewijzigd.json met rust
+AEO = os.environ.get('AEO','1') == '1'   # 14 dec 2026, gebouwd op verzoek van Mario na de AEO-scan (vindbaarheid in zoekmachines en AI-antwoorden), nog niet live: Mario zet het zelf live. Wijzigingsdatum per pagina uit gewijzigd.json (lastmod in beide sitemaps, dateModified in de JSON-LD); echte adressen in de speeltuinlijst en de ItemList van een geopende plaats; het openbare deel van /gemeente/ ook zonder script in de HTML; titels en beschrijvingen op lengte (titel 50 tot 60 tekens, beschrijving tot 155); vragen en antwoorden op de startpagina en /over/, met FAQPage in de JSON-LD; de plaatsenlijst van de startpagina als lijst in een nav; een WebPage in de JSON-LD van de vaste pagina's die er geen hadden. AEO=0 bouwt de site zoals daarvoor en laat gewijzigd.json met rust
 V2 = os.environ.get('V2','1') == '1'   # 15 sep 2026, LIVE sinds 15 sep (akkoord Mario 'ziet er goed uit'); V2=0 bouwt de oude versie. Feedbackronde: template_v2/landing_template_v2/kies_kaart_v2/privacy_template_v2, kiezen voor registreren op de speeltuinkaart, kaartgroepen, kaart/lijst, startdoel, goedgekeurde voorstellen in de telling, natuurlijker namen, geen 'alle'-claims. V2=0 (standaard) bouwt de huidige site
 GEMEENTE_CTA = False  # blok 'Werkt u bij een gemeente?' op de startpagina (gemeente_cta.html); aanzetten rond oktober 2026 als er genoeg data is
 # PROTO=1 python3 gen_site.py  → bouwt de proefversie (speelbossen, extra eigenschappen, waterpret, proefplaatsen)
@@ -274,14 +274,24 @@ def aeo_ld(h, pad, datum=None):
     gegevens gaat voor (bij /nieuw/ de datum van het laatste bericht)."""
     if not AEO: return h
     d = datum or gw_datum('/', pad, zichtbare_tekst(h)); LASTMOD[BASE_URL + pad] = d
-    h = faq_ld(h, pad)
+    # een pagina zonder eigen WebPage in de JSON-LD (/nieuw/, /gemeente/, /scholen/ en de andere vaste pagina's) krijgt een
+    # eenvoudige, uit zijn eigen titel en beschrijving en in dezelfde vorm als de plaatspagina's; de startpagina in haar @graph
+    import html as _h
+    t = _re.search(r'<title>(.*?)</title>', h); b = _re.search(r'<meta name="description" content="([^"]*)"', h)
+    assert t and b, f'titel of beschrijving ontbreekt op {pad}'
+    eigen = {'@type': 'WebPage', 'name': _h.unescape(t.group(1)).replace(' | Speeltuinjacht', ''), 'url': BASE_URL + pad,
+             'description': _h.unescape(b.group(1)), 'inLanguage': 'nl', 'isPartOf': {'@id': f'{BASE_URL}/#site'}}
     m = _re.search(r'<script type="application/ld\+json">([\s\S]*?)</script>', h)
-    if not m: return h
+    if not m:
+        script = '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', **eigen, 'dateModified': d}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>\n'
+        return faq_ld(h.replace('</head>', script + '</head>', 1), pad)
     ld = json.loads(m.group(1))
     pagina = next((x for x in ld.get('@graph', [ld]) if x.get('@type') in ('WebPage', 'AboutPage')), None)
-    if pagina is None: return h
+    if pagina is None:
+        assert '@graph' in ld, f'onverwachte JSON-LD op {pad}'
+        pagina = {**eigen, '@id': f'{BASE_URL}{pad}#pagina'}; ld['@graph'].append(pagina)
     pagina['dateModified'] = d
-    return h[:m.start(1)] + json.dumps(ld, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + h[m.end(1):]
+    return faq_ld(h[:m.start(1)] + json.dumps(ld, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + h[m.end(1):], pad)
 
 def stabiele_ids(g, lijst):
     """Vast nummer per speeltuin, bewaard in <slug>_ids.json (sleutel = coördinaten).

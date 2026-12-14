@@ -169,3 +169,17 @@ test('startpagina: de plaatsen staan als lijst in een nav, niet meer als één a
   assert.ok(bouw2(k, true).includes("ul.open li{display:inline}\nul.open li+li::before{content:' · '}"));
   assert.ok(gen.includes(`links_lijst=''.join(f'<li><a href="{g["slug"]}/">{roepnaam(g)}</a></li>' for g,_ in sorted(stats,key=lambda x:roepnaam(x[0])))`));
 });
+
+// ---- WebPage in de JSON-LD van de vaste pagina's ----
+test('vaste pagina zonder JSON-LD krijgt een WebPage uit zijn eigen titel en beschrijving, met dateModified', () => {
+  for (const f of ['nieuws_template.html', 'gemeente_template.html', 'scholen_template.html']) {
+    const h = lees(f);
+    assert.ok(!h.includes('application/ld+json'), f + ' heeft zelf geen JSON-LD: de bouw voegt hem toe');
+    assert.ok(/<title>[^<]+<\/title>/.test(bouw2(h, true)) && /<meta name="description" content="[^"]+">/.test(h), f);
+  }
+  assert.ok(gen.includes("eigen = {'@type': 'WebPage', 'name': _h.unescape(t.group(1)).replace(' | Speeltuinjacht', ''), 'url': BASE_URL + pad,"));
+  assert.ok(gen.includes("'description': _h.unescape(b.group(1)), 'inLanguage': 'nl', 'isPartOf': {'@id': f'{BASE_URL}/#site'}}"), 'hoort bij de WebSite van de startpagina');
+  for (const pad of ['/nieuw/', '/scholen/', '/gemeente/', '/over/', '/']) assert.ok(new RegExp(`aeo_ld\\([^\\n]*'${pad}'`).test(gen), pad);
+  assert.ok(lees('landing_template_v2.html').includes('"@id":"https://speeltuinjacht.nl/#site"'));
+  assert.ok(gen.includes("o=aeo_ld(o,'/nieuw/',laatst)"), '/nieuw/ gebruikt de datum van het laatste bericht');
+});
