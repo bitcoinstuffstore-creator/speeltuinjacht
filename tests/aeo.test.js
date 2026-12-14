@@ -158,3 +158,14 @@ test('vragenblok: de FAQPage in de JSON-LD komt uit de zichtbare tekst', () => {
   assert.ok(gen.includes("'mainEntity': [{'@type': 'Question', 'name': v, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for v, a in paren]"));
   assert.ok(gen.includes("assert paren and len(paren) == sec.group(1).count('<h3>')"));
 });
+
+// ---- plaatsenlijst op de startpagina ----
+test('startpagina: de plaatsen staan als lijst in een nav, niet meer als één alinea', () => {
+  const k = lees('kies_kaart_v2.html');
+  assert.ok(bouw2(k, true).includes('<details class="alle"><summary>Alle plaatsen</summary><nav aria-label="Alle plaatsen"><ul class="open">__LINKS_LIJST__</ul></nav></details>'));
+  assert.ok(bouw2(k, false).includes('<details class="alle"><summary>Alle plaatsen</summary><p class="open">__LINKS__</p></details>'), 'AEO=0: de alinea van voorheen');
+  assert.ok(!bouw2(k, false).includes('ul.open'));
+  // zelfde beeld: doorlopende regel met punten ertussen
+  assert.ok(bouw2(k, true).includes("ul.open li{display:inline}\nul.open li+li::before{content:' · '}"));
+  assert.ok(gen.includes(`links_lijst=''.join(f'<li><a href="{g["slug"]}/">{roepnaam(g)}</a></li>' for g,_ in sorted(stats,key=lambda x:roepnaam(x[0])))`));
+});

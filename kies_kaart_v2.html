@@ -12,7 +12,7 @@
     <p id="kiesInfo" class="kiesInfo" role="status" hidden></p>
   </div>
   <p class="voorbeeld" id="voorbeeld" hidden>Bijvoorbeeld: <span id="voorbeeldLijst"></span></p>
-  <details class="alle"><summary>Alle plaatsen</summary><p class="open">__LINKS__</p></details>
+  <details class="alle"><summary>Alle plaatsen</summary><!--AEO0--><p class="open">__LINKS__</p><!--/AEO0--><!--AEO--><nav aria-label="Alle plaatsen"><ul class="open">__LINKS_LIJST__</ul></nav><!--/AEO--></details>
 </section>
 <script>
 // zonder script blijft de kaart dicht (Leaflet werkt dan toch niet); de lijst met alle plaatsen werkt altijd
@@ -43,6 +43,10 @@
 .open{font-size:.875rem;color:var(--ink-soft);line-height:2}
 .open a{color:var(--ink);font-weight:700;text-decoration:none;border-bottom:2px solid var(--line)}
 .open a:hover{border-color:var(--accent)}
+/*AEO*//* AEO (14 dec 2026): de plaatsen staan in een lijst binnen een nav en niet meer als één alinea; het beeld blijft een doorlopende regel met punten ertussen */
+ul.open{list-style:none;padding:0}
+ul.open li{display:inline}
+ul.open li+li::before{content:' · '}/*/AEO*/
 @media (max-width:560px){.nlkaart{height:min(58vh,30rem)}}
 </style>
 <script>
