@@ -47,8 +47,48 @@ function overTekst(p, d) {
   else if (ts.length) over += ` Er is ${opsomming(ts)}.`;
   return over;
 }
+// Eén alinea die op zichzelf te lezen is (AEO, 14 dec 2026). De scan vond op een speeltuinpagina vijf eigen woorden
+// ("Speeltuin Tulpenstraat ligt in Meppel."); de rest was de tekst van de plaatspagina. Deze alinea zegt alles wat de
+// gegevens van deze ene speelplek echt bevatten: ligging, grootte en toestellen (overTekst), kenmerken uit OpenStreetMap,
+// de dichtstbijzijnde speeltuin en hoeveel speeltuinen de wijk en de plaats tellen. Ontbreekt een gegeven, dan vervalt
+// de zin: de alinea wordt dan korter, er komt geen opvulling voor in de plaats. Rond de 60 woorden is het genoeg.
+const ALINEA_MAX = 62;
+const woorden = (t) => t.split(/\s+/).filter(Boolean).length;
+function datumGewijzigd(p, d) {
+  // gw komt uit gen_site.py (gewijzigd.json): {p: datum van de plaatspagina, s: {datum: [nummers]}}
+  for (const [datum, nrs] of Object.entries((d.gw && d.gw.s) || {})) if (nrs.includes(p.id)) return datum;
+  return null;
+}
+function alinea(p, d) {
+  const zinnen = [overTekst(p, d)];
+  const erbij = (z) => { if (z && woorden(zinnen.join(' ') + ' ' + z) <= ALINEA_MAX) zinnen.push(z); };
+  const alle = (d.speeltuinen || []).filter((q) => !q.weg);
+  const speeltuinen = alle.filter((q) => !q.t);
+  const e = p.e || {}, ts = p.ts || {};
+  if (p.t) {
+    if (p.w && p.w !== 'Extra') erbij(`Op de kaart staat deze plek in de categorie ${p.w}.`);
+  } else {
+    // kenmerken die nog niet bij de toestellen staan (zelfde regel als de kaart: zandbak, water en kabelbaan niet dubbel)
+    const eig = [];
+    if (e.zb && !ts.sandpit) eig.push('een zandbak');
+    if (e.wa && !ts.water) eig.push('water');
+    if (e.kb && !ts.zipwire) eig.push('een kabelbaan');
+    if (e.bk) eig.push('een bankje');
+    if (eig.length) erbij(`Er is ${toestellen(p, 6).length ? 'ook ' : ''}${opsomming(eig)}.`);
+    if (p.b) erbij('Deze plek staat op de kaart als speelbos.');
+    if (e.rs) erbij('Volgens OpenStreetMap is de speeltuin bereikbaar met een rolstoel.');
+    if (p.nieuw) erbij('Deze plek is aangedragen door een ouder en na bevestiging op de kaart gezet.');
+  }
+  const buur = speeltuinen.filter((q) => q.id !== p.id).map((q) => [afstand(p, q), q]).sort((a, b) => a[0] - b[0])[0];
+  if (buur) erbij(`De dichtstbijzijnde ${p.t ? '' : 'andere '}speeltuin is ${speeltuinNaam(buur[1])}, op ${fmtAfstand(buur[0])}.`);
+  const n = d.n || speeltuinen.length;
+  const inWijk = !p.t && p.w && p.w !== d.naam ? speeltuinen.filter((q) => q.w === p.w).length : 0;
+  if (inWijk >= 2 && n > inWijk) erbij(`In ${p.w} staan ${inWijk} speeltuinen op de kaart van Speeltuinjacht, in heel ${d.naam} ${n}.`);
+  else if (n >= 2) erbij(`In ${d.naam} staan ${n} speeltuinen op de kaart van Speeltuinjacht.`);
+  return zinnen.join(' ');
+}
 function infoBlok(p, d, plaats) {
-  const e = esc, over = overTekst(p, d);
+  const e = esc, over = alinea(p, d);
   const alle = d.speeltuinen || [];
   const buren = alle.filter((q) => q.id !== p.id && !q.weg).map((q) => [afstand(p, q), q]).sort((a, b) => a[0] - b[0]).slice(0, 5);
   const li = buren.map(([m, q]) => `<li><a href="/speeltuin/${plaats}/${q.id}-${slugify(speeltuinNaam(q))}/">${e(speeltuinNaam(q))}</a> <small>${fmtAfstand(m)}</small></li>`).join('');
@@ -89,7 +129,7 @@ export async function onRequest({ request, env, params }) {
   const beschrijving = `${naam} in ${d.naam}${wijk}${wat.length ? ': ' + wat.join(', ') : ''}. Bekijk hem op de kaart, met fietsroute, en vink af als jullie er waren. Gratis en zonder account.`;
   const ld = {
     '@context': 'https://schema.org', '@type': 'WebPage', name: naam, url: adres, description: beschrijving, inLanguage: 'nl',
-    mainEntity: { '@type': 'Place', name: naam, description: overTekst(p, d),
+    mainEntity: { '@type': 'Place', name: naam, description: alinea(p, d),
       containedInPlace: { '@type': 'City', name: d.naam, url: `${url.origin}/${plaats}/` }, geo: { '@type': 'GeoCoordinates', latitude: p.lat, longitude: p.lon },
       address: { '@type': 'PostalAddress', ...(p.s && p.s !== 'Onbekende straat' ? { streetAddress: p.s } : {}), addressLocality: d.naam, addressCountry: 'NL' } },
     breadcrumb: { '@type': 'BreadcrumbList', itemListElement: [
@@ -97,6 +137,8 @@ export async function onRequest({ request, env, params }) {
       { '@type': 'ListItem', position: 2, name: d.naam, item: `${url.origin}/${plaats}/` },
       { '@type': 'ListItem', position: 3, name: naam, item: adres }] },
   };
+  const gewijzigd = datumGewijzigd(p, d);
+  if (gewijzigd) ld.dateModified = gewijzigd;
   let h = await hr.text();
   h = h.replace(/<title>[^<]*<\/title>/, `<title>${esc(titel)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(beschrijving)}">`)
