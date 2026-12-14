@@ -41,6 +41,20 @@ test('speeltuinen: alleen de veranderde speelplek krijgt een nieuwe datum, een v
   assert.deepEqual(bouw(map, '2026-12-25', `uit.append(gw_groepen(gw_speeltuinen('meppel',${b})))`), [{ '2026-12-14': [0], '2026-12-20': [1, 11] }]);
 });
 
+test('een nummer dat twee keer voorkomt telt één keer, en maakt de stand niet onrustig', () => {
+  const map = tijdelijk();
+  const a = "[{'id':69,'s':'De Schuilplaats'},{'id':69,'s':'Dingstedepad'},{'id':70,'s':'Lepelaar'}]";
+  assert.deepEqual(bouw(map, '2026-12-14', `uit.append(gw_speeltuinen('meppel',${a}))`), [{ 69: '2026-12-14', 70: '2026-12-14' }]);
+  const eerst = lees(map);
+  assert.deepEqual(bouw(map, '2026-12-20', `uit.append(gw_speeltuinen('meppel',${a}))`), [{ 69: '2026-12-14', 70: '2026-12-14' }]);
+  assert.equal(lees(map), eerst);
+  // alleen een wijziging in de eerste (de plek die de speeltuinpagina toont) verschuift de datum
+  const b = a.replace("'s':'Dingstedepad'", "'s':'Dingstedepad','m2':75");
+  assert.deepEqual(bouw(map, '2026-12-21', `uit.append(gw_speeltuinen('meppel',${b}))`), [{ 69: '2026-12-14', 70: '2026-12-14' }]);
+  const c = a.replace("'s':'De Schuilplaats'", "'s':'De Schuilplaats','m2':75");
+  assert.deepEqual(bouw(map, '2026-12-22', `uit.append(gw_speeltuinen('meppel',${c}))`), [{ 69: '2026-12-22', 70: '2026-12-14' }]);
+});
+
 test('het bestand is stabiel: één regel per plaats, en een bouw zonder wijziging laat het met rust', () => {
   const map = tijdelijk();
   const stap = "gw_datum('zwolle','p','x'); gw_datum('/','/over/','tekst'); gw_speeltuinen('meppel',[{'id':2},{'id':1}]); gw_datum('meppel','p','y')";

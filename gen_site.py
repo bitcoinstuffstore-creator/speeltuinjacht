@@ -230,6 +230,8 @@ def gw_speeltuinen(slug, pgs):
     oud = {int(nr): (k, d) for d, m in g.get('s', {}).items() for nr, k in m.items()}
     uit = {}; nieuw = {}
     for p in pgs:
+        # een nummer dat twee keer voorkomt (twee plekken vlak bij elkaar): de eerste telt, want die toont functions/speeltuin
+        if p['id'] in uit: continue
         k = gw_kenmerk(p); o = oud.get(p['id'])
         d = o[1] if o and o[0] == k else _gw_vandaag()
         uit[p['id']] = d; nieuw.setdefault(d, {})[str(p['id'])] = k
