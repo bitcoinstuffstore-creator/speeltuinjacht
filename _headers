@@ -15,6 +15,9 @@
 /:plaats/
   Cache-Control: public, max-age=300
 
+/kaart/:soort/
+  Cache-Control: public, max-age=300
+
 /lib/*
   Cache-Control: public, max-age=2592000
 

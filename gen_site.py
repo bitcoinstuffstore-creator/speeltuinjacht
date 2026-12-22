@@ -185,33 +185,92 @@ def ids_schrijven(pad,m):
         json.dump(m,f,indent=0); f.flush(); os.fsync(f.fileno())
     os.replace(tmp,pad)
 
+def nr_sleutel(p): return f"{round(p['lat'],5):.5f},{round(p['lon'],5):.5f}"
+
+def nr_afstand(k,p):
+    """Afstand in meters tussen een sleutel 'lat,lon' en een plek."""
+    la,lo=map(float,k.split(','))
+    return math.hypot((la-p['lat'])*111000,(lo-p['lon'])*67000)
+
+def nr_nieuw(m):
+    """Volgende vrije nummer. Vanaf 9000 zijn de nummers van goedgekeurde voorstellen (functions/api), daar mag een bouw nooit in komen."""
+    i=m['next']
+    if i>=9000: raise SystemExit('Vaste nummers zijn op: 9000 en hoger is voor goedgekeurde voorstellen van ouders.')
+    m['next']=i+1
+    return i
+
 def stabiele_ids(g, lijst):
-    """Vast nummer per speeltuin, bewaard in <slug>_ids.json (sleutel = coördinaten).
+    """Vast nummer per speeltuin, bewaard in <slug>_ids.json onder 'ids' (sleutel = coördinaten).
     Bestaande nummers blijven behouden bij nieuwe data; onbekende speeltuinen krijgen
     het volgende vrije nummer. Zonder bestand worden nummers in volgorde uitgedeeld
-    (gelijk aan de oude werkwijze), zodat opgeslagen voortgang van gebruikers geldig blijft."""
+    (gelijk aan de oude werkwijze), zodat opgeslagen voortgang van gebruikers geldig blijft.
+    Alleen voor speeltuinen; andere soorten krijgen hun nummer uit soort_ids()."""
     os.makedirs(f"{SP}/ids",exist_ok=True)
     pad=f"{SP}/ids/{g['slug']}_ids.json"
     m=ids_lezen(pad)
-    key=lambda p:f"{round(p['lat'],5):.5f},{round(p['lon'],5):.5f}"
-    used=set(); out=[]; nieuw=0; hersteld=0
-    def afstand(k,p):
-        la,lo=map(float,k.split(','))
-        return math.hypot((la-p['lat'])*111000,(lo-p['lon'])*67000)
+    # een nieuwe speeltuin mag geen nummer overnemen van een andere speeltuin in deze lijst of van een andere soort
+    bezet={m['ids'][k] for k in map(nr_sleutel,lijst) if k in m['ids']}|set(m.get('soort',{}).values())
+    out=[]; nieuw=0; hersteld=0
     for p in lijst:
-        k=key(p); i=m['ids'].get(k)
+        k=nr_sleutel(p); i=m['ids'].get(k)
         if i is None:
             # zelfde speeltuin, iets verschoven coördinaat (binnen 25 m)?
-            kand=[(afstand(kk,p),kk,ii) for kk,ii in m['ids'].items() if ii not in used and afstand(kk,p)<25]
+            kand=[(nr_afstand(kk,p),kk,ii) for kk,ii in m['ids'].items() if ii not in bezet and nr_afstand(kk,p)<25]
             if kand:
-                _,kk,i=min(kand); m['ids'][k]=i; hersteld+=1
+                i=min(kand)[2]; hersteld+=1
             else:
-                i=m['next']; m['next']+=1; m['ids'][k]=i; nieuw+=1
-        used.add(i); out.append(i)
+                i=nr_nieuw(m); nieuw+=1
+            m['ids'][k]=i
+        bezet.add(i); out.append(i)
     m['next']=max([m['next']]+[i+1 for i in m['ids'].values()])
     ids_schrijven(pad,m)
     if nieuw or hersteld: print(f"[{g['slug']}] ids: {nieuw} nieuw, {hersteld} hersteld via afstand, {len(m['ids'])} bekend")
     return out
+
+def soort_ids(g, lijst, speeltuinen):
+    """Vast nummer per andere speelplek (basketbal, trapveldje, tafeltennis enz.), bewaard in <slug>_ids.json
+    onder 'soort' (sleutel = soort:coördinaten). speeltuinen = de nummers die speeltuinen in deze plaats gebruiken.
+    Tot 22 dec 2026 liep dit via stabiele_ids(), waardoor een veldje binnen 25 m van een speeltuin hetzelfde nummer
+    kreeg (2.248 keer in 479 plaatsen): afvinken telde dan voor allebei. De speeltuin houdt altijd zijn nummer,
+    want daaraan hangen voortgang, foto's en meldingen; het veldje krijgt een eigen nummer."""
+    pad=f"{SP}/ids/{g['slug']}_ids.json"
+    m=ids_lezen(pad)
+    eerste='soort' not in m
+    reg=m.setdefault('soort',{})
+    sleutels=[]
+    for w in lijst:
+        basis=k=f"{w.get('t','w')}:{nr_sleutel(w)}"; n=1
+        while k in sleutels: n+=1; k=f"{basis}#{n}"   # twee plekken van dezelfde soort op precies hetzelfde punt
+        sleutels.append(k)
+    uit={}; bezet=set(speeltuinen); nieuw=0
+    def geef(n,i): uit[n]=i; bezet.add(i); reg[sleutels[n]]=i
+    # 1. al bekend onder deze soort en dit punt
+    for n,k in enumerate(sleutels):
+        if k in reg and reg[k] not in bezet: geef(n,reg[k])
+    # 2. zelfde soort, iets verschoven coördinaat (binnen 25 m); de oude sleutel vervalt
+    for n,w in enumerate(lijst):
+        if n in uit: continue
+        kand=[(d,kk) for kk,i in reg.items() if kk not in sleutels and i not in bezet and kk.split(':')[0]==w.get('t','w')
+              for d in (nr_afstand(kk.split(':')[1].split('#')[0],w),) if d<25]
+        if kand: geef(n,reg.pop(min(kand)[1]))
+    # 3. eenmalig bij de overgang: een nummer uit de oude gezamenlijke lijst blijft, zolang geen speeltuin het gebruikt.
+    #    Deelden twee veldjes een nummer, dan houdt de plek die er het eerst stond het.
+    if eerste:
+        plek={k:x for x,k in enumerate(m['ids'])}
+        for _,n in sorted((plek[nr_sleutel(w)],n) for n,w in enumerate(lijst) if n not in uit and nr_sleutel(w) in plek):
+            i=m['ids'][nr_sleutel(lijst[n])]
+            if i not in bezet: geef(n,i)
+    # 4. de rest krijgt een nieuw nummer
+    m['next']=max([m['next']]+[i+1 for i in [*m['ids'].values(),*reg.values()]])
+    for n in range(len(lijst)):
+        if n not in uit: geef(n,nr_nieuw(m)); nieuw+=1
+    ids_schrijven(pad,m)
+    if nieuw: print(f"[{g['slug']}] ids andere soorten: {nieuw} nieuw, {len(reg)} bekend")
+    return [uit[n] for n in range(len(lijst))]
+
+def dubbele_nummers(pgs):
+    """Nummers die op meer dan één plek van dezelfde plaats staan. Hoort leeg te zijn."""
+    gezien=set(); return sorted({p['id'] for p in pgs if p['id'] in gezien or gezien.add(p['id'])})
 
 import re as _re
 _BOS=_re.compile(r'speelbos|natuurspeel|speelnatuur|natuurspeeltuin|belevingsbos|speeldernis|speelweide')
@@ -384,7 +443,7 @@ def voorstellen_ok(slug):
     try:
         import urllib.request
         req=urllib.request.Request(f"{BASE_URL}/api/{slug}/voorstellen",headers={'User-Agent':'speeltuinjacht-gen_site'})
-        lijst=[{'nr':v['nr'],'lat':v['lat'],'lon':v['lon'],'s':v.get('s') or 'Nieuwe speeltuin'} for v in json.load(urllib.request.urlopen(req,timeout=15)) if v.get('st')=='ok' and v.get('nr')]
+        lijst=[{'nr':v['nr'],'lat':v['lat'],'lon':v['lon'],'s':v.get('s') or 'Nieuwe speeltuin','k':v.get('k') or ''} for v in json.load(urllib.request.urlopen(req,timeout=15)) if v.get('st')=='ok' and v.get('nr')]
         _VCACHE[slug]=lijst; json.dump(_VCACHE,open(pad,'w'),ensure_ascii=False)
         return lijst
     except Exception as e:
@@ -526,8 +585,9 @@ def build_page(g, tmpl):
                 if nm and (is_bos(p) or 'wa' in ed): e['nm']=nm[:50]
                 pgs.append(e)
             print(f"[{g['slug']}] belevingsbos erbij: "+", ".join(w['naam'] for w in nieuw))
+    # ook zonder andere plekken aanroepen: dan staat vast dat de overgang van 22 dec 2026 voor deze plaats is gedaan
+    wids=soort_ids(g,wp,set(ids)|set(WEG.get(g['slug'],{}))) if PROTO else []
     if wp:
-        wids=stabiele_ids(g,wp)
         for i,w in zip(wids,wp):
             t=w.get('t','w')
             e={'id':i,'lat':w['lat'],'lon':w['lon'],'s':w['naam'],'w':{'w':'Waterpret','pt':'Pumptrack','sk':'Skatebaan','tv':'Trapveldje','bb':'Basketbal','tt':'Tafeltennis','jb':'Jeu de boules','fi':'Buitenfitness','di':'Dieren','zw':'Zwemplek'}.get(t,'Extra'),'t':t,'nm':w['naam']}
@@ -546,6 +606,8 @@ def build_page(g, tmpl):
             gew=[p for p in pgs if not p.get('t')]
             d0=min(gew,key=lambda p:math.hypot(p['lat']-v['lat'],p['lon']-v['lon'])) if gew else None
             pgs.append({'id':v['nr'],'lat':round(v['lat'],5),'lon':round(v['lon'],5),'s':v['s'],'w':d0['w'] if d0 else g['naam'],'nieuw':1})
+    dub=dubbele_nummers(pgs)
+    if dub: print(f"[{g['slug']}] LET OP, dubbele nummers: "+", ".join(f"#{i}" for i in dub))
     if V2:
         for p in pgs:
             if not p.get('t'): p['n']=weergavenaam(p)
@@ -788,6 +850,132 @@ def scholen_bouwen(plaatsen):
     os.makedirs(f"{SITE}/scholen/jacht"); open(f"{SITE}/scholen/jacht/index.html",'w').write(huisstijl(open(f"{SP}/jacht_template.html").read(),'/scholen/'))
     print(f"[scholen] pagina, verzamelkaart en {sum(1 for p in plaatsen if p.get('n'))} QR-codes")
 
+# Soorten plekken naast speeltuinen, in de volgorde waarin de gemeenteteksten ze noemen (22 dec 2026). Eén bron voor
+# /gemeente/materiaal/ en de poster; de codes zijn het veld t uit data.json.
+SOORT_TEKST={'tv':'trapveldjes','bb':'basketbalveldjes','sk':'skatebanen','pt':'pumptracks','tt':'tafeltennistafels','w':'waterspeelplekken','zw':'zwemplekken','di':'plekken met dieren','jb':'jeu-de-boulesbanen','fi':'buitenfitness'}
+
+# Landelijke kaart per soort (22 dec 2026, feedback van een gebruiker): /kaart/ met alle soorten en /kaart/<soort>/ met één soort.
+# De gewone kaarten gaan per woonplaats; wie basketbalveldjes zoekt, wil juist over de grens van zijn woonplaats kijken.
+# code: (adres, knop, enkelvoud, meervoud, icoon in iconen/tw, filtersleutel in template_v2.html)
+LANDKAART = os.environ.get('LANDKAART','1') == '1'
+LANDSOORTEN = {
+    'sp':('speeltuinen','Speeltuin','speeltuin','speeltuinen','speeltuin',''),   # de gewone speeltuin; op de plaatskaart de basis en dus geen filter
+    'bb':('basketbal','Basketbal','basketbalveldje','basketbalveldjes','1f3c0','__bask'),
+    'tv':('voetbal','Voetbal','trapveldje','trapveldjes','26bd','__trap'),
+    'sk':('skatebanen','Skaten','skatebaan','skatebanen','1f6f9','__skate'),
+    'tt':('tafeltennis','Tafeltennis','tafeltennistafel','tafeltennistafels','1f3d3','__tafel'),
+    'pt':('pumptracks','Pumptrack','pumptrack','pumptracks','1f6f4','__pump'),
+    'w':('waterpret','Waterpret','waterpretplek','waterpretplekken','1f4a7','__water'),
+    'bos':('speelbossen','Speelbos','speelbos','speelbossen','1f333','__bos'),
+    'di':('dieren','Dieren','dierenplek','dierenplekken','1f410','__dier'),
+    'zw':('zwemplekken','Zwemmen','zwemplek','zwemplekken','1f4a6','__zwem'),
+    'fi':('buitenfitness','Buitenfitness','buitenfitnessplek','buitenfitnessplekken','1f3cb','__fitness'),
+    'jb':('jeu-de-boules','Jeu de boules','jeu-de-boulesbaan','jeu-de-boulesbanen','jeu-de-boules','__boules'),
+}
+# beginstand voor de knoppen op de startpagina: zo vaak vinkten gezinnen een plek van deze soort af (stand 22 dec 2026).
+# Daar komen de getelde keuzes van de laatste 90 dagen bij (/api/soortkeuze); de startpagina zet de meest gekozen vier vooraan.
+SOORT_BEGIN = {'di':24,'tv':20,'bb':13,'zw':11,'bos':7,'sk':6,'pt':1,'w':1}
+def _weg_bevestigd(slugs):
+    """{slug: ids} die twee ouders als weg of niet openbaar bevestigden. De plaatskaart haalt dit in de browser op; hier bij de bouw."""
+    import urllib.request, concurrent.futures as _cf
+    def een(slug):
+        try:
+            req=urllib.request.Request(f"{BASE_URL}/api/{slug}/weg",headers={'User-Agent':'speeltuinjacht-gen_site'})
+            return slug,{int(w['id']) for w in json.load(urllib.request.urlopen(req,timeout=15)) if w.get('st')=='ok'}
+        except Exception as e: return slug,e
+    uit={}; mis=[]
+    with _cf.ThreadPoolExecutor(8) as ex:
+        for slug,x in ex.map(een,slugs):
+            if isinstance(x,Exception): mis.append(slug)
+            else: uit[slug]=x
+    if mis: print(f"[landkaart] LET OP: weg-meldingen niet opgehaald voor {len(mis)} plaatsen: {', '.join(mis[:8])}")
+    return uit
+def landkaart_verzamelen(plaatsen):
+    """{code: [(lat, lon, naam, slug, plaatsnaam, id)]} uit de gebouwde data.json per plaats, plus plekken in woonplaatsen zonder eigen kaart."""
+    alle=json.load(open(f"{SP}/nl/nl_extra.json"))
+    pad=f"{SP}/nl/extra_gemeente.json"
+    if os.path.exists(pad): alle+=json.load(open(pad))
+    sl=lambda t,la,lo:(t,round(la,5),round(lo,5))
+    wp={sl(w.get('t','w'),w['lat'],w['lon']):w.get('wp') or '' for w in alle}
+    weg=_weg_bevestigd([p['slug'] for p in plaatsen if p.get('live')])
+    gevonden={}; verborgen=set()
+    soortvan={(slug,v['nr']):v.get('k') for slug,lijst in (_VCACHE or {}).items() for v in lijst}
+    for pl in plaatsen:
+        for p in json.load(open(f"{SITE}/{pl['slug']}/data.json"))['speeltuinen']:
+            t=p.get('t') or ('bos' if p.get('b') else 'sp')
+            if t not in LANDSOORTEN or (p.get('nieuw') and soortvan.get((pl['slug'],p['id']))): continue   # voorstel met een eigen soort: zie hieronder
+            k=sl(t,p['lat'],p['lon'])
+            if p['id'] in weg.get(pl['slug'],()): verborgen.add(k); continue
+            # staat een plek op twee plaatskaarten, dan wint de woonplaats waar hij echt ligt
+            if k in gevonden and wp.get(k) not in (pl['naam'],pl.get('a')): continue
+            gevonden[k]=(k[1],k[2],p.get('nm') or p.get('n') or p['s'],pl['slug'],pl['naam'],p['id'])
+    # goedgekeurde voorstellen met een soort (de plaatskaart kent de soort pas in de browser)
+    namen={p['slug']:p['naam'] for p in plaatsen}
+    for slug,lijst in (_VCACHE or {}).items():
+        for v in lijst:
+            if v.get('k') in LANDSOORTEN and slug in namen and v['nr'] not in weg.get(slug,()):
+                k=sl(v['k'],v['lat'],v['lon']); gevonden.setdefault(k,(k[1],k[2],v['s'],slug,namen[slug],v['nr']))
+    los=0
+    # speeltuinen in woonplaatsen die te klein zijn voor een eigen kaart; dicht bij een speeltuin die er al staat is het dezelfde
+    cel=lambda la,lo:(round(la*2000),round(lo*1200))
+    bezet={cel(k[1],k[2]) for k in list(gevonden)+list(verborgen) if k[0] in ('sp','bos')}
+    klein={(k['naam'],k['gemeente']) for k in KLEIN}
+    for x in json.load(open(f"{SP}/nl/nl_speeltuinen.json")) if klein else []:
+        if (x['woonplaats'],x['gemeente']) not in klein: continue
+        c=cel(x['lat'],x['lon'])
+        if any((c[0]+a,c[1]+b) in bezet for a in (-1,0,1) for b in (-1,0,1)): continue
+        k=sl('bos' if is_bos(x) else 'sp',x['lat'],x['lon'])
+        gevonden[k]=(k[1],k[2],weergavenaam({'s':x['street'] or 'Onbekende straat','nm':(x['tags'].get('name') or '')[:50] or None}),'',x['woonplaats'],0); los+=1
+    for w in alle:
+        k=sl(w.get('t','w'),w['lat'],w['lon'])
+        if k[0]=='bos' or k[0] not in LANDSOORTEN or k in gevonden or k in verborgen: continue   # speelbossen staan al als speeltuin op de plaatskaart
+        gevonden[k]=(k[1],k[2],w['naam'],'',w.get('wp') or '',0); los+=1
+    uit={t:[] for t in LANDSOORTEN}
+    for k in sorted(gevonden): uit[k[0]].append(gevonden[k])
+    print(f"[landkaart] {sum(map(len,uit.values()))} plekken ({los} zonder eigen plaatskaart, {len(verborgen)} weggelaten na melding): "+', '.join(f"{LANDSOORTEN[t][0]} {len(l)}" for t,l in uit.items()))
+    return uit
+def landkaart_bouwen(plaatsen):
+    import hashlib, shutil, glob, html as _h, collections as _co
+    per=landkaart_verzamelen(plaatsen); nl=lambda n:f"{n:,}".replace(',','.')
+    for f in glob.glob(f"{SITE}/lib/soort-*.json"): os.remove(f)
+    if os.path.isdir(f"{SITE}/kaart"): shutil.rmtree(f"{SITE}/kaart")
+    os.makedirs(f"{SITE}/lib",exist_ok=True)
+    cfg={}
+    for t,l in per.items():
+        idx={}; rijen=[]
+        for la,lo,naam,slug,pn,i in l: rijen.append([la,lo,naam,idx.setdefault((slug,pn),len(idx)),i])
+        inhoud=json.dumps({'pl':[list(x) for x in idx],'p':rijen},ensure_ascii=False,separators=(',',':'))
+        pad=f"/lib/soort-{t}.{hashlib.sha1(inhoud.encode()).hexdigest()[:10]}.json"
+        open(f"{SITE}{pad}",'w').write(inhoud)
+        cfg[t]={'data':pad,'icoon':LANDSOORTEN[t][4],'een':LANDSOORTEN[t][2]}
+    tmpl=open(f"{SP}/landkaart_template.html").read(); urls=[]
+    ams=os.path.exists(f"{SP}/nl/extra_gemeente.json")
+    for t in [None]+list(LANDSOORTEN):
+        lijst=per[t] if t else [x for l in per.values() for x in l]
+        n=nl(len(lijst))
+        if t: adres,_,een,meer,_,sleutel=LANDSOORTEN[t]; pad=f"/kaart/{adres}/"; kop=f"{meer[0].upper()+meer[1:]} in Nederland"
+        else: een,meer,sleutel,pad,kop='plek','plekken','','/kaart/','Speel- en sportplekken in Nederland'
+        titel=f"{kop}: {n} op de kaart"
+        intro=(f"{n} {meer} in heel Nederland op één kaart. Zoek bij jou in de buurt of in een andere woonplaats." if t
+               else f"{n} plekken in heel Nederland, van speeltuin tot skatebaan. Kies een soort en zie waar je terechtkunt.")
+        beschrijving=intro+' Met fietsroute. Gratis en zonder account.'
+        hier=' aria-current="page"'
+        chips=''.join(f'<a href="{u}"{hier if c==t else ""} data-k="{c if c else str()}">{i}{_h.escape(k)}</a>' for c,u,i,k in
+            [(None,'/kaart/','','Alles')]+[(c,f"/kaart/{v[0]}/",f'<img src="/iconen/tw/{v[4]}.svg" width="16" height="16" alt="">',v[1]) for c,v in LANDSOORTEN.items()])
+        top=_co.Counter((x[3],x[4]) for x in lijst if x[3]).most_common(30)
+        plaatsblok=f'<section><h2>Woonplaatsen met de meeste {meer}</h2><ul class="plaatsen">'+''.join(f'<li><a href="/{s}/{"?wijk="+sleutel if sleutel else ""}">{_h.escape(pn)}</a><span>{c}</span></li>' for (s,pn),c in top)+'</ul></section>'
+        kruimels=[{"@type":"ListItem","position":1,"name":"Speeltuinjacht","item":f"{BASE_URL}/"},{"@type":"ListItem","position":2,"name":"Heel Nederland","item":f"{BASE_URL}/kaart/"}]
+        if t: kruimels.append({"@type":"ListItem","position":3,"name":kop,"item":BASE_URL+pad})
+        ld={"@context":"https://schema.org","@type":"CollectionPage","name":kop,"url":BASE_URL+pad,"description":beschrijving,"inLanguage":"nl","isPartOf":{"@id":f"{BASE_URL}/#site"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":kruimels}}
+        o=tmpl
+        for a,b in {'__TITEL__':titel,'__BESCHRIJVING__':beschrijving,'__URL__':BASE_URL+pad,'__LD__':json.dumps(ld,ensure_ascii=False),'__KOP__':kop,'__INTRO__':intro,
+                    '__CHIPS__':chips,'__PLAATSEN__':plaatsblok,'__BRON__':EXTRABRON.replace(' · sportplekken ©',', in Amsterdam ook uit de open data van ©') if ams and t in (None,'bb','tv') else '',
+                    '__CFG__':json.dumps({'soorten':{t:cfg[t]} if t else cfg,'een':een,'meer':meer},ensure_ascii=False,separators=(',',':'))}.items(): o=o.replace(a,b)
+        os.makedirs(f"{SITE}{pad}",exist_ok=True)
+        open(f"{SITE}{pad}index.html",'w').write(huisstijl(og_standaard(voettekst(o),pad)).replace('</head>',ANALYTICS+'\n</head>',1))
+        urls.append(BASE_URL+pad)
+    return urls
+
 def materiaal_bouwen(plaatsen, groepen):
     """Materiaal voor gemeenten (11 dec 2026): /gemeente/materiaal/ met teksten per gemeente, logo's en een zip.
     /gemeenten.json: per gemeente het aantal speelplekken (ook kleine woonplaatsen zonder eigen kaart) en de plaatsen met een kaart."""
@@ -796,20 +984,31 @@ def materiaal_bouwen(plaatsen, groepen):
     for p in plaatsen:
         g=p.get('gemeente') or (groepen.get(p['slug']) or {}).get('gemeente') or {'nijeveen':'Meppel','veeningen':'De Wolden'}.get(p['slug'])   # handmatige plaatsen staan niet in de landelijke groepen
         if not g or not p.get('n'): continue
-        x=gem.setdefault(g,{'n':0,'plaatsen':[]}); x['n']+=p['n']; x['plaatsen'].append({'slug':p['slug'],'naam':p['naam'],'n':p['n']})
+        x=gem.setdefault(g,{'n':0,'plaatsen':[]}); x['n']+=p['n']
+        t={q['t'] for q in json.load(open(f"{SITE}/{p['slug']}/data.json"))['speeltuinen'] if q.get('t')}
+        x['plaatsen'].append({'slug':p['slug'],'naam':p['naam'],'n':p['n'],'s':[k for k in SOORT_TEKST if k in t]})
     for k in KLEIN:
         if k['gemeente'] in gem: gem[k['gemeente']]['n']+=k['n']
     for g,x in gem.items():
         x['plaatsen'].sort(key=lambda p:-p['n'])
         x['hoofd']=next((p['slug'] for p in x['plaatsen'] if p['naam']==g),x['plaatsen'][0]['slug'])
     json.dump(dict(sorted(gem.items())),open(f"{SITE}/gemeenten.json",'w'),ensure_ascii=False,separators=(',',':'))
+    # QR-codes met ?bron=gemeente (die van /scholen/ tellen als school)
+    import qrcode, qrcode.image.svg
+    if os.path.isdir(f"{SITE}/gemeente/qr"): shutil.rmtree(f"{SITE}/gemeente/qr")
+    os.makedirs(f"{SITE}/gemeente/qr")
+    for x in gem.values():
+        for p in x['plaatsen']:
+            qr=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,border=2,image_factory=qrcode.image.svg.SvgPathFillImage)
+            qr.add_data(f"{BASE_URL}/{p['slug']}/?bron=gemeente"); qr.make(fit=True)
+            qr.make_image().save(f"{SITE}/gemeente/qr/{p['slug']}.svg")
     # logo's naast de banner in /pers/logo/, en alles in één zip met een leesmij
     os.makedirs(f"{SITE}/pers/logo",exist_ok=True)
     logos=['wordmark.svg','wordmark-1622.png','wordmark-transparant.svg','wordmark-transparant-1622.png','wordmark-wit.svg','wordmark-wit-1622.png','merk.svg','merk-1024.png','merk-transparant.svg','merk-transparant-1024.png']
     for f in logos: shutil.copy(f"{SP}/logo/{f}",f"{SITE}/pers/logo/{f}")
     leesmij=("Speeltuinjacht: materiaal voor gemeenten\n========================================\n\n"
         "Vrij te gebruiken, in te korten en aan te passen. Een link naar https://speeltuinjacht.nl stellen we op prijs.\n"
-        f"Teksten met de aantallen van uw gemeente: {BASE_URL}/gemeente/materiaal/\n\n"
+        f"Teksten, poster en QR-codes voor uw gemeente: {BASE_URL}/gemeente/materiaal/\n\n"
         "Alternatieve teksten\n--------------------\n"
         "logo/* en beeldmerk/*: Speeltuinjacht\n"
         "speeltuinjacht-banner-1584x396.png: Speeltuinjacht. Welke speeltuin ontdekken jullie vandaag? Ruim 28.000 speelplekken in heel Nederland. Gratis, zonder account. speeltuinjacht.nl\n"
@@ -829,7 +1028,12 @@ def materiaal_bouwen(plaatsen, groepen):
         for f in ('scherm-kaart.jpg','scherm-speeltuin.jpg'): z.write(f"{SP}/iconen/{f}",f"schermafbeeldingen/speeltuinjacht-{f}")
     open(f"{SITE}/pers/speeltuinjacht-materiaal.zip",'wb').write(buf.getvalue())
     os.makedirs(f"{SITE}/gemeente/materiaal",exist_ok=True)
-    o=open(f"{SP}/materiaal_template.html").read().replace('__BASE__',BASE_URL).replace('__ZIPKB__',str(round(len(buf.getvalue())/1024)))
+    soorten=("const SOORT="+json.dumps(SOORT_TEKST,ensure_ascii=False)+";\n"
+        "const opsom=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' en '+l[l.length-1];\n"
+        "const soortTekst=(s,max)=>opsom((s||[]).slice(0,max).map(k=>SOORT[k]));")
+    os.makedirs(f"{SITE}/gemeente/materiaal/poster",exist_ok=True)
+    open(f"{SITE}/gemeente/materiaal/poster/index.html",'w').write(open(f"{SP}/poster_template.html").read().replace('/*SOORTEN*/',soorten))
+    o=open(f"{SP}/materiaal_template.html").read().replace('/*SOORTEN*/',soorten).replace('__BASE__',BASE_URL).replace('__ZIPKB__',str(round(len(buf.getvalue())/1024)))
     open(f"{SITE}/gemeente/materiaal/index.html",'w').write(huisstijl(og_standaard(gemeente_tabs(voettekst(o),'/gemeente/materiaal/'),'/gemeente/materiaal/'),'/gemeente/').replace('</head>',ANALYTICS+'\n</head>'))
     print(f"[materiaal] {len(gem)} gemeenten, zip {round(len(buf.getvalue())/1024)} kB")
 
@@ -916,6 +1120,10 @@ def main():
         a=landing.index('<section id="aanvragen">'); b=landing.index('</section>',a)+len('</section>')
         landing=landing[:a]+'<datalist id="plaatsenLijst"></datalist>'+landing[b:]
         landing=landing.replace('</head>','<link rel="stylesheet" href="/lib/leaflet.css?v=1.9.4">\n<script src="/lib/leaflet.js?v=1.9.4"></script>\n</head>',1)
+    # knoppen naar de landelijke kaart per soort, onder het zoekveld (22 dec 2026)
+    volg=sorted(LANDSOORTEN,key=lambda k:-SOORT_BEGIN.get(k,0))   # sorted is stabiel: gelijke stand houdt de volgorde van LANDSOORTEN
+    landing=landing.replace('__SOORTEN__',''.join(f'<a href="/kaart/{LANDSOORTEN[k][0]}/" data-k="{k}" data-n="{SOORT_BEGIN.get(k,0)}"{" hidden" if i>=4 else ""}><img src="/iconen/tw/{LANDSOORTEN[k][4]}.svg" width="16" height="16" alt="">{LANDSOORTEN[k][1]}</a>' for i,k in enumerate(volg))+'<a href="/kaart/">Alle soorten ›</a>')
+    landing=blok(landing,'LANDKAART',LANDKAART)
     landing=landing.replace('__GEMEENTE_CTA__',open(f"{SP}/gemeente_cta.html").read() if GEMEENTE_CTA else '')
     meppel_n=next((n for g,n in stats if g['slug']=='meppel'),95)   # aantal speeltuinen van Meppel in het verhaal op de startpagina en /over/
     if OG:
@@ -926,12 +1134,14 @@ def main():
     landing=landing.replace('__KAARTEN__',kaarten).replace('__TOTAAL__',str(tot)).replace('__NGEM__',str(len(stats))).replace('__MEPPEL__',str(meppel_n))
     if not NIEUWS: landing=_re.sub(r'\s*<li id="vNieuw">.*?</li>','',landing)
     open(f"{SITE}/index.html",'w').write(huisstijl(voettekst(landing),'/'))
+    land_urls=landkaart_bouwen(plaatsen) if LANDKAART else []
     # sitemap + robots
     urls=[f"{BASE_URL}/"]+[f"{BASE_URL}/{g['slug']}/" for g,_ in stats]
     if SITEMAP_ALLE: urls+=[f"{BASE_URL}/{p['slug']}/" for p in plaatsen if not p.get('live')]
     # vaste pagina's horen in dezelfde lijst, zodat het logaantal gelijk is aan wat er echt in sitemap.xml staat
     # (19 sep 2026: de log zei 848 terwijl de sitemap 852 urls had, omdat over/steun/privacy/nieuw niet werden meegeteld)
     urls+=[f"{BASE_URL}/over/",f"{BASE_URL}/steun/",f"{BASE_URL}/privacy/",f"{BASE_URL}/gemeente/",f"{BASE_URL}/gemeente/materiaal/"]+([f"{BASE_URL}/scholen/"] if SCHOLEN else [])+([f"{BASE_URL}/nieuw/"] if NIEUWS else [])+([f"{BASE_URL}/ontdek/"] if ONTDEK_LIVE else [])
+    urls+=land_urls
     # eigen adres per speeltuin (25 nov 2026, advies Fable spoor A): alleen de speeltuinen van geopende plaatsen, in een eigen sitemap
     sp_urls=[]
     if SPEELTUIN_ADRES:
@@ -961,12 +1171,13 @@ def main():
         "## Adressen\n\n"
         f"- {BASE_URL}/<woonplaats>/ : kaart en lijst van alle speelplekken in een woonplaats, bijvoorbeeld {BASE_URL}/meppel/ of {BASE_URL}/s-gravenhage/ (Den Haag; ook {BASE_URL}/den-haag/ werkt).\n"
         f"- {BASE_URL}/speeltuin/<woonplaats>/<nummer>-<naam>/ : één speeltuin, met wijk, grootte, toestellen en speeltuinen in de buurt.\n"
+        +(f"- {BASE_URL}/kaart/<soort>/ : één soort in heel Nederland, met <soort> uit: {', '.join(v[0] for v in LANDSOORTEN.values())}.\n" if LANDKAART else '')+
         f"- Sitemaps: {BASE_URL}/sitemap.xml (woonplaatsen) en {BASE_URL}/sitemap-speeltuinen.xml (losse speeltuinen).\n\n"
         "## Pagina's\n\n"
         f"- [Over Speeltuinjacht]({BASE_URL}/over/): waarom het bestaat, hoe het werkt en waar de gegevens vandaan komen\n"
         f"- [Wat is er nieuw]({BASE_URL}/nieuw/): veranderingen en nieuwe woonplaatsen\n"
         f"- [Voor gemeenten]({BASE_URL}/gemeente/): wat ouders en kinderen over speelplekken delen\n"
-        f"- [Materiaal voor gemeenten]({BASE_URL}/gemeente/materiaal/): teksten per gemeente, logo's en beeld om over te nemen\n"
+        f"- [Materiaal voor gemeenten]({BASE_URL}/gemeente/materiaal/): teksten per gemeente, poster, QR-codes, logo's en beeld om over te nemen\n"
         +(f"- [Voor scholen en buurtsportcoaches]({BASE_URL}/scholen/): speeltuinjacht met een groep\n" if SCHOLEN else '')+
         f"- [Privacy en licenties]({BASE_URL}/privacy/): wat er wel en niet bewaard wordt, bronnen en licenties\n"
         "- [Broncode op GitHub](https://github.com/bitcoinstuffstore-creator/speeltuinjacht)\n\n"

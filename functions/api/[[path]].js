@@ -3,7 +3,8 @@
 //   GET  /api/:plaats/:id        -> {notes:[{text,t}], photos:[{img,t}]}
 //   POST /api/:plaats/:id/note   {text}
 //   POST /api/:plaats/:id/photo  {img}  (jpeg-data-URL, client verkleint vooraf)
-const PLAATS_RE = /^[a-z0-9-]{2,30}$/;
+// ruim genoeg voor de langste plaats, valkenburg-valkenburg-aan-de-geul (33 tekens); tests/plaatsslug.test.js bewaakt het
+const PLAATS_RE = /^[a-z0-9-]{2,60}$/;
 const ID_RE = /^\d{1,4}$/;
 const GEM_RE = /^[a-z0-9]{12,40}$/;
 const MAX_NOTES = 50, MAX_PHOTOS = 12, MAX_IMG = 260000, MAX_TEXT = 200;
@@ -42,6 +43,33 @@ async function notify(env, { plaats, id, soort, tekst }) {
 
 const PLAATSEN = ['meppel', 'hoogeveen', 'zwolle', 'nieuwleusen', 'deventer', 'zutphen', 'echten', 'veeningen', 'staphorst', 'gorinchem', 'biddinghuizen', 'houten', 'vinkeveen', 'heerde', 'aalsmeer', 'den-ham', 'kampen', 'wapenveld'];
 const TERUG = ['dag0', 'dag1-6', 'dag7-29', 'dag30+', 'oud'];   // dagen sinds het eerste bezoek op dit toestel; oud = al gegevens van voor 19 sep 2026
+// Keuze van een soort speelplek (22 dec 2026, Mario): per soort een sleutel 'soortkeuze:<soort>' met een teller per dag.
+// Eigen sleutels, omdat KV tot een minuut een oude stand kan teruglezen: twee soorten vlak na elkaar zouden elkaar anders wissen. De startpagina
+// toont de meest gekozen soorten. Zelfde codes als LANDSOORTEN in gen_site.py (tests/soortkeuze.test.js bewaakt dat).
+const SOORTKEUZE = ['sp', 'bb', 'tv', 'sk', 'tt', 'pt', 'w', 'bos', 'di', 'zw', 'fi', 'jb'];
+/*SOORTKEUZE*/
+const KEUZE_DAGEN = 90;
+// telt één keuze op en laat dagen ouder dan 90 dagen vallen
+function keuzeErbij(s, k, nu) {
+  const dag = new Date(nu).toISOString().slice(0, 10), grens = new Date(nu - KEUZE_DAGEN * 86400000).toISOString().slice(0, 10);
+  const uit = {};
+  for (const d of Object.keys(s || {})) if (d >= grens) uit[d] = { ...s[d] };
+  uit[dag] = uit[dag] || {};
+  uit[dag][k] = (uit[dag][k] || 0) + 1;
+  return uit;
+}
+function keuzeTotaal(s, nu) {
+  const grens = new Date(nu - KEUZE_DAGEN * 86400000).toISOString().slice(0, 10), uit = {};
+  for (const d of Object.keys(s || {})) if (d >= grens) for (const k of Object.keys(s[d])) uit[k] = (uit[k] || 0) + s[d][k];
+  return uit;
+}
+/*/SOORTKEUZE*/
+async function keuzeStand(env) {
+  const nu = Date.now(), uit = {};
+  const alle = await Promise.all(SOORTKEUZE.map((k) => env.SJDATA.get('soortkeuze:' + k, 'json')));
+  for (const s of alle) Object.assign(uit, keuzeTotaal(s, nu));
+  return uit;
+}
 const EVENTS = ['view', 'checkin', 'uncheck', 's1', 's2', 's3', 'q1', 'q2', 'q3', 'q4', 'q5', 'share', 'deep', 'steun', 'steunkaart', 'pk_weer', 'pk_nieuw', 'pk_hulp', 'pc_weer', 'pc_nieuw', 'pc_hulp', 'ck_q', 'wil', 'qr', 'fav', 'uitleg', 'app', 't100', 't300', 'kamp', 'volgende', 'foto1', 'fvraag', 'fvraag_ja', 'inst', 'inst_ja', 'inst_ok', 'school'];   // school = geopend via de nieuwsbrieflink of QR van /scholen/ (?bron=school, 26 nov 2026)
   //   // inst = kaartje 'op je beginscherm' getoond, inst_ja = op Android geinstalleerd via dat kaartje, inst_ok = appinstalled (25 nov 2026)   // foto1 = eerste foto van een speeltuin geplaatst; fvraag = terugblik om een foto getoond, fvraag_ja = daarop 'Kies een foto' (9 okt 2026)   // volgende = na het afvinken op 'Volgende: <speeltuin>' getikt (9 okt 2026)   // t100, t300, kamp = titel behaald: Ontdekker, Speeltuinbaas, Speeltuinkampioen (18 sep 2026)   // app = gestart vanaf het beginscherm of uit de Android-app (start_url ?bron=app)   // ck_q = afgevinkt via een tik op een gezichtje (proef kaart2)   // steun = klik op de steunlink, steunkaart = het kaartje is getoond; pk_ = melding aangetikt, pc_ = check-in binnen 3 uur na aantikken
 
@@ -59,7 +87,7 @@ function jachtTtl(eind) { return Math.max(86400, (jachtDagen(new Date().toISOStr
 function jachtNieuw(b, vandaag) {
   if (!b || typeof b !== 'object') return { error: 'geen gegevens' };
   const p = String(b.p || '');
-  if (!/^[a-z0-9-]{2,30}$/.test(p)) return { error: 'ongeldige plaats' };
+  if (!/^[a-z0-9-]{2,60}$/.test(p)) return { error: 'ongeldige plaats' };
   const naam = String(b.naam || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
   if (naam.length < 2) return { error: 'geef de jacht een naam' };
   const doel = Math.round(+b.doel);
@@ -508,6 +536,11 @@ export async function onRequest(context) {
       let b; try { b = await request.json(); } catch { return J({ error: 'geen json' }, 400); }
       const p = typeof b.p === 'string' ? b.p : '';
       const e = typeof b.e === 'string' ? b.e : '';
+      if (e === 'soort') {
+        if (!SOORTKEUZE.includes(b.k)) return J({ error: 'ongeldig' }, 400);
+        try { const sl = 'soortkeuze:' + b.k; await env.SJDATA.put(sl, JSON.stringify(keuzeErbij(await env.SJDATA.get(sl, 'json'), b.k, Date.now()))); } catch (x) {}
+        return J({ ok: true });
+      }
       if (!PLAATS_RE.test(p) || !EVENTS.includes(e)) return J({ error: 'ongeldig' }, 400);
       const pg = ((e === 'checkin' || e === 'wil' || e === 'fav') && typeof b.id === 'string' && ID_RE.test(b.id))
         ? { id: b.id, n: (typeof b.n === 'string' ? b.n : '').slice(0, 60) } : null;
@@ -579,6 +612,7 @@ export async function onRequest(context) {
         }
         extra.pushTest = pk.keys.filter((k) => k.metadata && k.metadata.x).length;
       } catch (e) {}
+      try { extra.soortkeuze = await keuzeStand(env); } catch (e) {}
       out._extra = extra;
       return J(out);
     }
@@ -810,6 +844,16 @@ export async function onRequest(context) {
   if (seg[0] === 'titels' && request.method === 'GET') {
     const t = (await env.SJDATA.get('titels', 'json')) || {};
     return new Response(JSON.stringify({ t100: t.t100 || 0, t300: t.t300 || 0, kamp: t.kamp || 0 }), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=600' } });
+  }
+  // publiek en anoniem: hoe vaak elke soort is gekozen in de laatste 90 dagen (volgorde van de knoppen op de startpagina)
+  if (seg[0] === 'soortkeuze' && request.method === 'GET') {
+    // tien minuten in de tussenopslag van Cloudflare, zodat niet elk bezoek aan de startpagina elf sleutels leest
+    const ck = new Request(new URL('/api/soortkeuze', request.url)), bak = typeof caches !== 'undefined' ? caches.default : null;
+    const oud = bak && await bak.match(ck).catch(() => null);
+    if (oud) return oud;
+    const r = new Response(JSON.stringify(await keuzeStand(env)), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=600' } });
+    if (bak) await bak.put(ck, r.clone()).catch(() => {});
+    return r;
   }
   if (seg[0] === 'plaatsen' && request.method === 'GET') {
     const out = [];

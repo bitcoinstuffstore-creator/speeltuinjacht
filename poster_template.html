@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Poster | Speeltuinjacht</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/iconen/favicon.svg?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&display=swap">
+<style>
+/* Poster voor gemeenten (22 dec 2026): één A4 per plaats met QR-code, voor bibliotheek, school, wijkcentrum of balie.
+   Adres: /gemeente/materiaal/poster/?g=<gemeente>&p=<plaats> (zonder p: de hoofdplaats). */
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:700 14pt/1.4 'Nunito','Nunito Fallback',system-ui,sans-serif;color:#13304A;background:#ECEFE7}
+.balk{max-width:210mm;margin:0 auto;padding:12px 8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:1rem}
+.balk a,.balk button,.balk select{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;font:800 1rem 'Nunito','Nunito Fallback',sans-serif;text-decoration:none;border:2px solid #D4D9CC;background:#fff;color:#13304A;max-width:100%}
+.balk button{background:#13304A;border-color:#13304A;color:#fff;cursor:pointer}
+.balk label{font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+:focus-visible{outline:3px solid #1E6FA8;outline-offset:2px}
+.vel{width:210mm;height:297mm;margin:0 auto 24px;background:#fff;padding:18mm 18mm 14mm;border-top:5mm solid #E4572E;display:flex;flex-direction:column;box-shadow:0 1px 6px rgba(0,0,0,.12);overflow:hidden}
+.merk{width:78mm;max-width:70%;height:auto;display:block;margin-left:-4mm}
+h1{font-size:44pt;line-height:1.08;font-weight:800;margin:14mm 0 5mm;text-wrap:balance;overflow-wrap:break-word}
+h1.lang{font-size:34pt}
+.in{font-size:18pt;max-width:165mm}
+.midden{display:flex;gap:12mm;align-items:center;margin:auto 0}
+.qr{flex:0 0 72mm;width:72mm;height:72mm;margin-left:-3.5mm}
+ol{list-style:none;display:grid;gap:6mm;font-size:17pt;line-height:1.25}
+ol li{display:flex;gap:4mm;align-items:center}
+ol b{flex:0 0 11mm;height:11mm;border-radius:50%;background:#13304A;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15pt}
+.adres{font-size:25pt;font-weight:800;overflow-wrap:anywhere}
+.soort{font-size:14pt;margin-top:2mm}
+.voet{font-size:10pt;margin-top:7mm;color:#4C6074}
+.fout{max-width:40rem;margin:3rem auto;padding:1rem;text-align:center}
+@media print{body{background:#fff}.balk{display:none}.vel{margin:0;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media screen and (max-width:820px){.vel{width:auto;height:auto;margin:0 8px 24px;padding:20px}h1,h1.lang{font-size:1.9rem;margin:1.4rem 0 .8rem}.in{font-size:1.1rem}.midden{flex-direction:column;align-items:flex-start;gap:1.4rem;margin:1.6rem 0}.qr{flex:none;width:min(100%,15rem);height:auto}ol{font-size:1.05rem;gap:.8rem}ol b{flex-basis:2.2rem;height:2.2rem;font-size:1rem}.adres{font-size:1.3rem}.soort{font-size:1rem}}
+</style>
+</head>
+<body>
+<div class="balk"><a id="terug" href="/gemeente/materiaal/">‹ Terug</a><label id="kies" hidden>Plaats <select id="plaats"></select></label><button type="button" id="druk" hidden>Afdrukken of opslaan als pdf</button></div>
+<main id="vel" class="vel"><p>Even laden…</p></main>
+<script>
+/*SOORTEN*/
+(async function(){
+  const q=new URLSearchParams(location.search), vel=document.getElementById('vel');
+  const esc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+  const fout=t=>{vel.className='fout';vel.innerHTML=`<p>${t}</p><p><a href="/gemeente/materiaal/">Kies uw gemeente</a></p>`};
+  let d; try{d=await fetch('/gemeenten.json').then(r=>{if(!r.ok)throw 0;return r.json()})}catch(e){return fout('De gegevens konden niet laden.')}
+  const naam=Object.keys(d).find(k=>k.toLowerCase()===(q.get('g')||'').toLowerCase());
+  if(!naam)return fout('Geen gemeente gekozen.');
+  const g=d[naam], sel=document.getElementById('plaats');
+  document.getElementById('terug').href='/gemeente/materiaal/?g='+encodeURIComponent(naam)+'#poster';
+  sel.innerHTML=g.plaatsen.map(p=>`<option value="${p.slug}">${esc(p.naam)}</option>`).join('');
+  sel.value=g.plaatsen.some(p=>p.slug===q.get('p'))?q.get('p'):g.hoofd;
+  document.getElementById('kies').hidden=g.plaatsen.length<2;
+  document.getElementById('druk').hidden=false;
+  document.getElementById('druk').onclick=()=>print();
+  function teken(){
+    const p=g.plaatsen.find(x=>x.slug===sel.value), s=soortTekst(p.s,4);
+    document.title=`Poster Speeltuinjacht ${p.naam}`;
+    history.replaceState(null,'',`?g=${encodeURIComponent(naam)}&p=${p.slug}`);
+    vel.innerHTML=`<img class="merk" src="/pers/logo/wordmark.svg" alt="Speeltuinjacht" width="1622" height="400">
+    <h1${p.naam.length>14?' class="lang"':''}>Hoeveel speeltuinen in ${esc(p.naam)} ken jij?</h1>
+    <p class="in">Er staan er ${p.n.toLocaleString('nl-NL')} op de kaart. Ga samen op pad en ontdek ze allemaal.</p>
+    <div class="midden"><img class="qr" src="/gemeente/qr/${p.slug}.svg" alt="QR-code naar de kaart van ${esc(p.naam)}">
+    <ol><li><b>1</b><span>Scan de code met je telefoon</span></li><li><b>2</b><span>Kies een speeltuin en ga spelen</span></li><li><b>3</b><span>Vink hem af en geef een smiley</span></li></ol></div>
+    <p class="adres">speeltuinjacht.nl/${p.slug}</p>
+    ${s?`<p class="soort">Ook op de kaart: ${s}.</p>`:''}
+    <p class="voet">Gratis, zonder account en zonder reclame. Kaartgegevens: © OpenStreetMap-bijdragers.</p>`;
+  }
+  sel.onchange=teken; teken();
+})();
+</script>
+</body>
+</html>

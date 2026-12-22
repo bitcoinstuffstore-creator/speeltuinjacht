@@ -82,6 +82,13 @@ h2{font:600 1.5rem/1.2 'Fredoka','Fredoka Fallback';margin-bottom:var(--s3,12px)
 .pklijst li span{font-size:.875rem;color:var(--ink-soft)}
 .pklijst li:hover{background:var(--surface)}
 .pklijst li[aria-selected=true]{background:var(--zacht-oranje,#FDEEE8);border-left-color:var(--knop,#E4572E)}
+/* ---- één soort in heel Nederland (22 dec 2026): knoppen naar /kaart/<soort>/ ---- */
+.heelnl{margin-top:var(--s5,24px)}
+.heelnl h2{font-size:1rem;margin-bottom:var(--s2,8px)}
+.heelnl div{display:flex;flex-wrap:wrap;gap:var(--s2,8px)}
+.heelnl a{display:inline-flex;align-items:center;gap:.4rem;min-height:var(--tik,44px);padding:0 .9rem;border:1px solid var(--line);border-radius:99px;background:#FFF;color:var(--ink);font:700 .9375rem 'Nunito','Nunito Fallback';text-decoration:none}
+.heelnl a[hidden]{display:none}
+.heelnl a:hover{border-color:var(--ink-soft)}
 /* ---- zo werkt de jacht, compact ---- */
 .vbnote{font-size:.875rem;color:var(--ink-soft);margin:calc(-1 * var(--s2,8px)) 0 var(--s3,12px)}
 .vbrij{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2,8px);align-items:stretch}
@@ -157,6 +164,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
   <p class="kiesMeld" id="kiesMeld" role="status" aria-live="polite"></p>
   <p class="kiesHulp" id="kiesHulp">Werkt in bijna elke woonplaats in Nederland.</p>
 </form>
+
+<!--LANDKAART--><nav class="heelnl" aria-labelledby="heelnlKop">
+  <h2 id="heelnlKop">Of zoek één soort in heel Nederland</h2>
+  <div id="heelnlKnoppen">__SOORTEN__</div>
+</nav><!--/LANDKAART-->
 
 <section class="vb">
   <h2>Zo werkt de jacht</h2>
@@ -315,6 +327,42 @@ try{var _q=new URLSearchParams(location.search);sessionStorage.setItem('sj-hk',h
 // scan van de QR-code tellen (adres met ?bron=qr, 12 sep 2026), daarna het adres weer schoon
 try{const bron=new URLSearchParams(location.search).get('bron');if(bron==='qr'||bron==='app'){if(!SJTEST)fetch('/api/stats',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({p:'site',e:bron})}).catch(()=>{});history.replaceState(null,'',location.pathname)}}catch(e){}
 // klik op de steunlink anoniem tellen (plaats 'site')
+/*SOORTKIES*/
+// anoniem tellen welke soort gekozen wordt (22 dec 2026): alleen de soort, hooguit één keer per soort per bezoek
+function soortGekozen(k){
+  try{
+    if(!k||localStorage.getItem('sj-test')==='1')return;
+    const al=(sessionStorage.getItem('sj-soort')||'').split(',');
+    if(al.includes(k))return;
+    sessionStorage.setItem('sj-soort',al.concat(k).filter(Boolean).join(','));
+    fetch('/api/stats',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({e:'soort',k})}).catch(()=>{});
+  }catch(e){}
+}
+/*/SOORTKIES*/
+/*SOORTVOLGORDE*/
+// meest gekozen eerst; bij gelijke stand blijft de volgorde uit de bouw staan. begin = eerder afgevinkte plekken per soort
+function soortVolgorde(soorten,kliks){
+  return soorten.map((s,i)=>({k:s.k,i,n:s.begin+((kliks||{})[s.k]||0)})).sort((a,b)=>b.n-a.n||a.i-b.i).map(s=>s.k);
+}
+/*/SOORTVOLGORDE*/
+(function(){
+  const bak=document.getElementById('heelnlKnoppen');if(!bak)return;
+  const TOON=4,knoppen=[...bak.querySelectorAll('a[data-k]')],alle=bak.lastElementChild;
+  bak.addEventListener('click',e=>{const a=e.target.closest('a[data-k]');if(a)soortGekozen(a.dataset.k)});
+  function zet(kliks){
+    soortVolgorde(knoppen.map(a=>({k:a.dataset.k,begin:+a.dataset.n})),kliks).forEach((k,i)=>{
+      const a=knoppen.find(x=>x.dataset.k===k);a.hidden=i>=TOON;bak.insertBefore(a,alle);
+    });
+  }
+  // de laatst bekende stand meteen; de verse stand alleen als die er snel is, anders verspringen de knoppen onder je vinger
+  try{const b=JSON.parse(localStorage.getItem('sj-soortstand'));if(b)zet(b)}catch(e){}
+  const t0=performance.now();
+  fetch('/api/soortkeuze').then(r=>r.ok?r.json():null).then(d=>{
+    if(!d)return;
+    try{localStorage.setItem('sj-soortstand',JSON.stringify(d))}catch(e){}
+    if(performance.now()-t0<800&&!bak.contains(document.activeElement))zet(d);
+  }).catch(()=>{});
+})();
 document.getElementById('steunLink').addEventListener('click',()=>{if(SJTEST)return;try{fetch('/api/stats',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({p:'site',e:'steun'})}).catch(()=>{})}catch(e){}});
 // plaatskeuze (8 okt 2026): één zoekveld met suggesties (lib/plaatskies.js), meldingen bij het veld.
 // We zeggen nooit dat een plaats geen speeltuinen heeft: we weten alleen of we de getypte naam kennen.

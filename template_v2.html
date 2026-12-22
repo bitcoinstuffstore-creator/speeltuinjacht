@@ -1492,8 +1492,22 @@ function filterNaam(f){
   if(f==='__v')return 'Bezocht';
   const c=CATS_DEF.find(c=>c.key===f)||KENMERK_DEF.find(c=>c.key===f)||LEEFTIJD_DEF.find(c=>c.key===f); return c?c.label.replace(/<[^>]+>/g,'').trim():(/^wijk/i.test(f)?f:'Wijk '+f);
 }
+/*SOORTKIES*/
+// anoniem tellen welke soort gekozen wordt (22 dec 2026): alleen de soort, hooguit één keer per soort per bezoek
+function soortGekozen(k){
+  try{
+    if(!k||localStorage.getItem('sj-test')==='1')return;
+    const al=(sessionStorage.getItem('sj-soort')||'').split(',');
+    if(al.includes(k))return;
+    sessionStorage.setItem('sj-soort',al.concat(k).filter(Boolean).join(','));
+    fetch('/api/stats',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({e:'soort',k})}).catch(()=>{});
+  }catch(e){}
+}
+/*/SOORTKIES*/
+const KEUZE_CODE={__bask:'bb',__trap:'tv',__skate:'sk',__tafel:'tt',__pump:'pt',__water:'w',__bos:'bos',__dier:'di',__zwem:'zw',__fitness:'fi',__boules:'jb'};
 // een filter toepassen (zonder omschakelen); kiesFilter blijft voor wie wél wil omschakelen
 function zetFilter(f){
+  soortGekozen(KEUZE_CODE[f]);
   filter=f; lijstMax=LIJST_STAP; bewaardI=0; lijstScroll=null; update();
   const l=zichtbaar();
   if(filter&&l.length)zoomTo(l); else fitAll();
