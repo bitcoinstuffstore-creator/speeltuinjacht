@@ -46,7 +46,7 @@ const TERUG = ['dag0', 'dag1-6', 'dag7-29', 'dag30+', 'oud'];   // dagen sinds h
 // Keuze van een soort speelplek (22 dec 2026, Mario): per soort een sleutel 'soortkeuze:<soort>' met een teller per dag.
 // Eigen sleutels, omdat KV tot een minuut een oude stand kan teruglezen: twee soorten vlak na elkaar zouden elkaar anders wissen. De startpagina
 // toont de meest gekozen soorten. Zelfde codes als LANDSOORTEN in gen_site.py (tests/soortkeuze.test.js bewaakt dat).
-const SOORTKEUZE = ['sp', 'bb', 'tv', 'sk', 'tt', 'pt', 'w', 'bos', 'di', 'zw', 'fi', 'jb'];
+const SOORTKEUZE = ['sp', 'bb', 'tv', 'sk', 'tt', 'pt', 'w', 'bos', 'di', 'zw', 'fi', 'jb', 'fc', 'kl'];
 /*SOORTKEUZE*/
 const KEUZE_DAGEN = 90;
 // telt één keuze op en laat dagen ouder dan 90 dagen vallen
@@ -1137,8 +1137,8 @@ export async function onRequest(context) {
     // 20 sep 2026: ouders kunnen ook een trapveldje of skatebaan toevoegen. Zelfde lijst als VOORSTEL_SOORTEN in
     // template_v2.html (tests/soorten.test.js bewaakt dat ze gelijk blijven); zwemwater staat er bewust niet bij.
     // Let op: het veld heet k, want t is in een voorstel al het tijdstip.
-    const SOORTEN = ['tv', 'sk', 'bb', 'tt', 'jb', 'fi', 'pt', 'di', 'w', 'bos'];
-    const SOORTNAAM = { tv: 'trapveldje', sk: 'skatebaan', bb: 'basketbalveld', tt: 'tafeltennistafel', jb: 'jeu-de-boulesbaan', fi: 'buitenfitnessplek', pt: 'pumptrack', di: 'dierenplek', w: 'waterpretplek', bos: 'speelbos' };
+    const SOORTEN = ['tv', 'sk', 'bb', 'tt', 'jb', 'fi', 'fc', 'kl', 'pt', 'di', 'w', 'bos'];
+    const SOORTNAAM = { tv: 'trapveldje', sk: 'skatebaan', bb: 'basketbalveld', tt: 'tafeltennistafel', jb: 'jeu-de-boulesbaan', fi: 'buitenfitnessplek', fc: 'fietscrossbaan', kl: 'klimplek', pt: 'pumptrack', di: 'dierenplek', w: 'waterpretplek', bos: 'speelbos' };
     const k = SOORTEN.includes(b.k) ? b.k : '';
     const img = (typeof b.img === 'string' && b.img.startsWith('data:image/jpeg;base64,') && b.img.length <= MAX_IMG) ? b.img : undefined;
     const key = 'v:' + seg[0];

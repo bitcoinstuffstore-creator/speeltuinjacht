@@ -407,7 +407,9 @@ def waterpret_in(bbox,woonplaatsen=None):
     if _WP is None:
         pad=f"{SP}/nl/nl_extra.json"; _WP=json.load(open(pad)) if os.path.exists(pad) else []
         # plus plekken uit open data van gemeenten die OSM nog mist (nl/fetch_amsterdam_sport.py, 9 dec 2026), met veld bron
-        pad=f"{SP}/nl/extra_gemeente.json"; _WP+=json.load(open(pad)) if os.path.exists(pad) else []
+        # plus de beoordeelde fietscross- en klimplekken (nl/fetch_fietscross_klimmen.py, 22 dec 2026)
+        for f in ('extra_gemeente','extra_fietscross_klimmen'):
+            pad=f"{SP}/nl/{f}.json"; _WP=_WP+(json.load(open(pad)) if os.path.exists(pad) else [])
     la0,lo0,la1,lo1=bbox
     binnen=[w for w in _WP if la0<=w['lat']<=la1 and lo0<=w['lon']<=lo1]
     # alleen plekken in de woonplaats(en) van de speeltuinen zelf (veld wp uit nl/extra_woonplaats.py); anders telde de rechthoek
@@ -729,10 +731,10 @@ def build_page(g, tmpl):
     if wp:
         for i,w in zip(wids,wp):
             t=w.get('t','w')
-            e={'id':i,'lat':w['lat'],'lon':w['lon'],'s':w['naam'],'w':{'w':'Waterpret','pt':'Pumptrack','sk':'Skatebaan','tv':'Trapveldje','bb':'Basketbal','tt':'Tafeltennis','jb':'Jeu de boules','fi':'Buitenfitness','di':'Dieren','zw':'Zwemplek'}.get(t,'Extra'),'t':t,'nm':w['naam']}
+            e={'id':i,'lat':w['lat'],'lon':w['lon'],'s':w['naam'],'w':{'w':'Waterpret','pt':'Pumptrack','sk':'Skatebaan','tv':'Trapveldje','bb':'Basketbal','tt':'Tafeltennis','jb':'Jeu de boules','fi':'Buitenfitness','fc':'Fietscross','kl':'Klimmen','di':'Dieren','zw':'Zwemplek'}.get(t,'Extra'),'t':t,'nm':w['naam']}
             if t=='w': e['e']={'wa':1}
             pgs.append(e)
-        print(f"[{g['slug']}] extra: "+", ".join(f"{k} {sum(1 for w in wp if w.get('t','w')==k)}" for k in ('w','pt','sk','tv','bb','tt','jb','fi','di','zw') if any(w.get('t','w')==k for w in wp)))
+        print(f"[{g['slug']}] extra: "+", ".join(f"{k} {sum(1 for w in wp if w.get('t','w')==k)}" for k in ('w','pt','sk','tv','bb','tt','jb','fi','fc','kl','di','zw') if any(w.get('t','w')==k for w in wp)))
     weg=WEG.get(g['slug'],{})
     if weg:
         pgs=[p for p in pgs if p['id'] not in weg]
@@ -1025,7 +1027,7 @@ def scholen_bouwen(plaatsen):
 
 # Soorten plekken naast speeltuinen, in de volgorde waarin de gemeenteteksten ze noemen (22 dec 2026). Eén bron voor
 # /gemeente/materiaal/ en de poster; de codes zijn het veld t uit data.json.
-SOORT_TEKST={'tv':'trapveldjes','bb':'basketbalveldjes','sk':'skatebanen','pt':'pumptracks','tt':'tafeltennistafels','w':'waterspeelplekken','zw':'zwemplekken','di':'plekken met dieren','jb':'jeu-de-boulesbanen','fi':'buitenfitness'}
+SOORT_TEKST={'tv':'trapveldjes','bb':'basketbalveldjes','sk':'skatebanen','pt':'pumptracks','tt':'tafeltennistafels','w':'waterspeelplekken','zw':'zwemplekken','di':'plekken met dieren','jb':'jeu-de-boulesbanen','fi':'buitenfitness','fc':'fietscrossbanen','kl':'klimplekken'}
 
 # Landelijke kaart per soort (22 dec 2026, feedback van een gebruiker): /kaart/ met alle soorten en /kaart/<soort>/ met één soort.
 # De gewone kaarten gaan per woonplaats; wie basketbalveldjes zoekt, wil juist over de grens van zijn woonplaats kijken.
@@ -1038,6 +1040,8 @@ LANDSOORTEN = {
     'sk':('skatebanen','Skaten','skatebaan','skatebanen','1f6f9','__skate'),
     'tt':('tafeltennis','Tafeltennis','tafeltennistafel','tafeltennistafels','1f3d3','__tafel'),
     'pt':('pumptracks','Pumptrack','pumptrack','pumptracks','1f6f4','__pump'),
+    'fc':('fietscross','Fietscross','fietscrossbaan','fietscrossbanen','fietscross','__cross'),
+    'kl':('klimmen','Klimmen','klimplek','klimplekken','klimmen','__klim'),
     'w':('waterpret','Waterpret','waterpretplek','waterpretplekken','1f4a7','__water'),
     'bos':('speelbossen','Speelbos','speelbos','speelbossen','1f333','__bos'),
     'di':('dieren','Dieren','dierenplek','dierenplekken','1f410','__dier'),
@@ -1066,8 +1070,9 @@ def _weg_bevestigd(slugs):
 def landkaart_verzamelen(plaatsen):
     """{code: [(lat, lon, naam, slug, plaatsnaam, id)]} uit de gebouwde data.json per plaats, plus plekken in woonplaatsen zonder eigen kaart."""
     alle=json.load(open(f"{SP}/nl/nl_extra.json"))
-    pad=f"{SP}/nl/extra_gemeente.json"
-    if os.path.exists(pad): alle+=json.load(open(pad))
+    for f in ('extra_gemeente','extra_fietscross_klimmen'):
+        pad=f"{SP}/nl/{f}.json"
+        if os.path.exists(pad): alle+=json.load(open(pad))
     sl=lambda t,la,lo:(t,round(la,5),round(lo,5))
     wp={sl(w.get('t','w'),w['lat'],w['lon']):w.get('wp') or '' for w in alle}
     weg=_weg_bevestigd([p['slug'] for p in plaatsen if p.get('live')])

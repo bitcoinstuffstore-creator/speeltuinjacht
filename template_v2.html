@@ -104,6 +104,8 @@ main{flex:1 1 auto; position:relative; overflow:hidden}
 .pin2.bb{background:#F8E0D3;border-color:#B5451B;font-size:14px}
 .pin2.tt{background:#DCE6F7;border-color:#2D5BA8;font-size:14px}
 .pin2.jb{background:#EFE6D8;border-color:#8A6D3B;font-size:14px}
+.pin2.fc{background:#E3E8EE;border-color:#334E68;font-size:14px}
+.pin2.kl{background:#FBE3EE;border-color:#B83280;font-size:14px}
 .pin2.fi{background:#EBDDF5;border-color:#7B3FA6;font-size:14px}
 .pin2.di{background:#FFF0D6;border-color:#E0A030;font-size:14px}
 .pin2.zw{background:#D5F0F5;border-color:#1E8FA8;font-size:14px}
@@ -132,7 +134,7 @@ main{flex:1 1 auto; position:relative; overflow:hidden}
 .lg{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;padding:0;font-size:12px;line-height:1;color:#fff;font-style:normal;box-sizing:border-box;overflow:hidden}
 .lg>svg{width:15px;height:15px;display:block}
 .lg svg{display:block}
-.lg.v{background:var(--done)}.lg.b{background:#DDEFD6;border-color:#4A7C3F}.lg.wp{background:#D9ECF7;border-color:#2F7FB8}.lg.pt{background:#EAEAEA;border-color:#5A5A5A}.lg.sk{background:#D6EEF2;border-color:#1F7A8C}.lg.tv{background:#EAF5E1;border-color:#43A047}.lg.bb{background:#F8E0D3;border-color:#B5451B}.lg.tt{background:#DCE6F7;border-color:#2D5BA8}.lg.jb{background:#EFE6D8;border-color:#8A6D3B}.lg.fi{background:#EBDDF5;border-color:#7B3FA6}.lg.di{background:#FFF0D6;border-color:#E0A030}.lg.zw{background:#D5F0F5;border-color:#1E8FA8}
+.lg.v{background:var(--done)}.lg.b{background:#DDEFD6;border-color:#4A7C3F}.lg.wp{background:#D9ECF7;border-color:#2F7FB8}.lg.pt{background:#EAEAEA;border-color:#5A5A5A}.lg.sk{background:#D6EEF2;border-color:#1F7A8C}.lg.tv{background:#EAF5E1;border-color:#43A047}.lg.bb{background:#F8E0D3;border-color:#B5451B}.lg.tt{background:#DCE6F7;border-color:#2D5BA8}.lg.jb{background:#EFE6D8;border-color:#8A6D3B}.lg.fi{background:#EBDDF5;border-color:#7B3FA6}.lg.fc{background:#E3E8EE;border-color:#334E68}.lg.kl{background:#FBE3EE;border-color:#B83280}.lg.di{background:#FFF0D6;border-color:#E0A030}.lg.zw{background:#D5F0F5;border-color:#1E8FA8}
 .pin2.hot::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2.5px solid var(--accent);opacity:.75;animation:hotring 1.8s ease-out infinite}
 @keyframes hotring{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.35);opacity:0}}
 .hotbar{display:none;align-items:center;gap:.5rem;margin:0 1rem;padding:.5rem .8rem;border-radius:.8rem;background:var(--surface);border:1px solid var(--line);
@@ -1137,13 +1139,15 @@ label.fhint{display:block;margin:.6rem 0 0}
       <li><i class="lg tt"><img class="tw" src="/iconen/tw/1f3d3.svg" width="13" height="13" alt=""></i><span><b>Tafeltennis.</b> Een tafeltennistafel buiten. Batje en balletje neem je zelf mee.</span></li>
       <li><i class="lg jb"><img class="tw" src="/iconen/tw/jeu-de-boules.svg" width="13" height="13" alt=""></i><span><b>Jeu de boules.</b> Een openbare baan. De ballen neem je zelf mee.</span></li>
       <li><i class="lg fi"><img class="tw" src="/iconen/tw/1f3cb.svg" width="13" height="13" alt=""></i><span><b>Buitenfitness.</b> Toestellen in de openbare ruimte, vaak in een park.</span></li>
+      <li><i class="lg fc"><img class="tw" src="/iconen/tw/fietscross.svg" width="13" height="13" alt=""></i><span><b>Fietscross.</b> Een baan met heuvels en bochten voor de crossfiets. Zet een helm op.</span></li>
+      <li><i class="lg kl"><img class="tw" src="/iconen/tw/klimmen.svg" width="13" height="13" alt=""></i><span><b>Klimmen.</b> Een klimwand of boulderblok buiten, waar je zonder touw klimt. Blijf erbij.</span></li>
       <li><i class="lg di"><img class="tw" src="/iconen/tw/1f410.svg" width="13" height="13" alt=""></i><span><b>Dieren.</b> Kinderboerderij, hertenkamp of dierenweide.</span></li>
       <li><i class="lg zw"><img class="tw" src="/iconen/tw/1f4a6.svg" width="13" height="13" alt=""></i><span><b>Zwemplek.</b> Zwemwater of strandje volgens OpenStreetMap; kijk zelf of het veilig is.</span></li>
     </ul>
     <div class="thema"><b>Bonuspunten</b><p>5 punten voor elke plek die geen speeltuin is. 25 extra voor elke nieuwe soort, ook je eerste speelbos. Voor je wijken tellen alleen speeltuinen.</p></div>
     <div class="thema"><b>♿ Rolstoel</b><p>Je komt er goed bij met een rolstoel, rollator of kinderwagen: verhard pad, geen drempel, geen rul zand. Het zegt niets over de toestellen. Weet jij het? Geef het door bij <b>Help andere ouders</b>. Zoeken? Tik bovenin op <b>Filters</b> en kies <b>Bereikbaar met rolstoel</b>. Staat een plek er niet bij, dan weten we het nog niet.</p></div>
     <div class="thema"><b>Geen speeltuinen zien</b><p>Tik bovenin op <b>Filters</b> en kies bij Soort plek <b>Alles behalve speeltuinen</b>.</p></div>
-    <div class="thema"><b>Help de kaart kloppen</b><p>Een speelplek toevoegen levert <b>50 punten</b> op, zodra een andere ouder bevestigt dat hij er echt staat. Je kiest zelf wat het is: speeltuin, trapveldje, skatebaan, basketbalveld, tafeltennistafel, jeu-de-boulesbaan, buitenfitness, pumptrack, dierenplek, waterpret of speelbos. Is een plek er juist niet meer? Meld het bij die plek: <b>25 punten</b>. Bevestigen dat de melding van een ander klopt: <b>10 punten</b>. Twee ouders samen bepalen wat er op de kaart staat, dus één melding haalt nooit iets weg. De eerste foto van een speeltuin: <b>25 punten</b>.</p></div>
+    <div class="thema"><b>Help de kaart kloppen</b><p>Een speelplek toevoegen levert <b>50 punten</b> op, zodra een andere ouder bevestigt dat hij er echt staat. Je kiest zelf wat het is: speeltuin, trapveldje, skatebaan, basketbalveld, tafeltennistafel, jeu-de-boulesbaan, buitenfitness, pumptrack, fietscrossbaan, klimplek, dierenplek, waterpret of speelbos. Is een plek er juist niet meer? Meld het bij die plek: <b>25 punten</b>. Bevestigen dat de melding van een ander klopt: <b>10 punten</b>. Twee ouders samen bepalen wat er op de kaart staat, dus één melding haalt nooit iets weg. De eerste foto van een speeltuin: <b>25 punten</b>.</p></div>
     <div class="thema"><b>Je totaalscore</b><p>Je punten staan per woonplaats. Speel je ergens anders, bij familie of op vakantie, dan telt dat gewoon mee in je totaal. Tik bovenin op <b>Onze verzameling</b>. Speel je in <b>3 woonplaatsen</b>, dan ben je <b>Speeltuinreiziger</b>.</p></div>
     <div class="thema"><b>Veiligheid</b><p>Wij laten zien waar je kunt spelen. Voor de veiligheid ben je zelf verantwoordelijk. Altijd. Blijf bij je kinderen, zeker bij water. <a href="/over/#veilig">Meer hierover</a>.</p></div>
     </details>
@@ -1376,11 +1380,11 @@ let filter=null, catOpen=false, bewaardI=0;   // bewaardI: welke bewaarde plek d
 // __alles (17 sep 2026): alles behalve de speeltuinen, dus elke plek met een soort (t). Speelbossen hebben
 // geen soort en zijn dus gewone speeltuinen die meetellen voor de wijken; die vallen hier bewust buiten.
 // Let op: dezelfde test staat ook in CATS_DEF hieronder, houd ze gelijk.
-const CATDIM={__v:(p,st)=>!!(st||store)[p.id]?.v,__rs:p=>heeftKenmerk(p,IDX,'rs'),__a0:p=>heeftKenmerk(p,IDX,'a0'),__a2:p=>heeftKenmerk(p,IDX,'a2'),__a6:p=>heeftKenmerk(p,IDX,'a6'),__alles:p=>!!p.t,__bos:p=>!!p.b,__pump:p=>p.t==='pt',__skate:p=>p.t==='sk',__trap:p=>p.t==='tv',__bask:p=>p.t==='bb',__tafel:p=>p.t==='tt',__boules:p=>p.t==='jb',__fitness:p=>p.t==='fi',__water:p=>p.t==='w',__dier:p=>p.t==='di',__zwem:p=>p.t==='zw',__g3:p=>p.g===3,__g2:p=>p.g>=2};   // __g: grootte volgens de kaart (25 nov 2026, spoor A)
+const CATDIM={__v:(p,st)=>!!(st||store)[p.id]?.v,__rs:p=>heeftKenmerk(p,IDX,'rs'),__a0:p=>heeftKenmerk(p,IDX,'a0'),__a2:p=>heeftKenmerk(p,IDX,'a2'),__a6:p=>heeftKenmerk(p,IDX,'a6'),__alles:p=>!!p.t,__bos:p=>!!p.b,__pump:p=>p.t==='pt',__skate:p=>p.t==='sk',__trap:p=>p.t==='tv',__bask:p=>p.t==='bb',__tafel:p=>p.t==='tt',__boules:p=>p.t==='jb',__fitness:p=>p.t==='fi',__cross:p=>p.t==='fc',__klim:p=>p.t==='kl',__water:p=>p.t==='w',__dier:p=>p.t==='di',__zwem:p=>p.t==='zw',__g3:p=>p.g===3,__g2:p=>p.g>=2};   // __g: grootte volgens de kaart (25 nov 2026, spoor A)
 /*WIL*/CATDIM.__wil=CATDIM_WIL;/*/WIL*/
 const markers={};
 const SMILE='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="9" r="1.3" fill="#fff" stroke="none"/><circle cx="15.5" cy="9" r="1.3" fill="#fff" stroke="none"/><path d="M7.5 14.5c1.2 1.8 2.7 2.7 4.5 2.7s3.3-.9 4.5-2.7"/></svg>';
-const TWC={'🌳':'1f333','💧':'1f4a7','🛴':'1f6f4','🛹':'1f6f9','⚽':'26bd','🏀':'1f3c0','🏓':'1f3d3','jb':'jeu-de-boules','fi':'1f3cb','🐐':'1f410','💦':'1f4a6'/*WIL*/,'⭐':'2b50'/*/WIL*/};
+const TWC={'🌳':'1f333','💧':'1f4a7','🛴':'1f6f4','🛹':'1f6f9','⚽':'26bd','🏀':'1f3c0','🏓':'1f3d3','jb':'jeu-de-boules','fi':'1f3cb','fc':'fietscross','kl':'klimmen','🐐':'1f410','💦':'1f4a6'/*WIL*/,'⭐':'2b50'/*/WIL*/};
 const TW=e=>`<img class="tw" src="/iconen/tw/${TWC[e]}.svg" width="14" height="14" alt="">`;
 const byId={}; for(const p of P)byId[p.id]=p;
 const PW=P.filter(p=>!p.t);   // speeltuinen (waterpret telt niet mee voor totalen en medailles)
@@ -1393,11 +1397,11 @@ function pinIcon(p){
   const hot=(p.id===hotId)?' hot':'';
   const sel=(p.id===selId)?' sel':'';
   const wil=/*WIL*/(st.w&&!st.v)?' wil':/*FAV*/(st.f&&st.v)?' fav':/*/FAV*//*/WIL*/'';
-  const bos=(p.b&&!st.v)?' b':'', wp=(p.t==='w'&&!st.v)?' wp':'', pt=(p.t==='pt'&&!st.v)?' pt':'', sk=(p.t==='sk'&&!st.v)?' sk':'', tv=(p.t==='tv'&&!st.v)?' tv':'', bb=(p.t==='bb'&&!st.v)?' bb':'', tt=(p.t==='tt'&&!st.v)?' tt':'', jb=(p.t==='jb'&&!st.v)?' jb':'', fi=(p.t==='fi'&&!st.v)?' fi':'', di=(p.t==='di'&&!st.v)?' di':'', zw=(p.t==='zw'&&!st.v)?' zw':'';
+  const bos=(p.b&&!st.v)?' b':'', wp=(p.t==='w'&&!st.v)?' wp':'', pt=(p.t==='pt'&&!st.v)?' pt':'', sk=(p.t==='sk'&&!st.v)?' sk':'', tv=(p.t==='tv'&&!st.v)?' tv':'', bb=(p.t==='bb'&&!st.v)?' bb':'', tt=(p.t==='tt'&&!st.v)?' tt':'', jb=(p.t==='jb'&&!st.v)?' jb':'', fi=(p.t==='fi'&&!st.v)?' fi':'', fc=(p.t==='fc'&&!st.v)?' fc':'', kl=(p.t==='kl'&&!st.v)?' kl':'', di=(p.t==='di'&&!st.v)?' di':'', zw=(p.t==='zw'&&!st.v)?' zw':'';
   if(p.weg)return L.divIcon({className:'',iconSize:[22,22],iconAnchor:[11,11],
     html:`<div class="pin2 weg" title="Volgens ouders is deze plek er niet meer" style="position:relative">${SMILE}</div>`});
   return L.divIcon({className:'',iconSize:[22,22],iconAnchor:[11,11],
-    html:`<div class="pin2${st.v?' v':''}${sel}${dim}${hot}${wil}${bos}${wp}${pt}${sk}${tv}${bb}${tt}${jb}${fi}${di}${zw}" style="position:relative">${st.v?'✓':(p.t==='w'?TW('💧'):p.t==='pt'?TW('🛴'):p.t==='sk'?TW('🛹'):p.t==='tv'?TW('⚽'):p.t==='bb'?TW('🏀'):p.t==='tt'?TW('🏓'):p.t==='jb'?TW('jb'):p.t==='fi'?TW('fi'):p.t==='di'?TW('🐐'):p.t==='zw'?TW('💦'):p.b?TW('🌳'):SMILE)}</div>`});
+    html:`<div class="pin2${st.v?' v':''}${sel}${dim}${hot}${wil}${bos}${wp}${pt}${sk}${tv}${bb}${tt}${jb}${fi}${fc}${kl}${di}${zw}" style="position:relative">${st.v?'✓':(p.t==='w'?TW('💧'):p.t==='pt'?TW('🛴'):p.t==='sk'?TW('🛹'):p.t==='tv'?TW('⚽'):p.t==='bb'?TW('🏀'):p.t==='tt'?TW('🏓'):p.t==='jb'?TW('jb'):p.t==='fi'?TW('fi'):p.t==='fc'?TW('fc'):p.t==='kl'?TW('kl'):p.t==='di'?TW('🐐'):p.t==='zw'?TW('💦'):p.b?TW('🌳'):SMILE)}</div>`});
 }
 // kaartgroepen (V2, 15 sep 2026): uitgezoomd één rondje met het aantal, ingezoomd losse speeltuinen
 // chunkedLoading (17 sep 2026): de plekken worden in stukjes neergezet in plaats van in één blok, zodat de pagina
@@ -1456,6 +1460,8 @@ const CATS_DEF=[
   {key:'__tafel',cls:'tafel',label:`<img class="tw" src="/iconen/tw/1f3d3.svg" width="13" height="13" alt=""> Tafeltennis`, test:p=>p.t==='tt'},
   {key:'__boules',cls:'boules',label:`<img class="tw" src="/iconen/tw/jeu-de-boules.svg" width="13" height="13" alt=""> Jeu de boules`, test:p=>p.t==='jb'},
   {key:'__fitness',cls:'fitness',label:`<img class="tw" src="/iconen/tw/1f3cb.svg" width="13" height="13" alt=""> Buitenfitness`, test:p=>p.t==='fi'},
+  {key:'__cross',cls:'cross',label:`<img class="tw" src="/iconen/tw/fietscross.svg" width="13" height="13" alt=""> Fietscross`, test:p=>p.t==='fc'},
+  {key:'__klim',cls:'klim',label:`<img class="tw" src="/iconen/tw/klimmen.svg" width="13" height="13" alt=""> Klimmen`, test:p=>p.t==='kl'},
   {key:'__water',cls:'water',label:`<img class="tw" src="/iconen/tw/1f4a7.svg" width="13" height="13" alt=""> Waterpret`,   test:p=>p.t==='w'},
   {key:'__dier', cls:'dier',  label:`<img class="tw" src="/iconen/tw/1f410.svg" width="13" height="13" alt=""> Dieren`,      test:p=>p.t==='di'},
   {key:'__zwem', cls:'zwem',  label:`<img class="tw" src="/iconen/tw/1f4a6.svg" width="13" height="13" alt=""> Zwemplek`,    test:p=>p.t==='zw'},
@@ -1504,7 +1510,7 @@ function soortGekozen(k){
   }catch(e){}
 }
 /*/SOORTKIES*/
-const KEUZE_CODE={__bask:'bb',__trap:'tv',__skate:'sk',__tafel:'tt',__pump:'pt',__water:'w',__bos:'bos',__dier:'di',__zwem:'zw',__fitness:'fi',__boules:'jb'};
+const KEUZE_CODE={__bask:'bb',__trap:'tv',__skate:'sk',__tafel:'tt',__pump:'pt',__water:'w',__bos:'bos',__dier:'di',__zwem:'zw',__fitness:'fi',__cross:'fc',__klim:'kl',__boules:'jb'};
 // een filter toepassen (zonder omschakelen); kiesFilter blijft voor wie wél wil omschakelen
 function zetFilter(f){
   soortGekozen(KEUZE_CODE[f]);
@@ -1725,7 +1731,7 @@ document.getElementById('bBewaard').onclick=()=>{
 // Melden dat een plek er niet meer is telt ook mee (25), en bevestigen (10) geldt voor allebei de soorten melding.
 const PT={speeltuin:10,wijk:50,plek:5,soort:25,toegevoegd:50,bevestigd:10,gemeld:25,foto:25};   // foto: eerste foto van een speeltuin (9 okt 2026)
 const PUNTENREGEL=`${PT.speeltuin} punten per speeltuin, ${PT.plek} bonuspunten per andere speelplek, ${PT.soort} voor elke nieuwe soort die je ontdekt en ${PT.wijk} per complete wijk. Help je de kaart kloppen? ${PT.toegevoegd} punten voor een speeltuin die je toevoegt en ${PT.bevestigd} voor elke bevestiging.`;
-const SOORTWOORD={pt:'pumptrack',sk:'skatebaan',tv:'trapveldje',bb:'basketbalveld',tt:'tafeltennistafel',jb:'jeu-de-boulesbaan',fi:'buitenfitnessplek',w:'waterpretplek',di:'dierenplek',zw:'zwemplek',bos:'speelbos'};
+const SOORTWOORD={pt:'pumptrack',sk:'skatebaan',tv:'trapveldje',bb:'basketbalveld',tt:'tafeltennistafel',jb:'jeu-de-boulesbaan',fi:'buitenfitnessplek',fc:'fietscrossbaan',kl:'klimplek',w:'waterpretplek',di:'dierenplek',zw:'zwemplek',bos:'speelbos'};
 // soort voor de ontdekbonus: het type, of 'bos' voor een speelbos; een gewone speeltuin heeft er geen
 function soortVan(p){return p.t||(p.b?'bos':'')}
 // hulp = wat dit toestel bijdroeg aan de kaart van deze woonplaats: {toegevoegd, bevestigd}. Ontbreekt hij, dan telt hij niet mee.
@@ -1852,7 +1858,7 @@ function titelsTeMelden(gemeld,stand){
 // ten onrechte mee voor je wijk en voor Speeltuinkampioen. Nu kies je de soort, en die bepaalt waar hij bij hoort.
 // Zwemwater staat er bewust niet bij: dat is geen speeltoestel maar open water, en dat willen we niet door een
 // enkele ouder op de kaart laten zetten. Staat het in OpenStreetMap, dan komt het er vanzelf op.
-const VOORSTEL_SOORTEN=[{k:'',naam:'Speeltuin'},{k:'tv',naam:'Trapveldje'},{k:'sk',naam:'Skatebaan'},{k:'bb',naam:'Basketbalveld'},{k:'tt',naam:'Tafeltennistafel'},{k:'jb',naam:'Jeu-de-boulesbaan'},{k:'fi',naam:'Buitenfitness'},
+const VOORSTEL_SOORTEN=[{k:'',naam:'Speeltuin'},{k:'tv',naam:'Trapveldje'},{k:'sk',naam:'Skatebaan'},{k:'bb',naam:'Basketbalveld'},{k:'tt',naam:'Tafeltennistafel'},{k:'jb',naam:'Jeu-de-boulesbaan'},{k:'fi',naam:'Buitenfitness'},{k:'fc',naam:'Fietscrossbaan'},{k:'kl',naam:'Klimplek'},
   {k:'pt',naam:'Pumptrack'},{k:'di',naam:'Dierenplek'},{k:'w',naam:'Waterpretplek'},{k:'bos',naam:'Speelbos'}];
 function soortGeldig(k){return VOORSTEL_SOORTEN.some(s=>s.k===(k||''))}
 // hoe de gekozen soort op de kaart terechtkomt: een speelbos blijft een speeltuin (telt mee voor je wijk),

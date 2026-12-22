@@ -1,0 +1,370 @@
+[
+{
+"lat": 51.88163,
+"lon": 4.49403,
+"naam": "Blok op Zuid",
+"t": "kl",
+"wp": "Rotterdam"
+},
+{
+"lat": 51.75493,
+"lon": 5.89165,
+"naam": "Bikepark Mook",
+"t": "fc",
+"wp": "Mook"
+},
+{
+"lat": 51.92269,
+"lon": 4.40668,
+"naam": "Boulderwand Schieveste",
+"t": "kl",
+"wp": "Schiedam"
+},
+{
+"lat": 52.34719,
+"lon": 4.94936,
+"naam": "Boulderwand Meerpark",
+"t": "kl",
+"wp": "Amsterdam"
+},
+{
+"lat": 52.19828,
+"lon": 4.85934,
+"naam": "Fietscrossbaan Mijdrecht",
+"t": "fc",
+"wp": "Mijdrecht"
+},
+{
+"lat": 51.75954,
+"lon": 5.7787,
+"naam": "Fietscrossbaan Overasselt",
+"t": "fc",
+"wp": "Overasselt"
+},
+{
+"lat": 52.13276,
+"lon": 5.41507,
+"naam": "Bikepark Leusden",
+"t": "fc",
+"wp": "Leusden"
+},
+{
+"lat": 52.08649,
+"lon": 5.10616,
+"naam": "Boulderblok Tuin van Croese",
+"t": "kl",
+"wp": "Utrecht"
+},
+{
+"lat": 51.46951,
+"lon": 6.14457,
+"naam": "Fietscrossbaan",
+"t": "fc"
+},
+{
+"lat": 52.16437,
+"lon": 6.41515,
+"naam": "Boulderblok Lochem",
+"t": "kl",
+"wp": "Lochem"
+},
+{
+"lat": 52.3557,
+"lon": 4.95581,
+"naam": "Boulderblok Universum",
+"t": "kl",
+"wp": "Amsterdam"
+},
+{
+"lat": 52.02318,
+"lon": 4.29335,
+"naam": "Klimwand",
+"t": "kl",
+"wp": "'s-Gravenhage"
+},
+{
+"lat": 51.45541,
+"lon": 5.61586,
+"naam": "Fietscrossbaan Flametrails",
+"t": "fc",
+"wp": "Helmond"
+},
+{
+"lat": 53.25764,
+"lon": 6.30525,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Grijpskerk"
+},
+{
+"lat": 51.50512,
+"lon": 5.63397,
+"naam": "Sugar Hills",
+"t": "fc",
+"wp": "Aarle-Rixtel"
+},
+{
+"lat": 52.12811,
+"lon": 5.02561,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Maarssen"
+},
+{
+"lat": 52.00192,
+"lon": 6.22846,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Laag-Keppel"
+},
+{
+"lat": 51.75192,
+"lon": 5.51959,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Oss"
+},
+{
+"lat": 52.70833,
+"lon": 6.39811,
+"naam": "Echtens Stunt Rondje",
+"t": "fc",
+"wp": "Echten"
+},
+{
+"lat": 52.03543,
+"lon": 4.33599,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Rijswijk"
+},
+{
+"lat": 52.47223,
+"lon": 6.0194,
+"naam": "BMX-baan",
+"t": "fc",
+"wp": "Hattemerbroek"
+},
+{
+"lat": 52.37272,
+"lon": 4.96702,
+"naam": "Klimwand",
+"t": "kl",
+"wp": "Amsterdam"
+},
+{
+"lat": 52.72,
+"lon": 6.44728,
+"naam": "Fietscrossbaan Steenbergerpark",
+"t": "fc",
+"wp": "Hoogeveen"
+},
+{
+"lat": 51.87893,
+"lon": 4.49539,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Rotterdam"
+},
+{
+"lat": 51.2843,
+"lon": 5.75518,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Nederweert"
+},
+{
+"lat": 51.72542,
+"lon": 5.53554,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Heesch"
+},
+{
+"lat": 53.0809,
+"lon": 6.95598,
+"naam": "Fietscrossbaan",
+"t": "fc"
+},
+{
+"lat": 52.97722,
+"lon": 6.75731,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Gasselte"
+},
+{
+"lat": 51.97711,
+"lon": 5.42908,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Maurik"
+},
+{
+"lat": 52.25249,
+"lon": 6.14251,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Deventer"
+},
+{
+"lat": 52.99019,
+"lon": 6.58001,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Assen"
+},
+{
+"lat": 52.71598,
+"lon": 6.44806,
+"naam": "Kleine fietscrossbaan Hoogeveen",
+"t": "fc",
+"wp": "Hoogeveen"
+},
+{
+"lat": 52.25017,
+"lon": 6.19976,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Deventer"
+},
+{
+"lat": 51.5253,
+"lon": 5.04984,
+"naam": "BMX baan",
+"t": "fc",
+"wp": "Goirle"
+},
+{
+"lat": 52.4003,
+"lon": 4.93404,
+"naam": "de Oase",
+"t": "fc",
+"wp": "Amsterdam"
+},
+{
+"lat": 53.10941,
+"lon": 6.86517,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Veendam"
+},
+{
+"lat": 51.67093,
+"lon": 5.63817,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Uden"
+},
+{
+"lat": 53.24943,
+"lon": 6.15153,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Buitenpost"
+},
+{
+"lat": 51.49793,
+"lon": 3.50332,
+"naam": "Pumptrack",
+"t": "pt",
+"wp": "Zoutelande"
+},
+{
+"lat": 51.95637,
+"lon": 5.81988,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Driel"
+},
+{
+"lat": 51.45455,
+"lon": 5.95159,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "America"
+},
+{
+"lat": 53.44695,
+"lon": 5.64279,
+"naam": "Pumptrack",
+"t": "pt",
+"wp": "Hollum"
+},
+{
+"lat": 51.26849,
+"lon": 4.0568,
+"naam": "Bikepark Hulst",
+"t": "fc",
+"wp": "Sint Jansteen"
+},
+{
+"lat": 52.39547,
+"lon": 6.4522,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Hellendoorn"
+},
+{
+"lat": 52.03714,
+"lon": 6.61631,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Groenlo"
+},
+{
+"lat": 52.20329,
+"lon": 5.93025,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Apeldoorn"
+},
+{
+"lat": 52.16227,
+"lon": 4.90825,
+"naam": "Pumptrack",
+"t": "pt"
+},
+{
+"lat": 51.91919,
+"lon": 5.86014,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Elst"
+},
+{
+"lat": 52.33067,
+"lon": 6.11336,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Olst"
+},
+{
+"lat": 51.99182,
+"lon": 5.97023,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Velp"
+},
+{
+"lat": 51.87515,
+"lon": 4.59099,
+"naam": "Fietscrossbaan",
+"t": "fc",
+"wp": "Ridderkerk"
+},
+{
+"lat": 52.07507,
+"lon": 4.32573,
+"naam": "Klimwand",
+"t": "kl",
+"wp": "'s-Gravenhage"
+},
+{
+"lat": 52.84333,
+"lon": 5.02353,
+"naam": "Pumptrack",
+"t": "pt",
+"wp": "Wieringerwerf"
+}
+]

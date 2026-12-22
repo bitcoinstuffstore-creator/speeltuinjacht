@@ -94,3 +94,13 @@ test('buitenfitness is een eigen soort (9 dec 2026)', () => {
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'iconen', 'tw', '1f3cb.svg')), 'het icoonbestand bestaat');
   assert.ok(/__fitness:p=>p\.t==='fi'/.test(kaart), 'het filter kent de soort');
 });
+
+test('fietscross en klimmen zijn eigen soorten met een eigen icoon (22 dec 2026)', () => {
+  for (const [k, naam, woord, icoon, filter] of [['fc', 'Fietscrossbaan', 'fietscrossbaan', 'fietscross', '__cross'], ['kl', 'Klimplek', 'klimplek', 'klimmen', '__klim']]) {
+    assert.ok(K.VOORSTEL_SOORTEN.some((s) => s.k === k && s.naam === naam));
+    assert.deepEqual(K.soortNaarPlek(k), { t: k }, 'een bonusplek, geen speeltuin');
+    assert.equal(K.SOORTWOORD[k], woord);
+    assert.ok(kaart.includes(`'${k}':'${icoon}'`) && kaart.includes(`${filter}:p=>p.t==='${k}'`));
+    assert.ok(fs.existsSync(path.join(__dirname, '..', 'iconen', 'tw', icoon + '.svg')));
+  }
+});

@@ -249,7 +249,7 @@ function lightbox(src){
 
   // 1d. gekozen soorten speelplekken (22 dec 2026): bepaalt samen met de beginstand de vier knoppen op de startpagina
   {
-    const NM={sp:'Speeltuin',bb:'Basketbal',tv:'Voetbal',sk:'Skaten',tt:'Tafeltennis',pt:'Pumptrack',w:'Waterpret',bos:'Speelbos',di:'Dieren',zw:'Zwemmen',fi:'Buitenfitness',jb:'Jeu de boules'};
+    const NM={sp:'Speeltuin',bb:'Basketbal',tv:'Voetbal',sk:'Skaten',tt:'Tafeltennis',pt:'Pumptrack',w:'Waterpret',bos:'Speelbos',di:'Dieren',zw:'Zwemmen',fi:'Buitenfitness',fc:'Fietscross',kl:'Klimmen',jb:'Jeu de boules'};
     const r=Object.entries(extra.soortkeuze||{}).filter(([k])=>NM[k]).sort((a,b)=>b[1]-a[1]);
     html+=`<details class="sec" id="sec-soort"><summary><b>Welke soort kiezen ze?</b> · ${r.length?`het meest ${NM[r[0][0]]} (${n(r[0][1])})`:'meting loopt sinds 22 december 2026'} <span class="pijl">▾</span></summary><div class="card">`+
       (r.length?r.map(([k,c])=>balk(NM[k],c,r[0][1])).join(''):'<p class="leeg">Nog geen metingen.</p>')+
