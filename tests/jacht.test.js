@@ -29,7 +29,9 @@ test('nieuwe jacht: naam opgeschoond, grenzen bewaakt', () => {
   assert.ok(A.jachtNieuw({ ...goed, eind: '18-12-2026' }, '2026-11-26').error);
   assert.ok(A.jachtNieuw({ ...goed, naam: ' ' }, '2026-11-26').error);
   assert.ok(A.jachtNieuw({ ...goed, p: '../x' }, '2026-11-26').error);
-  assert.ok(A.jachtTtl('2026-12-18') > 90 * 86400);
+  // jachtTtl rekent vanaf de echte datum van vandaag, dus de einddatum hier ook (vaste datum liep op 18-12-2026 af)
+  const overMaand = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+  assert.ok(A.jachtTtl(overMaand) > 90 * 86400);
 });
 
 test('tellen: meedoen, afvinken, weghalen en doel', () => {

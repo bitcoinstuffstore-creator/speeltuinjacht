@@ -247,6 +247,15 @@ function lightbox(src){
       `<p class="uitleg">Laatste 7 dagen. De herkomst wordt op het toestel bepaald uit het adres (QR, deellink, school) of de soort verwijzende site, en blijft binnen één bezoek gelijk. Check-ins tellen bij de herkomst van het bezoek waarin ze gebeurden. Terugkomers: aandeel bezoekdagen dat niet de eerste dag van dat toestel was. Een link uit WhatsApp zonder ?bron=deel telt als direct.</p></div></details>`;
   }
 
+  // 1d. gekozen soorten speelplekken (22 dec 2026): bepaalt samen met de beginstand de vier knoppen op de startpagina
+  {
+    const NM={sp:'Speeltuin',bb:'Basketbal',tv:'Voetbal',sk:'Skaten',tt:'Tafeltennis',pt:'Pumptrack',w:'Waterpret',bos:'Speelbos',di:'Dieren',zw:'Zwemmen',fi:'Buitenfitness',jb:'Jeu de boules'};
+    const r=Object.entries(extra.soortkeuze||{}).filter(([k])=>NM[k]).sort((a,b)=>b[1]-a[1]);
+    html+=`<details class="sec" id="sec-soort"><summary><b>Welke soort kiezen ze?</b> · ${r.length?`het meest ${NM[r[0][0]]} (${n(r[0][1])})`:'meting loopt sinds 22 december 2026'} <span class="pijl">▾</span></summary><div class="card">`+
+      (r.length?r.map(([k,c])=>balk(NM[k],c,r[0][1])).join(''):'<p class="leeg">Nog geen metingen.</p>')+
+      `<p class="uitleg">Laatste 90 dagen: tikken op een soort op de startpagina, op de landelijke kaart en in het filter van een woonplaats, hooguit één keer per soort per bezoek. De startpagina telt hier de plekken bij op die tot 22 december 2026 waren afgevinkt.</p></div></details>`;
+  }
+
   // 1b. terugkomen (meting sinds 19 sep 2026). Elk toestel telt hooguit één keer per dag mee, met hoe lang na zijn eerste
   // bezoek dat was. Dus: bezoekdagen, geen unieke personen. 'oud' = toestel had al gegevens van voor de meting.
   {

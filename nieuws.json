@@ -1,5 +1,29 @@
 [
 {
+"d": "2026-12-22",
+"soort": "nieuw",
+"titel": "Alle speeltuinen van Nederland op één kaart",
+"tekst": "Op de kaart van heel Nederland staan nu ook de gewone speeltuinen, met een eigen knop. Handig als je op vakantie gaat of net over de grens van je woonplaats woont. Ook speeltuinen in dorpen die nog geen eigen kaart hebben, staan erop."
+},
+{
+"d": "2026-12-22",
+"soort": "nieuw",
+"titel": "Gemeenten: alles kant-en-klaar",
+"tekst": "Op de pagina met materiaal voor gemeenten staan nu ook een poster met QR-code per plaats, een beeld voor sociale media met de naam van de gemeente, een tekst voor de activiteitengids en antwoorden op vragen van collega's."
+},
+{
+"d": "2026-12-22",
+"soort": "verbeterd",
+"titel": "Een veldje naast een speeltuin telt nu apart",
+"tekst": "Ligt er een basketbalveldje, trapveldje of tafeltennistafel vlak bij een speeltuin, dan werden ze soms samen afgevinkt en liet het filter de verkeerde plek zien. Nu heeft elke plek zijn eigen vinkje. Je speeltuinen blijven gewoon staan. Was je ook op het veldje ernaast, vink dat dan nog een keer af."
+},
+{
+"d": "2026-12-22",
+"soort": "nieuw",
+"titel": "Zoek één soort in heel Nederland",
+"tekst": "Alleen basketbalveldjes zien, of juist skatebanen of tafeltennistafels? Op de startpagina kies je nu een soort en zie je alle plekken in heel Nederland op één kaart. Zoek bij jou in de buurt of ga naar een andere woonplaats. Dank aan de gebruikers die hierom vroegen."
+},
+{
 "d": "2026-12-09",
 "soort": "verbeterd",
 "titel": "Amsterdam: ruim 160 extra basketbal- en voetbalplekken",

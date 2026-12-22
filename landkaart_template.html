@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FBFCF9">
+<title>__TITEL__ | Speeltuinjacht</title>
+<meta name="description" content="__BESCHRIJVING__">
+<link rel="canonical" href="__URL__">
+<link rel="icon" type="image/svg+xml" href="/iconen/favicon.svg?v=2"><link rel="icon" type="image/png" href="/iconen/icon-192.png?v=2"><link rel="apple-touch-icon" href="/iconen/icon-180.png?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&display=swap">
+<script type="application/ld+json">__LD__</script>
+<link rel="stylesheet" href="/lib/leaflet.css?v=1.9.4">
+<link rel="stylesheet" href="/lib/MarkerCluster.css?v=1.5.3">
+<script src="/lib/leaflet.js?v=1.9.4" defer></script>
+<script src="/lib/leaflet.markercluster.js?v=1.5.3" defer></script>
+<script src="/lib/plaatskies.js?v=3" defer></script>
+<style>
+/* Landelijke kaart per soort (22 dec 2026, feedback van een gebruiker: 'filteren op heel Nederland, bijvoorbeeld alleen basketbal').
+   /kaart/ toont alle soorten, /kaart/<soort>/ één soort. De gegevens komen uit /lib/soort-<code>.<kenmerk>.json (gen_site.py). */
+:root{--bg:#ECEFE7;--surface:#FBFCF9;--line:#D4D9CC;--ink:#242E20;--ink-soft:#5C6656;--accent:#E4572E}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:600 1rem/1.5 'Nunito','Nunito Fallback',system-ui,sans-serif}
+.wrap{max-width:62rem;margin:0 auto;padding:1.2rem 1.1rem 3rem}
+h1{font-size:clamp(1.6rem,1.1rem + 2.4vw,2.4rem);line-height:1.12;text-wrap:balance}
+h2{font-size:1.3rem;line-height:1.25;margin:2rem 0 .5rem}
+.intro{color:var(--ink-soft);margin-top:.4rem;max-width:65ch}
+a{color:var(--accent-tekst,#13304A)}
+.soorten{display:flex;gap:.5rem;margin:1rem -1.1rem 0;padding:.2rem 1.1rem .5rem;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.soorten::-webkit-scrollbar{display:none}
+.soorten a{flex:0 0 auto;display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:0 .9rem;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-weight:700;font-size:.9375rem;text-decoration:none;white-space:nowrap}
+.soorten a:hover{border-color:var(--ink-soft)}
+.soorten a[aria-current]{background:var(--ink);border-color:var(--ink);color:#fff}
+@media (min-width:768px){.soorten{flex-wrap:wrap;overflow:visible;margin-left:0;margin-right:0;padding-left:0;padding-right:0}}
+.zoekrij{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;margin:.6rem 0 .8rem}
+@media (min-width:600px){.zoekrij{grid-template-columns:minmax(0,1fr) auto}}
+.veld{position:relative;min-width:0}
+.veld input{width:100%;height:48px;font:700 1rem 'Nunito','Nunito Fallback';padding:0 18px;border:1.5px solid #D5DCE3;border-radius:999px;background:#fff;color:var(--ink)}
+.veld input::placeholder{color:var(--ink-soft)}
+.pklijst{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:1100;list-style:none;padding:4px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);max-height:min(22rem,60vh);overflow-y:auto}
+.pklijst li{display:flex;flex-direction:column;justify-content:center;min-height:44px;padding:4px 12px;border-radius:10px;cursor:pointer}
+.pklijst li span{display:none}
+.pklijst li:hover,.pklijst li[aria-selected=true]{background:var(--zacht-oranje,#FDEEE8)}
+.knop{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:0 1.1rem;font:800 1rem 'Nunito','Nunito Fallback';border-radius:999px;border:1.5px solid #D5DCE3;background:#fff;color:var(--ink);cursor:pointer}
+.knop:hover{border-color:var(--ink-soft)}
+.knop[aria-busy=true]{opacity:.7;cursor:progress}
+#nlk{height:min(62vh,36rem);min-height:20rem;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#E9EEE3;isolation:isolate}
+#nlk .leaflet-tile-pane{filter:saturate(.45) brightness(1.04)}
+#nlk img.leaflet-tile{mix-blend-mode:normal}
+.leaflet-popup-content{font:600 .9375rem/1.45 'Nunito','Nunito Fallback',sans-serif;margin:14px 16px}
+.leaflet-popup-content b{display:block;font-weight:800;font-size:1.05rem}
+.leaflet-popup-content a{display:flex;align-items:center;min-height:44px;font-weight:800;color:var(--ink)!important}
+.leaflet-popup-content a+a{border-top:1px solid var(--line)}
+/* één kleurregel (22 dec 2026, wens Mario): een cijfer is oranje met wit, net als op de plaatskaarten; een icoon staat op wit met een oranje rand */
+.sp{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.sp img{display:block;width:18px;height:18px}
+.groep{display:grid;place-items:center;box-sizing:border-box;width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4);font:800 .8125rem/1 'Nunito','Nunito Fallback',sans-serif}
+.groep.groot{width:50px;height:50px}
+.groep i{font-style:normal;background:rgba(0,0,0,.18);border-radius:99px;padding:2px 4px}
+/* een losse plek is uitgezoomd een 1 en wordt pas een icoon als de rondjes uit elkaar vallen */
+.plek{display:grid;place-items:center;width:40px;height:40px}
+#nlk .plek .groep{display:grid}#nlk .plek .sp{display:none}
+#nlk.dichtbij .plek .groep{display:none}#nlk.dichtbij .plek .sp{display:grid}
+.hier{width:18px;height:18px;border-radius:50%;background:#1E6FA8;border:3px solid #fff;box-shadow:0 0 0 2px #1E6FA8}
+.stand{margin-top:.6rem;min-height:1.5rem;color:var(--ink-soft)}
+.rijen{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(17rem,100%),1fr));gap:.5rem}
+.rijen button{width:100%;min-height:56px;display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:.7rem;align-items:center;text-align:left;padding:.5rem .8rem;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:600 .9375rem/1.3 'Nunito','Nunito Fallback',sans-serif;cursor:pointer}
+.rijen button:hover{border-color:var(--ink-soft)}
+.rijen b{display:block;font-weight:800;overflow-wrap:anywhere}
+.rijen small{color:var(--ink-soft);font-size:.875rem}
+#meer{margin-top:.8rem}
+.plaatsen{columns:3 11rem;column-gap:1.5rem;list-style:none}
+.plaatsen a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.plaatsen span{color:var(--ink-soft);margin-left:.35rem}
+.voet{margin-top:1.5rem;font-size:.9375rem;color:var(--ink-soft);max-width:65ch}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--focus,#1E6FA8);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>__KOP__</h1>
+<p class="intro">__INTRO__</p>
+<nav class="soorten" id="soorten" aria-label="Kies een soort speelplek">__CHIPS__</nav>
+<div class="zoekrij">
+  <div class="veld"><input id="plIn" type="text" maxlength="60" placeholder="Ga naar een woonplaats" aria-label="Ga naar een woonplaats" autocomplete="off"><ul id="plLijst" class="pklijst" aria-label="Woonplaatsen" hidden></ul></div>
+  <button type="button" class="knop" id="bLoc"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Bij mij in de buurt</button>
+</div>
+<div id="nlk" role="region" aria-label="Kaart: __KOP__"></div>
+<p class="stand" id="stand" role="status">De kaart wordt geladen…</p>
+<section id="dichtbij" hidden><h2 id="dKop"></h2><ul class="rijen" id="rijen"></ul><button type="button" class="knop" id="meer" hidden>Toon meer</button></section>
+__PLAATSEN__
+<p class="voet">De plekken komen uit OpenStreetMap__BRON__ en worden aangevuld door ouders. Mist er een plek of klopt er iets niet? Open de kaart van de woonplaats en meld het daar.</p>
+__VOETTEKST__
+</div>
+<script>
+const CFG=__CFG__;
+/*LANDKAART*/
+// rechte afstand in meters, goed genoeg binnen Nederland
+function afstand(la1,lo1,la2,lo2){
+  const r=Math.PI/180,x=(lo2-lo1)*r*Math.cos((la1+la2)/2*r),y=(la2-la1)*r;
+  return Math.sqrt(x*x+y*y)*6371000;
+}
+function afstandTekst(m){return m<950?Math.max(10,Math.round(m/10)*10)+' m':(m/1000).toFixed(1).replace('.',',')+' km'}
+// een databestand naar losse plekken: rij = [lat, lon, naam, plaatsnummer, vast nummer]; plaats = [slug, naam], slug leeg = geen eigen kaart
+function uitpakken(d,t){return d.p.map(r=>({t,lat:r[0],lon:r[1],naam:r[2],slug:d.pl[r[3]][0],plaats:d.pl[r[3]][1],id:r[4]}))}
+function dichtstbij(plekken,la,lo){return plekken.map(p=>({p,m:afstand(la,lo,p.lat,p.lon)})).sort((a,b)=>a.m-b.m)}
+function getal(n){return String(n).replace(/\B(?=(\d{3})+$)/g,'.')}
+/*/LANDKAART*/
+/*SOORTKIES*/
+// anoniem tellen welke soort gekozen wordt (22 dec 2026): alleen de soort, hooguit één keer per soort per bezoek
+function soortGekozen(k){
+  try{
+    if(!k||localStorage.getItem('sj-test')==='1')return;
+    const al=(sessionStorage.getItem('sj-soort')||'').split(',');
+    if(al.includes(k))return;
+    sessionStorage.setItem('sj-soort',al.concat(k).filter(Boolean).join(','));
+    fetch('/api/stats',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({e:'soort',k})}).catch(()=>{});
+  }catch(e){}
+}
+/*/SOORTKIES*/
+addEventListener('DOMContentLoaded',async function(){
+  const $=id=>document.getElementById(id), stand=$('stand');
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const actief=document.querySelector('#soorten [aria-current]');
+  if(actief){const n=$('soorten');n.scrollLeft=actief.offsetLeft-n.offsetLeft-n.clientWidth/2+actief.offsetWidth/2}
+  if(!window.L){stand.textContent='De kaart kon niet laden. Probeer het later opnieuw.';return}
+  const kaart=L.map('nlk',{minZoom:6,maxZoom:18,maxBounds:[[50.2,2.4],[54.1,8]],maxBoundsViscosity:.8,scrollWheelZoom:true});
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(kaart);
+  // wie van soort wisselt, blijft op dezelfde plek op de kaart (alleen in deze tab)
+  let start=null; try{start=JSON.parse(sessionStorage.getItem('sj-landkaart'))}catch(e){} try{sessionStorage.removeItem('sj-landkaart')}catch(e){}
+  if(start&&start.length===3)kaart.setView([start[0],start[1]],start[2]); else{kaart.fitBounds([[50.75,3.3],[53.5,7.2]]);if(kaart.getZoom()<7)kaart.setView([52.2,5.3],7)}   // op een telefoon past heel Nederland net op niveau 7
+  $('soorten').addEventListener('click',e=>{const s=e.target.closest('a');if(!s)return;soortGekozen(s.dataset.k);const c=kaart.getCenter();try{sessionStorage.setItem('sj-landkaart',JSON.stringify([c.lat,c.lng,kaart.getZoom()]))}catch(x){}});
+  const icoon=t=>`<span class="sp"><img src="/iconen/tw/${CFG.soorten[t].icoon}.svg" alt=""></span>`;
+  const cijfer=n=>`<span class="groep${n>999?' groot':''}"><i>${getal(n)}</i></span>`;
+  const LOS=15;   // vanaf dit niveau geen rondjes met aantallen meer: dan pas iconen in plaats van een 1
+  const vorm=()=>$('nlk').classList.toggle('dichtbij',kaart.getZoom()>=LOS); kaart.on('zoomend',vorm); vorm();
+  let plekken=[];
+  try{
+    const delen=await Promise.all(Object.keys(CFG.soorten).map(t=>fetch(CFG.soorten[t].data).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>uitpakken(d,t))));
+    plekken=[].concat(...delen);
+  }catch(e){stand.textContent='De speelplekken konden niet laden. Controleer je verbinding en laad de pagina opnieuw.';return}
+  const laag=L.markerClusterGroup({chunkedLoading:true,chunkInterval:40,chunkDelay:5,showCoverageOnHover:false,maxClusterRadius:55,disableClusteringAtZoom:LOS,
+    iconCreateFunction:c=>{const n=c.getChildCount(),m=n>999?50:40;return L.divIcon({className:'',iconSize:[m,m],html:cijfer(n)})}});
+  const popup=p=>`<b>${esc(p.naam)}</b>${esc(CFG.soorten[p.t].een)}${p.plaats?' in '+esc(p.plaats):''}`
+    +(p.slug?`<a href="/${esc(p.slug)}/#s=${p.id}">Meer over deze plek ›</a>`:'')
+    +`<a href="https://www.google.com/maps/dir/?api=1&amp;destination=${p.lat},${p.lon}&amp;travelmode=bicycling" target="_blank" rel="noopener">Fietsroute ›</a>`;
+  // 46.000 plekken (22 dec 2026): één icoon per soort delen, de popup pas maken bij een tik en in stukjes werken,
+  // zodat de pagina op een telefoon blijft reageren
+  const adem=()=>new Promise(r=>setTimeout(r)), iconen={};
+  for(const t in CFG.soorten)iconen[t]=L.divIcon({className:'',iconSize:[40,40],html:`<span class="plek">${cijfer(1)}${icoon(t)}</span>`});
+  function openPlek(p){if(!p.m.getPopup())p.m.bindPopup(()=>popup(p),{maxWidth:230,autoPanPaddingTopLeft:[56,12]});p.m.openPopup()}
+  laag.on('click keypress',e=>{const m=e.layer;if(m.plek&&!m.getPopup()&&(e.type==='click'||(e.originalEvent&&e.originalEvent.key==='Enter')))openPlek(m.plek)});
+  let begin=performance.now();
+  for(const p of plekken){
+    p.m=L.marker([p.lat,p.lon],{title:p.naam,alt:p.naam,icon:iconen[p.t]}); p.m.plek=p;
+    if(performance.now()-begin>40){await adem();begin=performance.now()}
+  }
+  kaart.addLayer(laag); laag.addLayers(plekken.map(p=>p.m));
+  const woord=n=>getal(n)+' '+(n===1?CFG.een:CFG.meer);
+  function tel(){
+    const b=kaart.getBounds(), z=b.getSouth(), o=b.getNorth(), w=b.getWest(), e=b.getEast();
+    let n=0; for(const p of plekken)if(p.lat>=z&&p.lat<=o&&p.lon>=w&&p.lon<=e)n++;
+    stand.textContent=n?woord(n)+' in beeld':'Hier geen '+CFG.meer+' bekend. Zoom uit of verschuif de kaart.';
+  }
+  kaart.on('moveend',tel); tel();
+  // lijst met de dichtstbijzijnde plekken, vanaf je locatie of een gekozen woonplaats
+  let lijst=[], toon=0, hier=null;
+  function teken(){
+    $('rijen').innerHTML=lijst.slice(0,toon).map(({p,m},i)=>`<li><button type="button" data-i="${i}">${icoon(p.t)}<span><b>${esc(p.naam)}</b><small>${esc(p.plaats)}</small></span><small>${afstandTekst(m)}</small></button></li>`).join('');
+    $('meer').hidden=toon>=Math.min(lijst.length,60);
+  }
+  function vanaf(la,lo,kop){
+    lijst=dichtstbij(plekken,la,lo); toon=12; $('dKop').textContent=kop; $('dichtbij').hidden=!lijst.length; teken();
+    // zo ver uitzoomen dat de vijf dichtstbijzijnde plekken in beeld staan
+    kaart.fitBounds(L.latLngBounds([[la,lo]].concat(lijst.slice(0,5).map(x=>[x.p.lat,x.p.lon]))),{padding:[40,40],maxZoom:15});
+  }
+  $('meer').addEventListener('click',()=>{toon+=12;teken()});
+  $('rijen').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b)return; const p=lijst[+b.dataset.i].p;
+    $('nlk').scrollIntoView({block:'center'});
+    kaart.setView([p.lat,p.lon],16,{animate:false}); laag.zoomToShowLayer(p.m,()=>openPlek(p));
+  });
+  if(window.SJPlaats)SJPlaats.koppel({invoer:$('plIn'),lijst:$('plLijst'),max:8,onKies:p=>{if(p.lat)vanaf(p.lat,p.lon,'Dichtst bij het midden van '+p.naam)}});
+  const NIET='Je locatie is niet beschikbaar. Je kunt ook een woonplaats kiezen.';
+  $('bLoc').addEventListener('click',()=>{
+    const k=$('bLoc'); if(k.getAttribute('aria-busy')==='true')return;
+    if(!navigator.geolocation){stand.textContent=NIET;return}
+    k.setAttribute('aria-busy','true'); stand.textContent='Even kijken waar je bent…';
+    // de positie blijft op het toestel: sorteren en tekenen gebeurt hier in de browser
+    navigator.geolocation.getCurrentPosition(pos=>{
+      k.removeAttribute('aria-busy'); const la=pos.coords.latitude, lo=pos.coords.longitude;
+      if(hier)hier.remove();
+      hier=L.marker([la,lo],{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[18,18],html:'<div class="hier"></div>'})}).addTo(kaart);
+      vanaf(la,lo,'Bij jou in de buurt');
+    },()=>{k.removeAttribute('aria-busy');stand.textContent=NIET},{timeout:8000,maximumAge:300000});
+  });
+});
+</script>
+</body>
+</html>
