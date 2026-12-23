@@ -67,7 +67,8 @@ const log = (t, x) => console.log(t.padEnd(34), JSON.stringify(x));
     await p.goto(base + pad, { waitUntil: 'load' });
     const m = await p.evaluate(() => {
       const s = document.querySelector('section.faq'); if (!s) return { blok: false };
-      const zicht = [...s.querySelectorAll('h3')].map((h) => [h.innerText.trim(), h.nextElementSibling.innerText.trim()]);
+      s.querySelectorAll('details').forEach((d) => { d.open = true; });   // sinds 23 dec 2026 staan de antwoorden ingeklapt
+      const zicht = [...s.querySelectorAll('h3')].map((h) => [h.innerText.trim(), h.closest('details').querySelector('p').innerText.trim()]);
       const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].map((x) => JSON.parse(x.textContent)).find((x) => x['@type'] === 'FAQPage');
       const uitLd = ld ? ld.mainEntity.map((q) => [q.name, q.acceptedAnswer.text]) : [];
       const r = s.getBoundingClientRect();

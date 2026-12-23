@@ -46,9 +46,9 @@ test('de knop en het filter gebruiken dezelfde test', () => {
   for (const p of P) assert.equal(def.test(p), CATDIM.__alles(p), `knop en filter verschillen bij id ${p.id}`);
 });
 
-// de twee regels uit drawChips die bepalen welke knoppen verschijnen, letterlijk uit de template
-const mChips = /let cats=CATS_DEF[\s\S]*?if\(cats\.filter\(c=>!c\.combi\)\.length<2\)cats=cats\.filter\(c=>!c\.combi\);/.exec(html);
-assert.ok(mChips, 'de knoppenregels uit drawChips zijn niet gevonden');
+// de regels uit fOpties die bepalen welke knoppen verschijnen, letterlijk uit de template
+const mChips = /let cats=CATS_DEF[\s\S]*?if\(cats\.filter\(c=>!c\.combi&&!c\.basis\)\.length<2\)cats=cats\.filter\(c=>!c\.combi\);/.exec(html);
+assert.ok(mChips, 'de knoppenregels uit fOpties zijn niet gevonden');
 const knoppen = new Function('CATS_DEF', 'P', mChips[0] + ' return cats.map(c=>c.key);');
 
 test('de knop verschijnt vanaf twee soorten en verdwijnt daaronder', () => {
@@ -56,11 +56,19 @@ test('de knop verschijnt vanaf twee soorten en verdwijnt daaronder', () => {
   const een = [{ id: 1, w: 'Oost' }, { id: 2, w: 'Oost', t: 'tv' }];
   const twee = [{ id: 1, w: 'Oost' }, { id: 2, w: 'Oost', t: 'tv' }, { id: 3, w: 'West', t: 'zw' }];
   assert.deepEqual(knoppen(CATS_DEF, geen), []);
-  assert.deepEqual(knoppen(CATS_DEF, een), ['__trap']);
-  assert.deepEqual(knoppen(CATS_DEF, twee), ['__alles', '__trap', '__zwem']);
+  assert.deepEqual(knoppen(CATS_DEF, een), ['__speel', '__trap']);
+  assert.deepEqual(knoppen(CATS_DEF, twee), ['__speel', '__alles', '__trap', '__zwem']);
   // een speelbos is een soort op zichzelf: samen met een trapveldje zijn dat er twee
   const bosEnTrap = [{ id: 1, w: 'Oost', b: 1 }, { id: 2, w: 'Oost', t: 'tv' }];
-  assert.deepEqual(knoppen(CATS_DEF, bosEnTrap), ['__alles', '__bos', '__trap']);
+  assert.deepEqual(knoppen(CATS_DEF, bosEnTrap), ['__speel', '__alles', '__bos', '__trap']);
+});
+
+// alleen speeltuinen (23 december 2026)
+test('de keuze Speeltuin geeft de speeltuinen en speelbossen, en is precies het tegendeel van alles behalve speeltuinen', () => {
+  assert.deepEqual(filterLijst(P, {}, '__speel', CATDIM).map(p => p.id), [1, 2]);
+  const def = CATS_DEF.find(c => c.key === '__speel');
+  assert.ok(def && def.basis, 'basis:true houdt hem buiten de telling van soorten');
+  for (const p of P) { assert.equal(def.test(p), CATDIM.__speel(p)); assert.notEqual(CATDIM.__speel(p), CATDIM.__alles(p)); }
 });
 
 // welke laag de speldjes krijgt: de groepenlaag of de losse laag. Functie letterlijk uit de template.
@@ -83,6 +91,8 @@ test('bij een soortkeuze verdwijnen de groepsrondjes en zie je de plekken zelf',
   assert.deepEqual(uit.groepen, [], 'met een soortkeuze mag er niets in de groepenlaag zitten');
   assert.deepEqual(verdeel('__trap', [{ id: 3, t: 'tv' }]).los, ['pin3']);
   assert.deepEqual(verdeel('__wil', [{ id: 1 }]).los, ['pin1']);
+  // alleen speeltuinen zijn er vaak honderden: die blijven in groepjes, net als zonder keuze
+  assert.deepEqual(verdeel('__speel', [{ id: 1 }, { id: 2 }]).groepen, ['pin1', 'pin2']);
 });
 
 test('zonder keuze en bij een wijk blijven de groepsrondjes gewoon werken', () => {

@@ -1,16 +1,17 @@
 <style>
 /* gedeelde voettekst (15 sep 2026): één bron voor startpagina, over, steun, privacy, nieuw en gemeente; gen_site zet dit blok aan het eind van de head (hier bewust zonder de tag zelf: een replace op die tag zette de meetcode anders ook in dit commentaar) */
-footer.sjvoet{padding:1.8rem 0 2.4rem;font-size:.8rem;color:var(--ink-soft);border-top:1px solid var(--line);margin-top:1.5rem}
+footer.sjvoet{margin-top:var(--s6);padding:1.75rem 0 2.25rem;border-top:1px solid var(--line);font-size:.875rem;line-height:1.5;color:var(--ink-soft)}
 footer.sjvoet a{color:inherit}
 .wrap:has(>footer.sjvoet:last-child){padding-bottom:0}
-.vkol{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1.2rem 2rem}
-.vkol h3{font:600 .95rem 'Fredoka','Fredoka Fallback';color:var(--ink);margin:0 0 .4rem}
+.vkol{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5) var(--s6)}
+@media (min-width:560px){.vkol{grid-template-columns:repeat(2,minmax(0,1fr))}.vkol>:first-child{grid-column:1/-1}}
+@media (min-width:860px){.vkol{grid-template-columns:minmax(0,1.6fr) minmax(0,1.15fr) minmax(0,1fr)}.vkol>:first-child{grid-column:auto}}
+.vkol h3{margin:0 0 var(--s2);font-size:1rem}
 .vkol ul{list-style:none;padding:0;margin:0}
-.vkol li{margin:.15rem 0;line-height:1.5}
-.vkol p{margin:0 0 .35rem;line-height:1.5}
-.vonder{margin-top:1.4rem;padding-top:.8rem;border-top:1px solid var(--line);font-size:.72rem}
-.vonder{display:flex;justify-content:space-between;align-items:center;gap:1rem}
-.vgha{display:inline-flex;padding:.3rem;margin:-.3rem;color:var(--ink-soft)}
+.vkol li{margin:0 0 var(--s1)}
+.vkol p{margin:0 0 var(--s2)}
+.vonder{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:var(--s5);padding-top:var(--s3);border-top:1px solid var(--line);font-size:.8125rem}
+.vgha{display:inline-flex;padding:var(--s3);margin:-.75rem;color:var(--ink-soft)}
 .vgha:hover{color:var(--ink)}
 /* open source (4 dec 2026): GitHub-logo bij de broncode */
 @media print{footer.sjvoet{display:none}}

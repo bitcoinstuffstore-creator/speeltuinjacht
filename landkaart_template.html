@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#FBFCF9">
+<meta name="theme-color" content="#FFFFFF">
 <title>__TITEL__ | Speeltuinjacht</title>
 <meta name="description" content="__BESCHRIJVING__">
 <link rel="canonical" href="__URL__">
@@ -17,79 +17,59 @@
 <script src="/lib/plaatskies.js?v=3" defer></script>
 <style>
 /* Landelijke kaart per soort (22 dec 2026, feedback van een gebruiker: 'filteren op heel Nederland, bijvoorbeeld alleen basketbal').
-   /kaart/ toont alle soorten, /kaart/<soort>/ één soort. De gegevens komen uit /lib/soort-<code>.<kenmerk>.json (gen_site.py). */
-:root{--bg:#ECEFE7;--surface:#FBFCF9;--line:#D4D9CC;--ink:#242E20;--ink-soft:#5C6656;--accent:#E4572E}
-*{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:600 1rem/1.5 'Nunito','Nunito Fallback',system-ui,sans-serif}
-.wrap{max-width:62rem;margin:0 auto;padding:1.2rem 1.1rem 3rem}
-h1{font-size:clamp(1.6rem,1.1rem + 2.4vw,2.4rem);line-height:1.12;text-wrap:balance}
-h2{font-size:1.3rem;line-height:1.25;margin:2rem 0 .5rem}
-.intro{color:var(--ink-soft);margin-top:.4rem;max-width:65ch}
-a{color:var(--accent-tekst,#13304A)}
-.soorten{display:flex;gap:.5rem;margin:1rem -1.1rem 0;padding:.2rem 1.1rem .5rem;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.soorten::-webkit-scrollbar{display:none}
-.soorten a{flex:0 0 auto;display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:0 .9rem;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-weight:700;font-size:.9375rem;text-decoration:none;white-space:nowrap}
-.soorten a:hover{border-color:var(--ink-soft)}
-.soorten a[aria-current]{background:var(--ink);border-color:var(--ink);color:#fff}
-@media (min-width:768px){.soorten{flex-wrap:wrap;overflow:visible;margin-left:0;margin-right:0;padding-left:0;padding-right:0}}
-.zoekrij{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;margin:.6rem 0 .8rem}
+   /kaart/ toont alle soorten, /kaart/<soort>/ één soort. De gegevens komen uit /lib/soort-<code>.<kenmerk>.json (gen_site.py).
+   Koppen, tekst, knoppen, velden en pillen staan in basis.html, kleur en knoppen van de kaart in huisstijl.html (23 dec 2026). */
+.soorten{margin-top:var(--s4)}
+@media (max-width:767px){   /* op de telefoon één rij die je opzij schuift, tot aan de rand van het scherm */
+  .soorten{flex-wrap:nowrap;margin-left:calc(-1*var(--zij));margin-right:calc(-1*var(--zij));padding:0 var(--zij);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .soorten::-webkit-scrollbar{display:none}
+  .soorten a{flex:0 0 auto}
+}
+.zoekrij{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s2);margin:var(--s4) 0 var(--s3)}
 @media (min-width:600px){.zoekrij{grid-template-columns:minmax(0,1fr) auto}}
 .veld{position:relative;min-width:0}
-.veld input{width:100%;height:48px;font:700 1rem 'Nunito','Nunito Fallback';padding:0 18px;border:1.5px solid #D5DCE3;border-radius:999px;background:#fff;color:var(--ink)}
-.veld input::placeholder{color:var(--ink-soft)}
-.pklijst{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:1100;list-style:none;padding:4px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);max-height:min(22rem,60vh);overflow-y:auto}
-.pklijst li{display:flex;flex-direction:column;justify-content:center;min-height:44px;padding:4px 12px;border-radius:10px;cursor:pointer}
-.pklijst li span{display:none}
-.pklijst li:hover,.pklijst li[aria-selected=true]{background:var(--zacht-oranje,#FDEEE8)}
-.knop{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:0 1.1rem;font:800 1rem 'Nunito','Nunito Fallback';border-radius:999px;border:1.5px solid #D5DCE3;background:#fff;color:var(--ink);cursor:pointer}
-.knop:hover{border-color:var(--ink-soft)}
-.knop[aria-busy=true]{opacity:.7;cursor:progress}
-#nlk{height:min(62vh,36rem);min-height:20rem;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#E9EEE3;isolation:isolate}
-#nlk .leaflet-tile-pane{filter:saturate(.45) brightness(1.04)}
-#nlk img.leaflet-tile{mix-blend-mode:normal}
-.leaflet-popup-content{font:600 .9375rem/1.45 'Nunito','Nunito Fallback',sans-serif;margin:14px 16px}
-.leaflet-popup-content b{display:block;font-weight:800;font-size:1.05rem}
-.leaflet-popup-content a{display:flex;align-items:center;min-height:44px;font-weight:800;color:var(--ink)!important}
+.pklijst li span{display:none}   /* aantal van alle soorten samen: zegt hier niets */
+#nlk{scroll-margin-top:4.2rem}
+.leaflet-popup-content a{display:flex;align-items:center;min-height:var(--tik);font-weight:800;color:var(--ink)!important}
 .leaflet-popup-content a+a{border-top:1px solid var(--line)}
+@media (max-width:371px){.leaflet-container:has(.leaflet-popup) .leaflet-top.leaflet-left{visibility:hidden}}
 /* één kleurregel (22 dec 2026, wens Mario): een cijfer is oranje met wit, net als op de plaatskaarten; een icoon staat op wit met een oranje rand */
 .sp{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .sp img{display:block;width:18px;height:18px}
-.groep{display:grid;place-items:center;box-sizing:border-box;width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4);font:800 .8125rem/1 'Nunito','Nunito Fallback',sans-serif}
+.groep{display:grid;place-items:center;box-sizing:border-box;width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4);font-weight:800;font-size:.8125rem;line-height:1}
 .groep.groot{width:50px;height:50px}
 .groep i{font-style:normal;background:rgba(0,0,0,.18);border-radius:99px;padding:2px 4px}
 /* een losse plek is uitgezoomd een 1 en wordt pas een icoon als de rondjes uit elkaar vallen */
 .plek{display:grid;place-items:center;width:40px;height:40px}
 #nlk .plek .groep{display:grid}#nlk .plek .sp{display:none}
 #nlk.dichtbij .plek .groep{display:none}#nlk.dichtbij .plek .sp{display:grid}
-.hier{width:18px;height:18px;border-radius:50%;background:#1E6FA8;border:3px solid #fff;box-shadow:0 0 0 2px #1E6FA8}
-.stand{margin-top:.6rem;min-height:1.5rem;color:var(--ink-soft)}
-.rijen{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(17rem,100%),1fr));gap:.5rem}
-.rijen button{width:100%;min-height:56px;display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:.7rem;align-items:center;text-align:left;padding:.5rem .8rem;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:600 .9375rem/1.3 'Nunito','Nunito Fallback',sans-serif;cursor:pointer}
+.hier{width:18px;height:18px;border-radius:50%;background:var(--blauw);border:3px solid #fff;box-shadow:0 0 0 2px var(--blauw)}
+.stand{margin:var(--s2) 0 0;min-height:1.5rem}
+.rijen{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(17rem,100%),1fr));gap:var(--s2)}
+.rijen li{margin:0;max-width:none}
+.rijen button{width:100%;min-height:56px;display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:var(--s3);align-items:center;text-align:left;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:var(--r-vlak);background:var(--surface);color:var(--ink);font:inherit;font-size:.9375rem;line-height:1.3;cursor:pointer}
 .rijen button:hover{border-color:var(--ink-soft)}
-.rijen b{display:block;font-weight:800;overflow-wrap:anywhere}
+.rijen b{display:block;overflow-wrap:anywhere}
 .rijen small{color:var(--ink-soft);font-size:.875rem}
-#meer{margin-top:.8rem}
-.plaatsen{columns:3 11rem;column-gap:1.5rem;list-style:none}
-.plaatsen a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
-.plaatsen span{color:var(--ink-soft);margin-left:.35rem}
-.voet{margin-top:1.5rem;font-size:.9375rem;color:var(--ink-soft);max-width:65ch}
-a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--focus,#1E6FA8);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+.plaatsen{columns:4 11rem;column-gap:var(--s5);list-style:none;padding:0}
+.plaatsen li{margin:0}
+.plaatsen a{display:inline-flex;align-items:center;min-height:var(--tik);font-weight:700}
+.plaatsen span{margin-left:.35rem}
+.voet{margin-top:var(--s5)}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>__KOP__</h1>
-<p class="intro">__INTRO__</p>
-<nav class="soorten" id="soorten" aria-label="Kies een soort speelplek">__CHIPS__</nav>
-<div class="zoekrij">
+<p>__INTRO__</p>
+<nav class="soorten pillen breed" id="soorten" aria-label="Kies een soort speelplek">__CHIPS__</nav>
+<div class="zoekrij breed">
   <div class="veld"><input id="plIn" type="text" maxlength="60" placeholder="Ga naar een woonplaats" aria-label="Ga naar een woonplaats" autocomplete="off"><ul id="plLijst" class="pklijst" aria-label="Woonplaatsen" hidden></ul></div>
   <button type="button" class="knop" id="bLoc"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Bij mij in de buurt</button>
 </div>
-<div id="nlk" role="region" aria-label="Kaart: __KOP__"></div>
+<div id="nlk" class="kaartvak breed" role="region" aria-label="Kaart: __KOP__"></div>
 <p class="stand" id="stand" role="status">De kaart wordt geladen…</p>
-<section id="dichtbij" hidden><h2 id="dKop"></h2><ul class="rijen" id="rijen"></ul><button type="button" class="knop" id="meer" hidden>Toon meer</button></section>
+<section id="dichtbij" class="breed" hidden><h2 id="dKop"></h2><ul class="rijen" id="rijen"></ul><button type="button" class="knop" id="meer" hidden>Toon meer</button></section>
 __PLAATSEN__
 <p class="voet">De plekken komen uit OpenStreetMap__BRON__ en worden aangevuld door ouders. Mist er een plek of klopt er iets niet? Open de kaart van de woonplaats en meld het daar.</p>
 __VOETTEKST__
@@ -120,14 +100,15 @@ function soortGekozen(k){
   }catch(e){}
 }
 /*/SOORTKIES*/
+/*KAARTBASIS*/
 addEventListener('DOMContentLoaded',async function(){
   const $=id=>document.getElementById(id), stand=$('stand');
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const actief=document.querySelector('#soorten [aria-current]');
   if(actief){const n=$('soorten');n.scrollLeft=actief.offsetLeft-n.offsetLeft-n.clientWidth/2+actief.offsetWidth/2}
   if(!window.L){stand.textContent='De kaart kon niet laden. Probeer het later opnieuw.';return}
-  const kaart=L.map('nlk',{minZoom:6,maxZoom:18,maxBounds:[[50.2,2.4],[54.1,8]],maxBoundsViscosity:.8,scrollWheelZoom:true});
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(kaart);
+  const kaart=L.map('nlk',{minZoom:6,maxZoom:18,maxBounds:[[50.2,2.4],[54.1,8]],maxBoundsViscosity:.8,scrollWheelZoom:true,zoomControl:false});
+  kaartBasis(kaart);
   // wie van soort wisselt, blijft op dezelfde plek op de kaart (alleen in deze tab)
   let start=null; try{start=JSON.parse(sessionStorage.getItem('sj-landkaart'))}catch(e){} try{sessionStorage.removeItem('sj-landkaart')}catch(e){}
   if(start&&start.length===3)kaart.setView([start[0],start[1]],start[2]); else{kaart.fitBounds([[50.75,3.3],[53.5,7.2]]);if(kaart.getZoom()<7)kaart.setView([52.2,5.3],7)}   // op een telefoon past heel Nederland net op niveau 7
@@ -143,14 +124,19 @@ addEventListener('DOMContentLoaded',async function(){
   }catch(e){stand.textContent='De speelplekken konden niet laden. Controleer je verbinding en laad de pagina opnieuw.';return}
   const laag=L.markerClusterGroup({chunkedLoading:true,chunkInterval:40,chunkDelay:5,showCoverageOnHover:false,maxClusterRadius:55,disableClusteringAtZoom:LOS,
     iconCreateFunction:c=>{const n=c.getChildCount(),m=n>999?50:40;return L.divIcon({className:'',iconSize:[m,m],html:cijfer(n)})}});
-  const popup=p=>`<b>${esc(p.naam)}</b>${esc(CFG.soorten[p.t].een)}${p.plaats?' in '+esc(p.plaats):''}`
+  const popup=p=>{const een=CFG.soorten[p.t].een, wat=een[0].toUpperCase()+een.slice(1), zelfde=p.naam.toLowerCase()===een.toLowerCase();   // geen naam bekend: niet twee keer 'Skatebaan'
+    return `<b>${esc(zelfde?wat:p.naam)}</b>${zelfde?(p.plaats?'In '+esc(p.plaats):''):esc(wat)+(p.plaats?' in '+esc(p.plaats):'')}`
     +(p.slug?`<a href="/${esc(p.slug)}/#s=${p.id}">Meer over deze plek ›</a>`:'')
-    +`<a href="https://www.google.com/maps/dir/?api=1&amp;destination=${p.lat},${p.lon}&amp;travelmode=bicycling" target="_blank" rel="noopener">Fietsroute ›</a>`;
+    +`<a href="https://www.google.com/maps/dir/?api=1&amp;destination=${p.lat},${p.lon}&amp;travelmode=bicycling" target="_blank" rel="noopener">Fietsroute ›</a>`};
   // 46.000 plekken (22 dec 2026): één icoon per soort delen, de popup pas maken bij een tik en in stukjes werken,
   // zodat de pagina op een telefoon blijft reageren
   const adem=()=>new Promise(r=>setTimeout(r)), iconen={};
   for(const t in CFG.soorten)iconen[t]=L.divIcon({className:'',iconSize:[40,40],html:`<span class="plek">${cijfer(1)}${icoon(t)}</span>`});
-  function openPlek(p){if(!p.m.getPopup())p.m.bindPopup(()=>popup(p),{maxWidth:230,autoPanPaddingTopLeft:[56,12]});p.m.openPopup()}
+  function openPlek(p){
+    const b=kaart.getSize().x, smal=b<340;   // op een smal scherm maken de zoomknoppen plaats voor de ballon
+    if(!p.m.getPopup())p.m.bindPopup(()=>popup(p),{maxWidth:Math.min(230,b-(smal?60:112)),autoPanPaddingTopLeft:[smal?12:64,12],autoPanPaddingBottomRight:[12,12]});
+    p.m.openPopup();
+  }
   laag.on('click keypress',e=>{const m=e.layer;if(m.plek&&!m.getPopup()&&(e.type==='click'||(e.originalEvent&&e.originalEvent.key==='Enter')))openPlek(m.plek)});
   let begin=performance.now();
   for(const p of plekken){
@@ -175,6 +161,8 @@ addEventListener('DOMContentLoaded',async function(){
     lijst=dichtstbij(plekken,la,lo); toon=12; $('dKop').textContent=kop; $('dichtbij').hidden=!lijst.length; teken();
     // zo ver uitzoomen dat de vijf dichtstbijzijnde plekken in beeld staan
     kaart.fitBounds(L.latLngBounds([[la,lo]].concat(lijst.slice(0,5).map(x=>[x.p.lat,x.p.lon]))),{padding:[40,40],maxZoom:15});
+    // 23 dec 2026: kaart en eerste rijen samen in beeld; de lijst stond onder de vouw, waardoor het leek of er niets gebeurde
+    $('nlk').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
   }
   $('meer').addEventListener('click',()=>{toon+=12;teken()});
   $('rijen').addEventListener('click',e=>{

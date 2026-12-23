@@ -15,7 +15,7 @@ const { chromium } = require('playwright-core');
       return uit; }); };
     await p.click('#wkeuze'); await p.waitForTimeout(300); await meet('filters'); await p.keyboard.press('Escape');
     await p.click('#doel'); await p.waitForTimeout(300); await meet('verzameling'); await p.keyboard.press('Escape');
-    await p.click('#zfam'); await p.waitForTimeout(300); await meet('gezin'); await p.keyboard.press('Escape');
+    await p.click('#doel'); await p.click('#vGezin'); await p.waitForTimeout(300); await meet('gezin'); await p.keyboard.press('Escape');   // sinds 23 dec 2026 via Verzameling
     await p.evaluate(() => openCard(P[0])); await p.waitForTimeout(400);
     r.detail = await p.evaluate(() => { const rc = card.getBoundingClientRect(); return { inBeeld: rc.top >= 0 && rc.bottom <= innerHeight + 1, scrollbaar: card.scrollHeight > card.clientHeight, overloopKaart: card.scrollWidth - card.clientWidth }; });
     console.log(w, JSON.stringify(r)); await c.close();

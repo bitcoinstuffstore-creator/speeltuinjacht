@@ -1,17 +1,17 @@
 <!-- landkaart van Nederland (8 okt 2026): inklapbaar, op de telefoon dicht en op de computer open.
      Het zoekveld staat sinds deze datum in landing_template_v2.html; hier alleen de kaart en een paar voorbeeldplaatsen. -->
-<section id="nlkies" class="nlkies">
+<section id="nlkies" class="nlkies breed">
   <h2 class="vh">Kies een plaats op de kaart</h2>
-  <button type="button" class="knop licht kaartknop" id="bKaart" aria-expanded="false" aria-controls="nlvak" hidden>Kies op de kaart van Nederland</button>
+  <button type="button" class="knop vouw kaartknop" id="bKaart" aria-expanded="false" aria-controls="nlvak" hidden>Kies op de kaart van Nederland</button>
   <script>
   // meteen bij het opbouwen beslissen of de kaart open staat, zodat er niets verspringt (768 px en breder: open)
-  (function(){var b=document.getElementById('bKaart');b.hidden=false;if(matchMedia('(min-width:768px)').matches)b.setAttribute('aria-expanded','true')})();
+  (function(){var b=document.getElementById('bKaart');b.hidden=false;if(matchMedia('(min-width:768px)').matches||location.hash==='#nlkies')b.setAttribute('aria-expanded','true')})();   // #nlkies: iemand koos elders 'op de kaart van Nederland'
   </script>
   <div id="nlvak" class="nlvak">
-    <div id="nlkaart" class="nlkaart" role="region" aria-label="Kaart van Nederland met alle woonplaatsen die je kunt openen"></div>
-    <p id="kiesInfo" class="kiesInfo" role="status" hidden></p>
+    <div id="nlkaart" class="kaartvak nlkaart" role="region" aria-label="Kaart van Nederland met alle woonplaatsen die je kunt openen"></div>
+    <p id="kiesInfo" class="kaart kiesInfo" role="status" hidden></p>
   </div>
-  <p class="voorbeeld" id="voorbeeld" hidden>Bijvoorbeeld: <span id="voorbeeldLijst"></span></p>
+  <p class="voorbeeld pillen" id="voorbeeld" hidden>Bijvoorbeeld: <span id="voorbeeldLijst"></span></p>
   <details class="alle"><summary>Alle plaatsen</summary><!--AEO0--><p class="open">__LINKS__</p><!--/AEO0--><!--AEO--><nav aria-label="Alle plaatsen"><ul class="open">__LINKS_LIJST__</ul></nav><!--/AEO--></details>
 </section>
 <script>
@@ -19,37 +19,25 @@
 (function(){var b=document.getElementById('bKaart'),v=document.getElementById('nlvak');if(b&&v)v.hidden=b.getAttribute('aria-expanded')!=='true'})();
 </script>
 <style>
+/* kleur, zoomknoppen en bronvermelding van de kaart staan bij KAARTEN in huisstijl.html, knoppen en pillen in basis.html (23 dec 2026) */
+#nlkies{margin-top:var(--s5);scroll-margin-top:3rem}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.kaartknop{width:100%;justify-content:space-between}
-.kaartknop::after{content:'▾';font-size:1.15rem;line-height:1;transition:transform .2s}
-.kaartknop[aria-expanded=true]::after{transform:rotate(180deg)}
-.nlkaart{height:min(62vh,34rem);min-height:22rem;margin-top:var(--s3,12px);border-radius:var(--r-paneel,16px);border:1px solid var(--line);overflow:hidden;background:#E9EEE3}
-/* filter op de hele laag en gewone menging: filter per tegel met Leaflets plus-lighter gaf haarlijnen tussen de tegels */
-.nlkaart .leaflet-tile-pane{filter:saturate(.45) brightness(1.04)}
-.nlkaart img.leaflet-tile{mix-blend-mode:normal}
-.nlkaart .leaflet-control-attribution{font-size:.62rem;background:rgba(251,252,249,.8)}
-.kiesInfo{margin-top:var(--s2,8px);background:var(--surface);border:2px solid var(--knop,#E4572E);border-radius:var(--r-paneel,16px);padding:var(--s3,12px) var(--s4,16px)}
-.kiesInfo b{font:600 1.15rem 'Fredoka','Fredoka Fallback';display:block}
-.kiesInfo span{color:var(--ink-soft);font-size:.875rem}
-.voorbeeld{margin-top:var(--s4,16px);font-size:.875rem;color:var(--ink-soft);display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2,8px)}
+.kaartknop{width:100%;justify-content:space-between;text-align:left}
+.nlkaart{margin-top:var(--s3)}
+.kiesInfo{margin:var(--s2) 0 0;max-width:none}
+.kiesInfo b{display:block;font-size:1.125rem}
+.voorbeeld{align-items:center;margin-top:var(--s4);max-width:none;font-size:.875rem}
 .voorbeeld span{display:contents}
-.voorbeeld a{display:inline-flex;align-items:center;min-height:var(--tik,44px);padding:0 var(--s3,12px);border:1px solid var(--line);border-radius:99px;background:#FFF;color:var(--ink);font:700 .9375rem 'Nunito','Nunito Fallback';text-decoration:none}
-.voorbeeld a:hover{border-color:var(--ink-soft)}
-.alle{margin-top:var(--s2,8px)}
-.alle summary{cursor:pointer;font:800 .9375rem 'Nunito','Nunito Fallback';min-height:var(--tik,44px);display:inline-flex;align-items:center;list-style:none;color:var(--accent-tekst,#13304A)}
-.alle summary::-webkit-details-marker{display:none}
-.alle summary::after{content:'▾';margin-left:var(--s2,8px);font-size:1.15rem;line-height:1;transition:transform .2s}
-.alle[open] summary::after{transform:rotate(180deg)}
-.open{font-size:.875rem;color:var(--ink-soft);line-height:2}
-.open a{color:var(--ink);font-weight:700;text-decoration:none;border-bottom:2px solid var(--line)}
-.open a:hover{border-color:var(--accent)}
+.open{font-size:.875rem;line-height:2;max-width:none}
+.open a{color:var(--ink);font-weight:700;text-decoration-color:var(--line);text-decoration-thickness:2px;text-underline-offset:.25em}
+.open a:hover{text-decoration-color:var(--accent)}
 /*AEO*//* AEO (14 dec 2026): de plaatsen staan in een lijst binnen een nav en niet meer als één alinea; het beeld blijft een doorlopende regel met punten ertussen */
 ul.open{list-style:none;padding:0}
 ul.open li{display:inline}
 ul.open li+li::before{content:' · '}
-/*/AEO*/@media (max-width:560px){.nlkaart{height:min(58vh,30rem)}}
-</style>
+/*/AEO*/</style>
 <script>
+/*KAARTBASIS*/
 // landkaart van Nederland (V2): alle woonplaatsen werken hetzelfde en openen direct; grootte = aantal speelplekken.
 // 8 okt 2026: de kaart wordt pas gemaakt als hij open gaat (scheelt werk op de telefoon) en de voorbeeldplaatsen
 // komen uit dezelfde index: de zes open plaatsen met de meeste speelplekken.
@@ -66,12 +54,12 @@ addEventListener('DOMContentLoaded',()=>{
   let kaart=null;
   async function maakKaart(){
     if(!window.L)return;
-    const INKT=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#242E20';
+    const INKT=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#13304A';
     // op een telefoon: pagina blijft gewoon scrollbaar over de kaart heen; slepen pas na een tik op de kaart, knijpen om te zoomen werkt altijd
     const mobiel=L.Browser.mobile;
-    kaart=L.map(el,{zoomControl:true,scrollWheelZoom:false,dragging:!mobiel,tap:true,attributionControl:true,minZoom:6,maxZoom:12,maxBounds:[[50.5,2.8],[53.8,7.6]],maxBoundsViscosity:.8});
+    kaart=L.map(el,{zoomControl:false,scrollWheelZoom:false,dragging:!mobiel,tap:true,attributionControl:true,minZoom:6,maxZoom:12,maxBounds:[[50.5,2.8],[53.8,7.6]],maxBoundsViscosity:.8});
     if(mobiel)setTimeout(()=>kaart.once('click',()=>kaart.dragging.enable()),400);   // niet op zoomstart: de eerste fitBounds vuurt die al
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(kaart);
+    kaartBasis(kaart);
     const NL=[[50.75,3.3],[53.5,7.2]];
     kaart.fitBounds(NL,{padding:[4,4]});
     setTimeout(()=>{kaart.invalidateSize();kaart.fitBounds(NL,{padding:[4,4]})},150);

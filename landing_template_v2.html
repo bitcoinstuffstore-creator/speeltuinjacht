@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#FBFCF9">
+<meta name="theme-color" content="#FFFFFF">
 <!--AEO0--><title>Speeltuinjacht: de speeltuinen van je woonplaats op één kaart</title><!--/AEO0--><!--AEO--><title>Speeltuinjacht: speeltuinen van je woonplaats op één kaart</title><!--/AEO-->
 <!--AEO0--><meta name="description" content="De speeltuinen van je woonplaats op één kaart, uit OpenStreetMap en aangevuld door ouders. Kies de volgende, vink af waar je was en verzamel wijk voor wijk. Gratis, zonder account."><!--/AEO0--><!--AEO--><meta name="description" content="De speeltuinen van je woonplaats op één kaart, uit OpenStreetMap en aangevuld door ouders. Vink af waar je was, wijk voor wijk. Gratis, zonder account."><!--/AEO-->
 <link rel="canonical" href="https://speeltuinjacht.nl/">
@@ -26,130 +26,66 @@
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7d72bdd5200b47738a37a968adfe6cb6"}'></script>
 <script src="/lib/plaatskies.js?v=3" defer></script>
 <style>
-:root{
-  --bg:#ECEFE7; --surface:#FBFCF9; --ink:#242E20; --ink-soft:#5C6656;
-  --line:#D4D9CC; --accent:#E4572E; --accent-ink:#FFF6F2; --done:#3F9467;
-  --chip:#FFFFFF; --shadow:0 6px 24px rgba(36,46,32,.16); --map-ground:#E4E9DC;
-}
-[hidden]{display:none!important}
-*{box-sizing:border-box;margin:0}
-/* typografie volgens de bouwbrief (8 okt 2026): tekst 16px/1.5, metadata 14px, Fredoka alleen voor grote koppen */
-body{background:var(--bg);color:var(--ink);font:400 1rem/1.5 'Nunito','Nunito Fallback',system-ui,sans-serif}
-.wrap{max-width:44rem;margin:0 auto;padding:0 var(--s4,16px)}
-header{padding:2.6rem 0 0}
-.logo{font:600 1.6rem 'Fredoka','Fredoka Fallback';letter-spacing:.02em;color:inherit;text-decoration:none;display:inline-block}
-.logo em{font-style:normal;color:var(--accent)}
-.hero{padding:var(--s6,32px) 0 0}
-h1{font:600 clamp(1.875rem,1.2rem + 3vw,2.75rem)/1.12 'Fredoka','Fredoka Fallback';text-wrap:balance}
-.sub{margin-top:var(--s3,12px);font-size:1.0625rem;color:var(--ink-soft);max-width:36rem}
-.verder{margin:var(--s4,16px) 0 0;padding:var(--s4,16px);border:2px solid var(--knop,#E4572E);border-radius:var(--r-paneel,16px);background:var(--bg,#FFF)}
-.verder h2{font:600 1.25rem/1.2 'Fredoka','Fredoka Fallback';margin:0}
-.verder p{margin:var(--s1,4px) 0 0;color:var(--ink-soft);font-size:.9375rem}
-.verder .knop{margin-top:var(--s3,12px);width:100%;text-decoration:none}
-.verder .klein{font-size:.875rem;margin-top:var(--s2,8px)}.verder .klein a{color:inherit}
-/* tellers: één rustige regel onder het voorbeeld, geen rij losse pillen meer (screening 9 okt 2026) */
-.stats{display:flex;gap:var(--s1,4px) var(--s4,16px);margin:var(--s4,16px) 0 0;flex-wrap:wrap;color:var(--ink-soft)}
-.stat{font:700 .875rem 'Nunito','Nunito Fallback'}
-.stat b{color:var(--accent-tekst,#13304A);font-variant-numeric:tabular-nums}
-section{padding:var(--s6,32px) 0 0}
-h2{font:600 1.5rem/1.2 'Fredoka','Fredoka Fallback';margin-bottom:var(--s3,12px);text-wrap:balance}
+/* alleen wat op deze pagina voorkomt; koppen, tekst, blokken, knoppen en velden staan in basis.html (23 dec 2026) */
+.hero{padding-top:var(--s2)}
+.sub{font-size:1.0625rem;max-width:36rem}
+.verder{margin-top:var(--s5)}
+.verder h2{margin:0 0 var(--s1);font-size:1.25rem}
+.verder p{margin:0}
+.verder .knop{width:100%;margin-top:var(--s3)}
+.verder .klein{margin-top:var(--s3)}
 /* ---- plaatskeuze (8 okt 2026): zichtbaar label, combobox uit lib/plaatskies.js, eigen meldingen bij het veld ---- */
-.kies{margin-top:var(--s5,24px);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-paneel,16px);padding:var(--s4,16px)}
-.kies label{display:block;font:600 1.25rem/1.25 'Fredoka','Fredoka Fallback';margin-bottom:var(--s2,8px)}
-.kiesrij{display:grid;grid-template-columns:1fr;gap:var(--s2,8px)}
+.kies{margin-top:var(--s5)}
+.kiesrij{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s2)}
 .kiesveld{position:relative;min-width:0}
-.kies input{width:100%;height:var(--knop-h,48px);font:700 1rem 'Nunito','Nunito Fallback';padding:0 var(--s3,12px);border:2px solid var(--line);border-radius:var(--r-knop,12px);background:#FFF;color:var(--ink)}
-.kies input::placeholder{color:var(--ink-soft);font-weight:400}
-.kies input[aria-invalid=true]{border-color:var(--knop,#E4572E)}
-.knop{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2,8px);min-height:var(--knop-h,48px);padding:0 var(--s4,16px);font:800 1rem 'Nunito','Nunito Fallback';border-radius:var(--r-knop,12px);border:2px solid transparent;cursor:pointer;text-decoration:none;white-space:nowrap}
-.knop.p{background:var(--knop,#E4572E);color:var(--knop-ink,#FFF);font-size:var(--knop-tekst,1.1875rem)}
-.knop.p:hover{background:var(--knop-hover,#EE6538)}
-.knop.licht{background:#FFF;color:var(--ink);border-color:var(--line)}
-.knop.licht:hover{border-color:var(--ink-soft)}
-.knop .locico{flex:0 0 auto}
-.knop[aria-busy=true]{opacity:.7;cursor:progress}
-.kiesHulp{margin-top:var(--s2,8px);font-size:.875rem;color:var(--ink-soft)}
-.kiesMeld{margin-top:var(--s2,8px);font:700 .875rem/1.5 'Nunito','Nunito Fallback';color:var(--ink-soft)}
-.kiesFout{margin-top:var(--s2,8px);background:#FFF;border:1.5px solid var(--line);border-left:4px solid var(--knop,#E4572E);border-radius:var(--r-knop,12px);padding:var(--s2,8px) var(--s3,12px);font:700 .9375rem/1.5 'Nunito','Nunito Fallback';color:var(--ink)}
-.kiesFout a{color:var(--accent-tekst,#13304A);font-weight:800}
-.kiesrij2{margin-top:var(--s2,8px)}
-@media (min-width:560px){.kiesrij{grid-template-columns:1fr auto}}
+.kies input[aria-invalid=true]{border-color:var(--knop)}
+.kiesrij2,.kiesHulp,.kiesMeld,.kiesFout{margin:var(--s2) 0 0}
+.kiesHulp,.kiesMeld{font-size:.875rem}
+.kiesMeld{font-weight:700}
+.kiesMeld:empty{margin:0}
+@media (min-width:560px){.kiesrij{grid-template-columns:minmax(0,1fr) auto}}
 @media (max-width:559px){.kiesrij .knop,.kiesrij2 .knop{width:100%}}
-/* suggestielijst onder het veld */
-.pklijst{position:absolute;left:0;right:0;top:calc(100% + var(--s1,4px));z-index:1100;list-style:none;padding:var(--s1,4px);margin:0;background:#FFF;border:1px solid var(--line);border-radius:var(--r-knop,12px);box-shadow:var(--shadow);max-height:min(22rem,60vh);overflow-y:auto}
-.pklijst li{display:flex;flex-direction:column;justify-content:center;min-height:var(--tik,44px);padding:var(--s1,4px) var(--s3,12px);border-left:4px solid transparent;border-radius:var(--s2,8px);cursor:pointer}
-.pklijst li b{font:700 1rem/1.3 'Nunito','Nunito Fallback';color:var(--ink)}
-.pklijst li span{font-size:.875rem;color:var(--ink-soft)}
-.pklijst li:hover{background:var(--surface)}
-.pklijst li[aria-selected=true]{background:var(--zacht-oranje,#FDEEE8);border-left-color:var(--knop,#E4572E)}
 /* ---- één soort in heel Nederland (22 dec 2026): knoppen naar /kaart/<soort>/ ---- */
-.heelnl{margin-top:var(--s5,24px)}
-.heelnl h2{font-size:1rem;margin-bottom:var(--s2,8px)}
-.heelnl div{display:flex;flex-wrap:wrap;gap:var(--s2,8px)}
-.heelnl a{display:inline-flex;align-items:center;gap:.4rem;min-height:var(--tik,44px);padding:0 .9rem;border:1px solid var(--line);border-radius:99px;background:#FFF;color:var(--ink);font:700 .9375rem 'Nunito','Nunito Fallback';text-decoration:none}
-.heelnl a[hidden]{display:none}
-.heelnl a:hover{border-color:var(--ink-soft)}
+.heelnl h2{margin:var(--s5) 0 var(--s2);font-size:1rem}
 /* ---- zo werkt de jacht, compact ---- */
-.vbnote{font-size:.875rem;color:var(--ink-soft);margin:calc(-1 * var(--s2,8px)) 0 var(--s3,12px)}
-.vbrij{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2,8px);align-items:stretch}
-.vbk{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-paneel,16px);padding:var(--s3,12px);display:flex;flex-direction:column;gap:var(--s2,8px);min-width:0}
-.vbstap{display:flex;align-items:center;gap:var(--s2,8px);font:800 1rem 'Nunito','Nunito Fallback';color:var(--ink)}
-.vbstap i{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--knop,#E4572E);color:var(--knop-ink,#FFF);font:800 .9375rem 'Nunito','Nunito Fallback';font-style:normal}
-.vbl{display:flex;gap:var(--s2,8px);align-items:center;background:#FFF;border-radius:var(--s3,12px);padding:var(--s2,8px);min-width:0}
+.vbrij{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3)}
+.vbrij>.vbk{display:flex;flex-direction:column;gap:var(--s3);margin:0}
+.vbstap{display:flex;align-items:center;gap:var(--s2);font-weight:800}
+.vbstap i{display:grid;place-items:center;flex:0 0 auto;width:1.75rem;height:1.75rem;border-radius:50%;font-style:normal;font-size:.9375rem}
+.vbl{display:flex;align-items:center;gap:var(--s2);min-width:0;padding:var(--s2) var(--s3);background:#FFF}
 .vbl>span:last-child{min-width:0}
-.vbl b{display:block;font:700 .9375rem/1.25 'Nunito','Nunito Fallback';overflow-wrap:anywhere}
+.vbl b{display:block;font-weight:700;font-size:.9375rem;line-height:1.3;overflow-wrap:anywhere}
 .vbl small{display:block;font-size:.875rem;color:var(--ink-soft)}
-.vbfoto{flex:0 0 auto;width:2rem;height:2rem;border-radius:var(--s2,8px);background:var(--map-ground);display:grid;place-items:center}
-.vbknop{background:var(--knop,#E4572E);color:var(--knop-ink,#FFF);border-radius:var(--r-knop,12px);text-align:center;font:800 .875rem 'Nunito','Nunito Fallback';padding:var(--s2,8px)}
-.vbdoel{display:grid;grid-template-columns:1fr auto;gap:var(--s1,4px) var(--s2,8px);align-items:center;font:700 .875rem 'Nunito','Nunito Fallback';color:var(--ink-soft)}
-.vbdoel b{font:600 1rem 'Fredoka','Fredoka Fallback';color:var(--accent-tekst,#13304A)}
-.vbdoel>i{grid-column:1/-1;display:block;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.vbfoto{flex:0 0 auto;display:grid;place-items:center;width:2rem;height:2rem;border-radius:var(--s2);background:var(--map-ground)}
+.vbknop{display:flex;align-items:center;justify-content:center;gap:var(--s2);min-height:2.25rem;background:var(--knop);color:var(--knop-ink);font-weight:800;font-size:.9375rem}
+.vbdoel{display:grid;grid-template-columns:1fr auto;align-items:center;gap:var(--s1) var(--s2);font-weight:700;font-size:.875rem;color:var(--ink-soft)}
+.vbdoel b{font-size:1rem}
+.vbdoel>i{grid-column:1/-1;display:block;height:6px;border-radius:9px;background:var(--track);overflow:hidden}
 .vbdoel>i>i{display:block;height:100%;background:var(--accent)}
-@media (max-width:640px){.vbrij{grid-template-columns:1fr}.vbk{flex-direction:row;flex-wrap:wrap;align-items:center}.vbstap{flex:0 0 100%}.vbl,.vbdoel{flex:1 1 12rem}.vbknop{flex:0 0 auto;padding:var(--s2,8px) var(--s3,12px)}}
-.legdet{margin-top:var(--s2,8px);font-size:.875rem}
-.legdet summary{cursor:pointer;font:800 .9375rem 'Nunito','Nunito Fallback';min-height:var(--tik,44px);display:flex;align-items:center;list-style:none}
-.legdet summary::-webkit-details-marker{display:none}
-.legdet summary::after{content:'▾';margin-left:var(--s2,8px);font-size:1.15rem;line-height:1;color:var(--ink);transition:transform .2s}
-.legdet[open] summary::after{transform:rotate(180deg)}
-.legdet .legenda{display:grid;grid-template-columns:repeat(auto-fill,minmax(8rem,1fr));gap:var(--s2,8px) var(--s3,12px);margin:var(--s1,4px) 0 var(--s2,8px);font-size:.875rem;font-weight:700}
-.legdet .legenda span{display:grid;grid-template-columns:20px 1fr;align-items:center;column-gap:var(--s2,8px)}
-.legnote{font-size:.875rem;color:var(--ink-soft)}
+@media (max-width:640px){.vbrij{grid-template-columns:minmax(0,1fr);gap:var(--s2)}}
+.legdet{max-width:var(--kolom);margin-top:var(--s2)}
+.legdet .legenda{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:var(--s2) var(--s3);max-width:none;font-weight:700;font-size:.875rem;color:var(--ink)}
+.legdet .legenda span{display:grid;grid-template-columns:20px 1fr;align-items:center;column-gap:var(--s2)}
 .lg{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25);font-size:11px;font-style:normal;line-height:1;box-sizing:border-box;vertical-align:middle;padding:0;overflow:hidden}
 .lg>svg{width:13px;height:13px;display:block}
 .tw{display:block}
 .lg svg{display:block}
 .lg.b{background:#DDEFD6;border-color:#4A7C3F}.lg.wp{background:#D9ECF7;border-color:#2F7FB8}.lg.pt{background:#EAEAEA;border-color:#5A5A5A}.lg.sk{background:#D6EEF2;border-color:#1F7A8C}.lg.tv{background:#EAF5E1;border-color:#43A047}.lg.bb{background:#F8E0D3;border-color:#B5451B}.lg.tt{background:#DCE6F7;border-color:#2D5BA8}.lg.jb{background:#EFE6D8;border-color:#8A6D3B}.lg.fi{background:#EBDDF5;border-color:#7B3FA6}.lg.fc{background:#E3E8EE;border-color:#334E68}.lg.kl{background:#FBE3EE;border-color:#B83280}.lg.di{background:#FFF0D6;border-color:#E0A030}.lg.zw{background:#D5F0F5;border-color:#1E8FA8}
-/* ---- achtergrondverhaal ---- */
-.missie p{max-width:65ch;margin-bottom:var(--s3,12px)}
-.missie .q{border-left:4px solid var(--accent);padding:var(--s1,4px) 0 var(--s1,4px) var(--s4,16px);margin:var(--s4,16px) 0;font:600 1.15rem 'Fredoka','Fredoka Fallback';color:var(--ink);text-wrap:balance;max-width:65ch}
-.steun{margin-top:var(--s4,16px);padding:var(--s3,12px) var(--s4,16px);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-paneel,16px);font-size:.9375rem;color:var(--ink-soft)}
-.steun a{color:var(--accent-tekst,#13304A);font-weight:800;white-space:nowrap}
-.cta{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-paneel,16px);padding:var(--s4,16px) var(--s5,24px)}
-.cta b{font:600 1.15rem 'Fredoka','Fredoka Fallback';display:block;margin-bottom:var(--s1,4px)}
-.cta p{font-size:1rem;color:var(--ink-soft);max-width:65ch}
-.cta.gem{border:2px solid var(--knop,#E4572E)}
-.cta .knop{margin-top:var(--s3,12px);background:var(--knop,#E4572E);color:var(--knop-ink,#FFF);font-size:var(--knop-tekst,1.1875rem)}
-.cta .knop:hover{background:var(--knop-hover,#EE6538)}
-/*AEO*/.faq h3{font:800 1.0625rem/1.3 'Nunito','Nunito Fallback';margin:var(--s4,16px) 0 var(--s1,4px)}
-.faq p{max-width:65ch;margin-bottom:var(--s3,12px)}
-/*/AEO*/.mrk{width:1.3em;height:1.3em;vertical-align:-.3em;margin-right:.18em}
-a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--focus,#1E6FA8);outline-offset:2px}
-.kies input:focus-visible{outline-offset:0}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-@media (max-width:560px){header{padding-top:1.4rem}.hero{padding-top:var(--s5,24px)}.sub{font-size:1rem}.kies{padding:var(--s3,12px)}}
+/* tellers: één rustige regel onder het voorbeeld, geen rij losse pillen meer (screening 9 okt 2026) */
+.stats{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4);margin:var(--s4) 0 0;font-weight:700;font-size:.875rem}
+.stat b{font-variant-numeric:tabular-nums}
+#gemeenten{margin-top:var(--s6)}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><a class="logo" href="/" aria-label="Naar de startpagina"><svg class="mrk" viewBox="41 85 430 430" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M130.000 232.000a126.000 126.000 0 1 1 252.000 0c0 37.800 -21.420 75.600 -65.520 128.520L256.000 490.300l-60.480 -129.780C151.420 307.600 130.000 269.800 130.000 232.000z" fill="#E4572E" stroke="#FBFCF9" stroke-width="25.20" stroke-linejoin="round"/><circle cx="215.17" cy="197.00" r="15.75" fill="#FBFCF9"/><circle cx="296.83" cy="197.00" r="15.75" fill="#FBFCF9"/><path d="M202.33 258.83C217.50 283.33 236.17 293.83 256.00 293.83S294.50 283.33 309.67 258.83" fill="none" stroke="#FBFCF9" stroke-width="26.83" stroke-linecap="round"/></svg>Speeltuin<em>jacht</em></a></header>
-
 <div class="hero">
   <h1>Welke speeltuin ontdekken jullie vandaag?</h1>
   <p class="sub">Vind een speelplek, ga samen op pad en verzamel jullie bezoeken. Gratis, zonder account.</p>
 </div>
 
 <!-- screening 9 okt 2026: wie al speelt, kan met één tik verder in de plaats waar hij het laatst speelde -->
-<section class="verder" id="verder" hidden></section>
+<section class="kaart verder" id="verder" hidden></section>
 
 <!-- plaatskeuze (8 okt 2026): zichtbaar label, suggesties via lib/plaatskies.js, meldingen direct bij het veld -->
 <form class="kies" id="fKies" novalidate>
@@ -161,36 +97,36 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
     </div>
     <button type="submit" class="knop p">Ontdek de speeltuinen</button>
   </div>
-  <p class="kiesFout" id="kiesFout" role="alert" hidden></p>
-  <div class="kiesrij2"><button type="button" class="knop licht" id="bLoc"><svg class="locico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Zoek in mijn buurt</button></div>
+  <p class="fout kiesFout" id="kiesFout" role="alert" hidden></p>
+  <div class="kiesrij2"><button type="button" class="knop" id="bLoc"><svg class="locico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Zoek in mijn buurt</button></div>
   <p class="kiesMeld" id="kiesMeld" role="status" aria-live="polite"></p>
   <p class="kiesHulp" id="kiesHulp">Werkt in bijna elke woonplaats in Nederland.</p>
 </form>
 
 <!--LANDKAART--><nav class="heelnl" aria-labelledby="heelnlKop">
   <h2 id="heelnlKop">Of zoek één soort in heel Nederland</h2>
-  <div id="heelnlKnoppen">__SOORTEN__</div>
+  <div class="pillen" id="heelnlKnoppen">__SOORTEN__</div>
 </nav><!--/LANDKAART-->
 
-<section class="vb">
+<section class="vb breed">
   <h2>Zo werkt de jacht</h2>
-  <p class="vbnote">Voorbeeld met verzonnen namen.</p>
+  <p class="klein">Voorbeeld met verzonnen namen.</p>
   <div class="vbrij" role="group" aria-label="Voorbeeld: ontdekken, bezoeken en verzamelen">
-    <div class="vbk"><span class="vbstap"><i>1</i>Ontdek</span>
+    <div class="kaart vbk"><span class="vbstap"><i>1</i>Ontdek</span>
       <div class="vbl"><span class="vbfoto"><i class="lg"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="9" r="1.3" fill="#fff" stroke="none"/><circle cx="15.5" cy="9" r="1.3" fill="#fff" stroke="none"/><path d="M7.5 14.5c1.2 1.8 2.7 2.7 4.5 2.7s3.3-.9 4.5-2.7"/></svg></i></span><span><b>Speeltuin Lindelaan</b><small>600 m · 2 tot 5 jaar</small></span></div>
     </div>
-    <div class="vbk"><span class="vbstap"><i>2</i>Ga erheen</span>
+    <div class="kaart vbk"><span class="vbstap"><i>2</i>Ga erheen</span>
       <div class="vbl"><span><b>Speeltuin Lindelaan</b><small>Wijk Oost</small></span></div>
-      <div class="vbknop">🚲 Fietsroute</div>
+      <div class="vbknop"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 9 9h6.5l3 8M9 9l3.5 8L15.5 9M12.5 17h-7M8 6h2.5M15.5 9l-1-3h2.5"/></svg>Fietsroute</div>
     </div>
-    <div class="vbk"><span class="vbstap"><i>3</i>Verzamel</span>
-      <div class="vbl"><span><b>✓ Wij zijn hier geweest</b><small>Je kind kiest: 😕 😐 🙂 <u>😃</u> 😍</small></span></div>
+    <div class="kaart vbk"><span class="vbstap"><i>3</i>Verzamel</span>
+      <div class="vbl"><span><b>Wij zijn hier geweest</b><small>Je kind kiest: 😕 😐 🙂 <u>😃</u> 😍</small></span></div>
       <div class="vbdoel"><span>Doel: 3 ontdekken</span><b>2/3</b><i><i style="width:66%"></i></i></div>
     </div>
   </div>
   <details class="legdet"><summary>Wat betekenen de stippen op de kaart?</summary>
     <p class="legenda"><span><i class="lg"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="9" r="1.3" fill="#fff" stroke="none"/><circle cx="15.5" cy="9" r="1.3" fill="#fff" stroke="none"/><path d="M7.5 14.5c1.2 1.8 2.7 2.7 4.5 2.7s3.3-.9 4.5-2.7"/></svg></i>speeltuin</span><span><i class="lg b"><img class="tw" src="/iconen/tw/1f333.svg" width="12" height="12" alt=""></i>speelbos</span><span><i class="lg wp"><img class="tw" src="/iconen/tw/1f4a7.svg" width="12" height="12" alt=""></i>waterpret</span><span><i class="lg pt"><img class="tw" src="/iconen/tw/1f6f4.svg" width="12" height="12" alt=""></i>pumptrack</span><span><i class="lg sk"><img class="tw" src="/iconen/tw/1f6f9.svg" width="12" height="12" alt=""></i>skatebaan</span><span><i class="lg tv"><img class="tw" src="/iconen/tw/26bd.svg" width="12" height="12" alt=""></i>trapveldje</span><span><i class="lg bb"><img class="tw" src="/iconen/tw/1f3c0.svg" width="12" height="12" alt=""></i>basketbal</span><span><i class="lg tt"><img class="tw" src="/iconen/tw/1f3d3.svg" width="12" height="12" alt=""></i>tafeltennis</span><span><i class="lg jb"><img class="tw" src="/iconen/tw/jeu-de-boules.svg" width="12" height="12" alt=""></i>jeu de boules</span><span><i class="lg fi"><img class="tw" src="/iconen/tw/1f3cb.svg" width="12" height="12" alt=""></i>buitenfitness</span><span><i class="lg fc"><img class="tw" src="/iconen/tw/fietscross.svg" width="12" height="12" alt=""></i>fietscross</span><span><i class="lg kl"><img class="tw" src="/iconen/tw/klimmen.svg" width="12" height="12" alt=""></i>klimmen</span><span><i class="lg di"><img class="tw" src="/iconen/tw/1f410.svg" width="12" height="12" alt=""></i>dieren</span><span><i class="lg zw"><img class="tw" src="/iconen/tw/1f4a6.svg" width="12" height="12" alt=""></i>zwemplek</span></p>
-    <p class="legnote">Uitgezoomd zie je rondjes met een aantal; zoom in en de losse speeltuinen verschijnen. Groen is geweest.</p>
+    <p class="klein">Uitgezoomd zie je rondjes met een aantal; zoom in en de losse speeltuinen verschijnen. Groen is geweest.</p>
   </details>
 </section>
 <p class="stats"><span class="stat"><b>__NPLAATSEN__</b> woonplaatsen</span><span class="stat"><b>__NSPEELTUINEN__</b> speelplekken uit OpenStreetMap</span><span id="titelStats" style="display:contents"></span></p>
@@ -206,8 +142,8 @@ __KIESKAART__
   <p>Speeltuinjacht helpt je de volgende speelplek kiezen, en met elk bezoek groeit jullie verzameling.
   Elke stip op de kaart is een reden om samen naar buiten te gaan, en vaak is de volgende dichterbij dan je denkt.
   Een middagje spelen wordt zo vanzelf een kleine expeditie.</p>
-  <p class="steun">Speeltuinjacht is gratis, zonder account en zonder reclame, en dat blijft zo.
-  <a href="/steun/" id="steunLink">Help mee ›</a></p>
+  <p>Speeltuinjacht is gratis, zonder account en zonder reclame, en dat blijft zo.
+  <a href="/steun/" id="steunLink">Help mee</a></p>
 </section>
 
 <!--AEO--><!-- AEO (14 dec 2026): korte vragen en antwoorden, elk antwoord op zichzelf te lezen. Alleen wat elders op de site al staat
@@ -287,8 +223,13 @@ function titelStukken(t){
 (function(){
   var el=document.getElementById('verder'); if(!el)return;
   var alle={}; try{alle=JSON.parse(localStorage.getItem('sj-totaal')||'{}')||{}}catch(e){}
-  var t=totaalTel(alle); if(!t.punten)return;
   var esc=function(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  var t=totaalTel(alle);
+  if(!t.punten){   // nog niets afgevinkt, wel al een kaart geopend (23 dec 2026): dan met één tik terug naar die plaats
+    var pl=null; try{pl=JSON.parse(localStorage.getItem('sj-plaats')||'null')}catch(e){}
+    if(!pl||!pl.n||!/^[a-z0-9-]{1,80}$/.test(pl.s))return;
+    el.innerHTML='<h2>Verder in '+esc(pl.n)+'</h2><a class="knop p" href="'+pl.s+'/">Open de kaart</a>'; el.hidden=false; return;
+  }
   var laatst=t.lijst.slice().sort(function(a,b){return String(b.d||'').localeCompare(String(a.d||''))||b.p-a.p})[0];
   var rt=reisTitel(t.plaatsen);
   var anders=t.lijst.filter(function(x){return x!==laatst}).slice(0,3).map(function(x){return '<a href="'+esc(x.slug)+'/">'+esc(x.n)+'</a>'}).join(' · ');

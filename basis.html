@@ -1,0 +1,94 @@
+<style>
+/* Gedeelde basis voor alle tekstpagina's (23 dec 2026, vraag Mario: "gemeenten willen een professionele organisatie zien").
+   Elke pagina had een eigen kopie van deze regels en die waren uit elkaar gelopen: vijf maten voor de grote kop, drie soorten
+   velden, drie pijltjes, vier beginlijnen. Nu staat het hier één keer. Een pagina houdt alleen de stijl die alleen daar voorkomt;
+   tests/basis.test.js bewaakt dat. gen_site.py zet dit blok (na huisstijl.html en stijl_a.html) vóór de stijl van de
+   pagina: een pagina voegt toe wat bijzonder is en herhaalt niets.
+   Niet voor het spel (body.spel): dat heeft een eigen indeling, met dezelfde kleuren, randen en maten uit huisstijl.html. */
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{color:var(--ink);font:400 1rem/1.5 'Nunito','Nunito Fallback',system-ui,sans-serif}
+/* één beginlijn: logo, koppen, tekst, blokken en voettekst beginnen allemaal op --zij (zie de kop in huisstijl.html).
+   Tekst en formulieren staan in --kolom; .breed is voor wat de ruimte nodig heeft (kaart, tabellen, tegels, voettekst). */
+.wrap{max-width:var(--pagina);margin:0 auto;padding:0 var(--zij) 3rem}
+:where(.wrap>*){max-width:var(--kolom)}
+.wrap>.breed,.wrap>footer.sjvoet{max-width:none}
+
+/* koppen: drie maten, op elke pagina dezelfde */
+h1{font-size:var(--h1);line-height:1.15;margin:var(--s4) 0 var(--s2);text-wrap:balance}
+h2{font-size:var(--h2);line-height:1.25;margin:var(--s6) 0 var(--s2);text-wrap:balance;scroll-margin-top:5rem}
+h3{font-size:var(--h3);line-height:1.35;margin:var(--s5) 0 var(--s1);color:var(--ink)}
+
+/* tekst */
+p,li{color:var(--ink-soft);margin-bottom:var(--s3);max-width:65ch}
+ul,ol{padding-left:1.25rem;margin-bottom:var(--s3)}
+li{margin-bottom:var(--s2)}
+b,strong{font-weight:800;color:var(--ink)}
+.klein{font-size:.875rem}
+.kort{font-weight:800;font-size:1.25rem;color:var(--ink);overflow-wrap:anywhere}   /* kort adres om over te typen */
+@media (max-width:340px){.kort{font-size:1.0625rem}}
+.terugk{display:inline-flex;align-items:center;min-height:var(--tik);padding-block:.4rem;line-height:1.35;margin-top:var(--s2);font-weight:800;font-size:.9375rem;color:var(--ink);text-decoration:none}
+.terugk:hover{text-decoration:underline}
+.terugk+h1{margin-top:var(--s1)}
+
+/* blokken: één vlak, één rand, één afronding */
+.kaart,.tegel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-paneel);padding:var(--s4) 1.25rem;margin:var(--s4) 0;min-width:0}
+.kaart+.kaart{margin-top:var(--s3)}
+.regels+.kaart,.knoppen+.kaart{margin-top:var(--s4)}
+.kaart>:last-child{margin-bottom:0}
+.kaart>h2:first-child,.kaart>h3:first-child{margin-top:0}
+.tegels{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:var(--s2);margin:var(--s4) 0}
+.tegel{border-radius:var(--r-vlak);padding:var(--s3) var(--s4);margin:0}
+.tegel b{display:block;font-size:1.5rem;line-height:1.25;font-variant-numeric:tabular-nums}
+.tegel b small{font-size:.9375rem;font-weight:700;color:var(--ink-soft)}
+.tegel span{display:block;font-weight:700;font-size:.875rem;line-height:1.35;color:var(--ink)}
+.tegel em{display:block;margin-top:var(--s1);font-style:normal;font-size:.8125rem;line-height:1.35;color:var(--ink-soft)}
+.q{border-left:4px solid var(--accent);padding:var(--s1) 0 var(--s1) var(--s4);margin:var(--s4) 0;font-weight:800;font-size:1.125rem;line-height:1.4;color:var(--ink);max-width:65ch;text-wrap:balance}
+.fout{margin:var(--s3) 0;padding:var(--s3) var(--s4);background:var(--zacht-oranje);border-radius:var(--r-vlak);color:var(--ink)}
+/* lijst met regels: naam links, knoppen rechts */
+.regels{list-style:none;padding:0;display:grid;gap:var(--s2)}
+.regels li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2) var(--s3);max-width:none;margin:0;padding:var(--s2) var(--s2) var(--s2) var(--s4);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-vlak)}
+.kaart .regels li{background:#FFF}
+.regels .knoppen{margin:0}
+
+/* knoppen: .knop is wit met een rand, .knop.p is de ene hoofdactie in oranje, .knop.k is de kleine maat */
+.knoppen{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.knop{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:var(--knop-h);padding:var(--s2) 1.25rem;font:800 1rem/1.25 'Nunito','Nunito Fallback',system-ui,sans-serif;text-align:center;text-decoration:none;border:1.5px solid var(--rand-knop);border-radius:var(--r-knop);background:#FFF;color:var(--ink);cursor:pointer}
+.knop:hover{border-color:var(--ink-soft)}
+.knop.p{background:var(--knop);border-color:var(--knop);color:var(--knop-ink);font-size:var(--knop-tekst)}
+.knop.p:hover{background:var(--knop-hover);border-color:var(--knop-hover)}
+.knop.k{min-height:var(--tik);padding:var(--s1) var(--s4);font-size:.9375rem}
+.knop[aria-busy=true]{opacity:.7;cursor:progress}
+.knop svg{flex:0 0 auto}
+@media (max-width:560px){.knoppen>.knop:not(.k){flex:1 1 100%}}
+/* pillen: rij korte links naast elkaar (soorten, plaatsen, inhoudsopgave) */
+.pillen{display:flex;flex-wrap:wrap;gap:var(--s2);list-style:none;padding:0}
+.pillen li{margin:0}
+.pillen a{display:inline-flex;align-items:center;gap:.4rem;min-height:var(--tik);padding:0 var(--s4);border:1.5px solid var(--rand-knop);border-radius:var(--r-knop);background:#FFF;color:var(--ink);font-weight:700;font-size:.9375rem;text-decoration:none;white-space:nowrap}
+.pillen a:hover{border-color:var(--ink-soft)}
+.pillen a[aria-current]{background:var(--ink);border-color:var(--ink);color:#FFF}
+
+/* velden: de vorm staat in huisstijl.html, want die is in het spel gelijk */
+label{display:block;font-weight:800;color:var(--ink);margin-bottom:var(--s2)}
+label small{font-weight:400;font-size:.875rem;color:var(--ink-soft)}
+.kaart>input+label,.kaart>select+label,.kaart>textarea+label{margin-top:var(--s4)}
+/* suggesties onder een zoekveld (lib/plaatskies.js) */
+.pklijst{position:absolute;left:0;right:0;top:calc(100% + var(--s1));z-index:1100;list-style:none;margin:0;padding:var(--s1);background:#FFF;border:1px solid var(--line);border-radius:var(--r-vlak);box-shadow:var(--shadow);max-height:min(22rem,60vh);overflow-y:auto}
+.pklijst li{display:flex;flex-direction:column;justify-content:center;min-height:var(--tik);max-width:none;margin:0;padding:var(--s1) var(--s4);border-radius:12px;line-height:1.35;cursor:pointer}
+.pklijst li b{font-weight:700}
+.pklijst li span{font-size:.875rem;color:var(--ink-soft)}
+.pklijst li:hover{background:var(--surface)}
+.pklijst li[aria-selected=true]{background:var(--zacht-oranje)}
+
+/* landkaart in een pagina (start en /kaart/); kleur en knoppen staan bij KAARTEN in huisstijl.html */
+.kaartvak{height:min(62vh,36rem);min-height:20rem;border:1px solid var(--line);border-radius:var(--r-paneel);overflow:hidden;isolation:isolate}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* afdrukken en opslaan als pdf (het gemeenterapport): wel het logo, niet het menu en de knoppen */
+@media print{
+  .sjkop{position:static;box-shadow:none;background:none}
+  .sjkop nav,.knoppen,.terugk,footer.sjvoet{display:none!important}
+  .wrap,.sjkop .in{max-width:none;padding:0}
+  .wrap>*,p,li{max-width:none}
+}
+</style>

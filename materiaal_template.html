@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#FBFCF9">
+<meta name="theme-color" content="#FFFFFF">
 <title>Materiaal voor gemeenten: teksten, poster en logo's | Speeltuinjacht</title>
 <meta name="description" content="Kant-en-klare teksten voor website, nieuwsbrief, activiteitengids en sociale media met de aantallen van uw gemeente, plus poster, QR-codes en logo's. Vrij te gebruiken.">
 <link rel="canonical" href="__BASE__/gemeente/materiaal/">
@@ -12,64 +12,37 @@
 <style>
 /* Materiaal voor gemeenten (11 dec 2026): kant-en-klare teksten per gemeente (uit /gemeenten.json, gemaakt bij de bouw),
    logo's, banner, schermafbeeldingen en een zip met alles. Links dragen ?bron=gemeente, zodat het dashboard dit kanaal apart telt.
-   Zelfde opbouw en stijl als /scholen/. */
-:root{--bg:#ECEFE7;--surface:#FBFCF9;--line:#D4D9CC;--ink:#242E20;--ink-soft:#5C6656;--accent:#E4572E;--done:#3F9467}
-*{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:600 1rem/1.5 'Nunito','Nunito Fallback',system-ui,sans-serif}
-.wrap{max-width:46rem;margin:0 auto;padding:1.2rem 1.1rem 3rem}
-.logo{font:600 1.6rem 'Fredoka','Fredoka Fallback';text-decoration:none;color:var(--ink)}.logo em{font-style:normal;color:var(--accent)}
-.terugk{display:inline-flex;align-items:center;min-height:var(--tik,44px);margin-top:var(--s3,12px);font:800 .9375rem 'Nunito','Nunito Fallback';color:var(--ink);text-decoration:none}
-h1{font:600 clamp(1.875rem,1.2rem + 3vw,2.75rem)/1.12 'Fredoka','Fredoka Fallback';margin:1.4rem 0 .4rem;text-wrap:balance}
-h2{font:600 1.375rem/1.25 'Fredoka','Fredoka Fallback';margin:var(--s6,32px) 0 var(--s2,8px);scroll-margin-top:6rem}
-h3{font:600 1.125rem/1.3 'Fredoka','Fredoka Fallback';margin:0 0 .3rem;color:var(--ink)}
-p,li{color:var(--ink-soft);margin-bottom:.75rem;max-width:65ch}
-ul{padding-left:1.2rem}
-a{color:var(--accent-tekst,#13304A)}
-.kaart{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-paneel,16px);padding:1rem 1.1rem;margin:.9rem 0;min-width:0}
-.knoppen{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
-.knop{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:var(--knop-h,48px);font:800 1rem 'Nunito','Nunito Fallback';padding:0 1rem;border-radius:var(--r-knop,12px);cursor:pointer;text-decoration:none;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}
-.knop.p{background:var(--knop,#E4572E);border-color:var(--knop,#E4572E);color:var(--knop-ink,#FFF)}
-.knop:hover{border-color:var(--ink-soft)}.knop.p:hover{background:var(--knop-hover,#EE6538);border-color:var(--knop-hover,#EE6538)}
-.knop.k{min-height:var(--tik,44px);padding:0 .8rem;font-size:.9rem}
-label{display:block;font-weight:800;color:var(--ink);margin-bottom:.3rem}
-input[type=text]{width:100%;min-height:48px;font:700 1rem 'Nunito','Nunito Fallback';padding:0 .9rem;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
-textarea{width:100%;min-height:9rem;font:600 .95rem/1.5 'Nunito','Nunito Fallback';padding:.7rem .8rem;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);resize:vertical}
-textarea.code{font:500 .85rem/1.45 ui-monospace,Menlo,Consolas,monospace;min-height:6.5rem}
-.klein{font-size:.875rem}
+   Zelfde opbouw als /scholen/. Koppen, tekst, blokken, knoppen en velden staan in basis.html (23 dec 2026). */
+textarea{min-height:11rem}
+textarea.code{min-height:7.5rem;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.875rem}
+#tNieuws{min-height:15rem}#tGids{min-height:19rem}#tZin{min-height:6.5rem}#tVragen{min-height:22rem}
 .melding{color:var(--ink);font-weight:800}
-.inhoud{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem .5rem;margin:.6rem 0 0}
-.inhoud li{margin:0}
-.inhoud a{display:inline-flex;align-items:center;min-height:var(--tik,44px);padding:0 .8rem;border-radius:999px;background:var(--surface);border:1px solid var(--line);text-decoration:none;font-weight:800;color:var(--ink)}
-.beelden{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:.8rem;margin-top:.6rem}
-.beelden .kaart{margin:0;display:flex;flex-direction:column}
-.voorbeeld{display:flex;align-items:center;justify-content:center;height:8.5rem;border-radius:12px;border:1px solid var(--line);background:#fff;padding:.8rem;margin-bottom:.7rem}
-.voorbeeld.donker{background:#13304A;border-color:#13304A}
-.voorbeeld.ruit{background:repeating-conic-gradient(#E9ECE4 0 25%,#fff 0 50%) 0 0/16px 16px}
-.voorbeeld img{max-width:100%;max-height:100%;height:auto;width:auto}
-.alt{font-size:.875rem;background:var(--bg);border-radius:10px;padding:.5rem .65rem;margin:.4rem 0 0;color:var(--ink-soft)}
-.alt b{color:var(--ink)}
-.beelden .knoppen{margin-top:auto;padding-top:.6rem}
-.plaatsen{list-style:none;padding:0;display:grid;gap:.4rem;margin-top:.6rem}
-.plaatsen li{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:0;max-width:none;background:var(--bg);border-radius:12px;padding:.35rem .4rem .35rem .8rem;flex-wrap:wrap}
-.plaatsen li b{color:var(--ink)}
-.plaatsen .knop{background:var(--surface)}
-.vb{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:.8rem;margin:.6rem 0}
+#status{margin:var(--s2) 0 0}
+#beeldSoc{display:block;width:100%;max-width:18rem;height:auto;margin-bottom:var(--s3);border:1px solid var(--line);border-radius:var(--r-vlak)}
+#beeldSoc~.knoppen:not(:last-child){margin-bottom:var(--s4)}
+.beelden{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:var(--s3)}
+.beelden .kaart{display:flex;flex-direction:column;margin:0}
+.beelden h3{margin-top:0}
+.voorbeeld{display:flex;align-items:center;justify-content:center;height:9rem;margin-bottom:var(--s4);padding:var(--s4);background:#FFF;border:1px solid var(--line);border-radius:12px}
+.voorbeeld.donker{background:var(--ink);border-color:var(--ink)}
+.voorbeeld img{width:auto;height:auto;max-width:100%;max-height:100%}
+.alt{padding:var(--s2) var(--s3);background:#FFF;border:1px solid var(--line);border-radius:12px;font-size:.875rem}
+.beelden .knoppen{margin-top:auto}
+.vb{margin-bottom:var(--s3);padding:var(--s4);background:#FFF;border:1px dashed var(--rand-knop);border-radius:12px}
 .vb img{display:block;width:240px;max-width:100%;height:auto}
-.zip{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.zip{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s4)}
 .zip>div{flex:1 1 16rem;min-width:0}
-a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--focus,#1E6FA8);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+.zip p,#posterLeeg p{margin:0}
 </style>
 </head>
 <body>
 <div class="wrap">
-<a class="terugk" href="/">‹ Terug naar de kaart</a>
+<a class="terugk" href="/">‹ Naar de startpagina</a>
 __GEMEENTE_TABS__
-<h1 style="margin-top:.4rem">Materiaal voor gemeenten</h1>
+<h1>Materiaal voor gemeenten</h1>
 <p>Wilt u inwoners wijzen op Speeltuinjacht? Op deze pagina staat alles wat u daarvoor nodig hebt: teksten met de aantallen van uw eigen gemeente, een poster met QR-code, beeld voor sociale media en logo's. Kies uw gemeente en kopieer wat u nodig hebt. U mag alles vrij overnemen, inkorten en aanpassen. Toestemming vragen is niet nodig.</p>
 <p>Speeltuinjacht zet de speeltuinen van een plaats op één kaart. Kinderen vinken samen met hun ouders af waar ze gespeeld hebben en ontdekken zo nieuwe plekken in hun eigen buurt. Met filters zoeken ze gericht, bijvoorbeeld op basketbal, een trapveldje, een zandbak of een plek waar je goed komt met een rolstoel. Gratis, zonder account en zonder reclame.</p>
-<nav aria-label="Op deze pagina"><ul class="inhoud">
+<nav aria-label="Op deze pagina"><ul class="pillen">
   <li><a href="#teksten">Teksten</a></li>
   <li><a href="#poster">Poster en QR-codes</a></li>
   <li><a href="#beeld">Logo's en beeld</a></li>
@@ -83,7 +56,7 @@ __GEMEENTE_TABS__
   <label for="gem">Uw gemeente</label>
   <input type="text" id="gem" list="gemLijst" autocomplete="off" placeholder="Bijvoorbeeld Meppel" aria-describedby="status">
   <datalist id="gemLijst"></datalist>
-  <p id="status" class="klein" role="status" aria-live="polite" style="margin:.5rem 0 0">Kies uw gemeente. De teksten hieronder krijgen dan de naam en het aantal speelplekken van uw gemeente.</p>
+  <p id="status" class="klein" role="status" aria-live="polite">Kies uw gemeente. De teksten hieronder krijgen dan de naam en het aantal speelplekken van uw gemeente.</p>
   <div class="knoppen" id="deelRij" hidden><button class="knop k" type="button" id="deel">Kopieer link voor een collega</button></div>
 </div>
 
@@ -96,28 +69,28 @@ __GEMEENTE_TABS__
 </div>
 <div class="kaart">
   <h3>Voor de nieuwsbrief of de gemeentepagina in de krant</h3>
-  <textarea id="tNieuws" readonly aria-label="Tekst voor de nieuwsbrief" style="min-height:13rem"></textarea>
+  <textarea id="tNieuws" readonly aria-label="Tekst voor de nieuwsbrief"></textarea>
   <div class="knoppen"><button class="knop p" type="button" data-kopieer="tNieuws">Kopieer tekst</button></div>
 </div>
 <div class="kaart">
   <h3>Voor een activiteitengids of sportboekje</h3>
   <p class="klein">Met alle gegevens waar een gids meestal om vraagt, bijvoorbeeld voor Sjors Sportief of de vakantiegids.</p>
-  <textarea id="tGids" readonly aria-label="Tekst voor een activiteitengids" style="min-height:17rem"></textarea>
+  <textarea id="tGids" readonly aria-label="Tekst voor een activiteitengids"></textarea>
   <div class="knoppen"><button class="knop p" type="button" data-kopieer="tGids">Kopieer tekst</button></div>
 </div>
 <div class="kaart">
   <h3>In één zin</h3>
   <p class="klein">Voor een agenda, een app of een lijst met tips.</p>
-  <textarea id="tZin" readonly aria-label="Tekst in één zin" style="min-height:5rem"></textarea>
+  <textarea id="tZin" readonly aria-label="Tekst in één zin"></textarea>
   <div class="knoppen"><button class="knop p" type="button" data-kopieer="tZin">Kopieer tekst</button></div>
 </div>
 <div class="kaart">
   <h3>Voor sociale media</h3>
   <p class="klein">Past op Facebook, Instagram en LinkedIn. Het vierkante beeld (1080 x 1080) hoort erbij.</p>
-  <canvas id="beeldSoc" width="1080" height="1080" role="img" aria-label="Voorbeeld van het beeld voor sociale media" style="display:block;width:100%;max-width:18rem;height:auto;border:1px solid var(--line);border-radius:12px;margin:.2rem 0 .6rem"></canvas>
-  <p class="alt" style="margin-bottom:.6rem"><b>Alt-tekst:</b> <span id="altSoc"></span></p>
-  <div class="knoppen" style="margin:0 0 .8rem"><button class="knop k" type="button" id="socPng">Download beeld (PNG)</button></div>
-  <textarea id="tSociaal" readonly aria-label="Tekst voor sociale media" style="min-height:7.5rem"></textarea>
+  <canvas id="beeldSoc" width="1080" height="1080" role="img" aria-label="Voorbeeld van het beeld voor sociale media"></canvas>
+  <p class="alt"><b>Alt-tekst:</b> <span id="altSoc"></span></p>
+  <div class="knoppen"><button class="knop k" type="button" id="socPng">Download beeld (PNG)</button></div>
+  <textarea id="tSociaal" readonly aria-label="Tekst voor sociale media"></textarea>
   <div class="knoppen"><button class="knop p" type="button" data-kopieer="tSociaal">Kopieer tekst</button></div>
 </div>
 <div class="kaart">
@@ -130,57 +103,57 @@ __GEMEENTE_TABS__
 </div>
 
 <h2 id="poster">Poster en QR-codes</h2>
-<div class="kaart" id="posterLeeg"><p style="margin:0">Kies bovenaan eerst uw <a href="#teksten">gemeente</a>. Dan staan hier een poster en een QR-code voor elke plaats.</p></div>
+<div class="kaart" id="posterLeeg"><p>Kies bovenaan eerst uw <a href="#teksten">gemeente</a>. Dan staan hier een poster en een QR-code voor elke plaats.</p></div>
 <div class="kaart" id="plaatsenKaart" hidden>
   <p class="klein">De poster is een A4 om op te hangen in bijvoorbeeld de bibliotheek, op school of in het wijkcentrum. U kunt hem afdrukken of opslaan als pdf. De QR-code opent de kaart van die plaats: SVG voor drukwerk, PNG voor Word en e-mail.</p>
-  <ul class="plaatsen" id="plaatsen"></ul>
+  <ul class="regels" id="plaatsen"></ul>
 </div>
 
 <h2 id="beeld">Logo's en beeld</h2>
 <div class="kaart zip">
-  <div><h3>Alles in één keer</h3><p class="klein" style="margin:0">Logo's (SVG en PNG), banner, schermafbeeldingen en een leesmij met de alternatieve teksten en kleuren.</p></div>
+  <div><h3>Alles in één keer</h3><p>Logo's (SVG en PNG), banner, schermafbeeldingen en een leesmij met de alternatieve teksten en kleuren.</p></div>
   <a class="knop p" href="/pers/speeltuinjacht-materiaal.zip" download>Download alles (zip, __ZIPKB__ kB)</a>
 </div>
-<div class="beelden">
+<div class="beelden breed">
   <div class="kaart">
     <div class="voorbeeld"><img src="/pers/logo/wordmark.svg" alt="" width="1622" height="400" loading="lazy"></div>
     <h3>Logo</h3>
-    <p class="klein" style="margin:0">Voor een witte of lichte achtergrond.</p>
+    <p>Voor een witte of lichte achtergrond.</p>
     <p class="alt"><b>Alt-tekst:</b> Speeltuinjacht</p>
     <div class="knoppen"><a class="knop k" href="/pers/logo/wordmark.svg" download="speeltuinjacht-logo.svg">SVG</a><a class="knop k" href="/pers/logo/wordmark-1622.png" download="speeltuinjacht-logo.png">PNG</a><a class="knop k" href="/pers/logo/wordmark-transparant-1622.png" download="speeltuinjacht-logo-transparant.png">PNG zonder vlak</a></div>
   </div>
   <div class="kaart">
     <div class="voorbeeld donker"><img src="/pers/logo/wordmark-wit.svg" alt="" width="1622" height="400" loading="lazy"></div>
     <h3>Logo op donker</h3>
-    <p class="klein" style="margin:0">Witte letters, voor een donkere achtergrond.</p>
+    <p>Witte letters, voor een donkere achtergrond.</p>
     <p class="alt"><b>Alt-tekst:</b> Speeltuinjacht</p>
     <div class="knoppen"><a class="knop k" href="/pers/logo/wordmark-wit.svg" download="speeltuinjacht-logo-wit.svg">SVG</a><a class="knop k" href="/pers/logo/wordmark-wit-1622.png" download="speeltuinjacht-logo-wit.png">PNG</a></div>
   </div>
   <div class="kaart">
     <div class="voorbeeld"><img src="/pers/logo/merk.svg" alt="" width="512" height="512" loading="lazy"></div>
     <h3>Beeldmerk</h3>
-    <p class="klein" style="margin:0">De pin zonder naam, voor kleine plekken en profielfoto's.</p>
+    <p>De pin zonder naam, voor kleine plekken en profielfoto's.</p>
     <p class="alt"><b>Alt-tekst:</b> Speeltuinjacht</p>
     <div class="knoppen"><a class="knop k" href="/pers/logo/merk.svg" download="speeltuinjacht-beeldmerk.svg">SVG</a><a class="knop k" href="/pers/logo/merk-1024.png" download="speeltuinjacht-beeldmerk.png">PNG</a><a class="knop k" href="/pers/logo/merk-transparant-1024.png" download="speeltuinjacht-beeldmerk-transparant.png">PNG zonder vlak</a></div>
   </div>
   <div class="kaart">
     <div class="voorbeeld"><img src="/pers/speeltuinjacht-banner-1584x396.png" alt="" width="1584" height="396" loading="lazy"></div>
     <h3>Banner</h3>
-    <p class="klein" style="margin:0">Breed beeld voor een website, nieuwsbrief of LinkedIn (1584 x 396).</p>
+    <p>Breed beeld voor een website, nieuwsbrief of LinkedIn (1584 x 396).</p>
     <p class="alt"><b>Alt-tekst:</b> Speeltuinjacht. Welke speeltuin ontdekken jullie vandaag? Ruim 28.000 speelplekken in heel Nederland. Gratis, zonder account. speeltuinjacht.nl</p>
     <div class="knoppen"><a class="knop k" href="/pers/speeltuinjacht-banner-1584x396.png" download>PNG</a></div>
   </div>
   <div class="kaart">
-    <div class="voorbeeld ruit"><img src="/iconen/scherm-kaart.jpg" alt="" width="780" height="1688" loading="lazy"></div>
+    <div class="voorbeeld"><img src="/iconen/scherm-kaart.jpg" alt="" width="780" height="1688" loading="lazy"></div>
     <h3>Schermafbeelding: kaart</h3>
-    <p class="klein" style="margin:0">Telefoonscherm met de speeltuinen van Meppel (780 x 1688).</p>
+    <p>Telefoonscherm met de speeltuinen van Meppel (780 x 1688).</p>
     <p class="alt"><b>Alt-tekst:</b> Telefoonscherm van Speeltuinjacht met een kaart van Meppel en 112 speeltuinen</p>
     <div class="knoppen"><a class="knop k" href="/iconen/scherm-kaart.jpg" download="speeltuinjacht-scherm-kaart.jpg">JPG</a></div>
   </div>
   <div class="kaart">
-    <div class="voorbeeld ruit"><img src="/iconen/scherm-speeltuin.jpg" alt="" width="780" height="1688" loading="lazy"></div>
+    <div class="voorbeeld"><img src="/iconen/scherm-speeltuin.jpg" alt="" width="780" height="1688" loading="lazy"></div>
     <h3>Schermafbeelding: speeltuin</h3>
-    <p class="klein" style="margin:0">Telefoonscherm met de gegevens van één speeltuin (780 x 1688).</p>
+    <p>Telefoonscherm met de gegevens van één speeltuin (780 x 1688).</p>
     <p class="alt"><b>Alt-tekst:</b> Telefoonscherm van Speeltuinjacht met de gegevens van één speeltuin</p>
     <div class="knoppen"><a class="knop k" href="/iconen/scherm-speeltuin.jpg" download="speeltuinjacht-scherm-speeltuin.jpg">JPG</a></div>
   </div>
@@ -189,7 +162,7 @@ __GEMEENTE_TABS__
 <h2 id="vragen">Vragen van collega's</h2>
 <div class="kaart">
   <p class="klein">Om door te sturen aan een collega of over te nemen in een voorstel.</p>
-  <textarea id="tVragen" readonly aria-label="Vragen en antwoorden voor collega's" style="min-height:22rem">Wat is Speeltuinjacht?
+  <textarea id="tVragen" readonly aria-label="Vragen en antwoorden voor collega's">Wat is Speeltuinjacht?
 Een kaart met de speeltuinen van elke plaats in Nederland met minstens vijf speeltuinen. Kinderen vinken samen met hun ouders af waar ze gespeeld hebben.
 
 Wat kost het?
@@ -303,7 +276,7 @@ ${link}
     $('tHtml').value=`<a href="${link}"><img src="${BASE}/pers/logo/wordmark.svg" alt="${esc(alt)}" width="240" height="59"></a>`;
     $('vbLogo').innerHTML=`<img src="/pers/logo/wordmark.svg" alt="" width="240" height="59">`;
     if(g){
-      $('plaatsen').innerHTML=pl.map(p=>`<li><span><b>${esc(p.naam)}</b> <span class="klein">(${getal(p.n)})</span></span><span class="knoppen" style="margin:0"><a class="knop k" href="/${p.slug}/?bron=gemeente">Kaart</a><a class="knop k" href="/gemeente/materiaal/poster/?g=${encodeURIComponent(naam)}&amp;p=${p.slug}" aria-label="Poster van ${esc(p.naam)}">Poster</a><a class="knop k" href="/gemeente/qr/${p.slug}.svg" download="speeltuinjacht-${p.slug}-qr.svg" aria-label="QR-code van ${esc(p.naam)} als SVG">QR (SVG)</a><button class="knop k" type="button" data-qrpng="${p.slug}" aria-label="QR-code van ${esc(p.naam)} als PNG">QR (PNG)</button></span></li>`).join('');
+      $('plaatsen').innerHTML=pl.map(p=>`<li><span><b>${esc(p.naam)}</b> <span class="klein">(${getal(p.n)})</span></span><span class="knoppen"><a class="knop k" href="/${p.slug}/?bron=gemeente">Kaart</a><a class="knop k" href="/gemeente/materiaal/poster/?g=${encodeURIComponent(naam)}&amp;p=${p.slug}" aria-label="Poster van ${esc(p.naam)}">Poster</a><a class="knop k" href="/gemeente/qr/${p.slug}.svg" download="speeltuinjacht-${p.slug}-qr.svg" aria-label="QR-code van ${esc(p.naam)} als SVG">QR (SVG)</a><button class="knop k" type="button" data-qrpng="${p.slug}" aria-label="QR-code van ${esc(p.naam)} als PNG">QR (PNG)</button></span></li>`).join('');
     }
     $('plaatsenKaart').hidden=!g; $('posterLeeg').hidden=!!g; $('deelRij').hidden=!g;
     $('altSoc').textContent=g?`Speeltuinjacht: ${n} speelplekken in ${inG}. Hoeveel ken jij er? ${kaal}`:`Speeltuinjacht: hoeveel speeltuinen in de buurt ken jij? ${kaal}`;
